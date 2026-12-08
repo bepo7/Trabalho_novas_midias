@@ -1,0 +1,607 @@
+\documentclass[12pt,a4paper]{report}
+
+% Pacotes essenciais
+\usepackage{graphicx}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[portuguese]{babel}
+\usepackage{geometry}
+\geometry{a4paper, margin=2.5cm}
+\usepackage{indentfirst}
+\usepackage{hyperref}
+\usepackage{booktabs}
+\usepackage{xurl}
+\usepackage{titlesec}
+\usepackage{float}
+\usepackage{etoolbox}
+\usepackage{caption}
+\captionsetup{labelsep=endash,justification=centering,skip=6pt}
+
+\setlength{\parindent}{1.25cm}
+\setlength{\parskip}{0.3em}
+
+% Capítulos com título mais enxuto
+\titleformat{\chapter}[display]
+ {\normalfont\Large\bfseries}{Capítulo \thechapter}{0.6em}{\LARGE}
+\titlespacing*{\chapter}{0pt}{0pt}{1.5em}
+
+% A bibliografia de cada capítulo vira uma seção no final do próprio capítulo
+\makeatletter
+\patchcmd{\thebibliography}
+ {\chapter*{\bibname}\@mkboth{\MakeUppercase\bibname}{\MakeUppercase\bibname}}
+ {\section*{Referências}\addcontentsline{toc}{section}{Referências}}
+ {}{}
+% Sistema numérico da ABNT (NBR 10520): chamada entre parênteses
+\renewcommand{\@cite}[2]{({#1\if@tempswa , #2\fi})}
+\renewcommand{\@biblabel}[1]{#1}
+\makeatother
+
+\hypersetup{
+ colorlinks=true,
+ linkcolor=black,
+ citecolor=black,
+ urlcolor=blue,
+ pdftitle={Trabalho Final de Novas Mídias},
+}
+
+\begin{document}
+
+% ----------------------------------------------------
+% CAPA
+% ----------------------------------------------------
+\begin{titlepage}
+ \centering
+ \vspace*{1cm}
+
+ {\Large \textbf{Universidade Federal do Rio de Janeiro} \par}
+ {\Large \textbf{Escola Politécnica} \par}
+ {\Large \textbf{Engenharia da Computação e Informação} \par}
+
+ \vspace{4cm}
+
+ {\huge \textbf{Trabalho Final de Novas Mídias} \par}
+ \vspace{0.8cm}
+ {\Large Capítulo 1: Redes de Distribuição de Conteúdo (CDN)\par}
+ \vspace{0.2cm}
+ {\Large Capítulo 2: Cibersegurança\par}
+ \vspace{0.2cm}
+ {\Large Capítulo 3: \textit{(tema a definir)}\par}
+
+ \vspace{4cm}
+
+ \begin{flushleft}
+ \large
+ \textbf{Grupo:}\par
+ \vspace{0.3cm}
+ Bernardo Brandão Pozzato Carvalho Costa (DRE 123289593)\par
+ % Acrescentar aqui os demais integrantes, no formato: Nome Completo (DRE XXXXXXXXX)
+ \end{flushleft}
+
+ \vfill
+
+ {\large \textbf{Rio de Janeiro} \par}
+ {\large \textbf{Dezembro de 2026} \par}
+\end{titlepage}
+
+\tableofcontents
+
+% ====================================================
+% CAPÍTULO 1 - CDN
+% ====================================================
+\chapter{Redes de Distribuição de Conteúdo (CDN)}
+
+\section{Introdução}
+
+Atualmente, a internet deixou de ser apenas uma ferramenta de comunicação e passou a funcionar como infraestrutura da sociedade. Streaming, redes sociais, e-commerce, aplicações em nuvem e sistemas financeiros dependem de entrega contínua de dados, e por isso desempenho deixou de ser só uma característica desejável: ele interfere direto na experiência do usuário e no resultado econômico das plataformas. Um levantamento do Google com dados de 2016 mostrou que 53\% das visitas a sites móveis são abandonadas quando a página leva mais de três segundos para carregar \cite{google-speed}. Poucos segundos, portanto, já significam público perdido.
+
+Para entender o problema é preciso desmistificar a ideia de ``nuvem''. A internet é uma infraestrutura física formada por cabos de fibra óptica, roteadores, enlaces submarinos e data centers, organizada como uma rede de redes operadas por provedores diferentes \cite{kurose}. Toda comunicação depende da transmissão de pacotes por esse caminho físico.
+
+Nos primeiros anos da web, os conteúdos ficavam em servidores centralizados, os \textit{origin servers}. Toda requisição precisava chegar a esse servidor, não importava onde o usuário estivesse, e o desempenho ficava preso à distância entre os dois. O principal fator aqui é a latência, o tempo que um pacote leva para ir da origem ao destino. Mesmo na fibra, a transmissão é limitada pela velocidade de propagação do sinal, e os pacotes não seguem um trajeto direto: passam por vários roteadores e redes de provedores diferentes, e cada salto (\textit{hop}) acrescenta atraso de processamento e de fila \cite{kurose}. Somam-se a isso os enlaces congestionados, que aumentam o atraso e a perda de pacotes, o que é especialmente ruim para vídeo em alta resolução e transmissões ao vivo.
+
+Se o servidor está nos Estados Unidos e o usuário no Brasil, cada requisição atravessa milhares de quilômetros de backbone internacional e cabos submarinos. Não há como isso ser instantâneo. A resposta da indústria foi aproximar o conteúdo do usuário, levando dados e processamento para a ``borda'' da rede (\textit{edge}), perto dos provedores de acesso e dos pontos de troca de tráfego \cite{cf-cdn}.
+
+É daí que surgem as CDNs (\textit{Content Delivery Networks}), ou Redes de Distribuição de Conteúdo. Uma CDN é um conjunto de servidores distribuídos geograficamente que guardam cópias de conteúdo e as entregam a partir do ponto mais próximo ou mais eficiente para cada usuário \cite{cf-cdn, pathan}. Esses servidores ficam agrupados em Pontos de Presença (PoPs, \textit{Points of Presence}), que são locais físicos, normalmente data centers, onde ficam os \textit{edge servers}. Eles ficam entre a origem e o usuário final e são responsáveis por armazenar e entregar o conteúdo de forma otimizada. A Figura~\ref{fig:cdn} compara os dois modelos.
+
+\begin{figure}[H]
+ \centering
+ \caption{Distribuição a partir de um servidor único (à esquerda) e a partir de vários servidores de uma CDN (à direita).}
+ \label{fig:cdn}
+ \includegraphics[width=0.85\linewidth]{figuras/cdn_vs_servidor.png}
+ \par\vspace{0.3em}
+ {\small Fonte: Kanoha, Wikimedia Commons, licença CC BY-SA 3.0. Disponível em: \url{https://commons.wikimedia.org/wiki/File:NCDN_-_CDN.png}.\par}
+\end{figure}
+
+O componente que mais explica o ganho de desempenho é o cache. Quando um conteúdo é pedido pela primeira vez numa região, o servidor de borda busca esse conteúdo na origem e guarda uma cópia. As próximas requisições são atendidas por essa cópia, sem refazer o caminho até o servidor central \cite{cf-caching}. Isso traz dois ganhos: menos latência, porque o conteúdo sai de um lugar próximo, e menos tráfego de longa distância, porque o mesmo arquivo deixa de atravessar repetidamente os backbones da internet.
+
+Este capítulo apresenta a estrutura interna de uma CDN, o seu funcionamento (do papel dos provedores até o ciclo de vida de uma requisição) e, por fim, uma análise dos benefícios e dos problemas que ela traz. Os mecanismos de segurança das CDNs (WAF, mitigação de DDoS e gestão de bots) foram deixados para o Capítulo 2, onde se encaixam melhor dentro da discussão sobre cibersegurança.
+
+% ----------------------------------------------------
+\section{Estrutura interna da CDN}
+
+\subsection{Cache}
+
+Armazenar em cache é guardar cópias de arquivos num local de armazenamento temporário para que possam ser acessados mais rápido. Numa CDN, esses arquivos (imagens, HTML, JavaScript, vídeos) ficam nos servidores de borda espalhados pelo mundo, que funcionam como servidores \textit{proxy}: recebem a requisição do cliente e só a repassam à origem quando não têm o conteúdo \cite{cf-caching}. A base de uma CDN é, então, atuar como um grande cache descentralizado.
+
+O comportamento desse cache é descrito pela diferença entre \textit{Cache HIT} e \textit{Cache MISS}:
+
+\begin{itemize}
+ \item \textbf{Cache HIT:} o conteúdo pedido já está armazenado e válido no servidor de borda. Ele é entregue sem consultar a origem.
+ \item \textbf{Cache MISS:} o conteúdo não está na borda, ou porque nunca foi pedido ali, ou porque sua validade expirou. A CDN busca o dado na origem, entrega ao usuário e guarda uma cópia para as próximas requisições.
+\end{itemize}
+
+A taxa de acerto do cache (\textit{cache hit ratio}) é calculada como HITs / (HITs + MISSes). Uma CDN com bom desempenho tem uma taxa alta, mas esse não é o único indicador que importa: a localização de onde o conteúdo é servido também pesa \cite{cf-caching}.
+
+\subsubsection{Políticas de substituição e validade}
+
+Como o armazenamento nos nós de borda é finito, a CDN também precisa decidir o que descartar quando chega um conteúdo novo e não há espaço. Além dessa substituição por falta de espaço, existe a validade lógica definida pela origem. Ela é controlada por cabeçalhos HTTP como \texttt{Cache-Control} e \texttt{ETag} e pelo TTL (\textit{Time-to-Live}), que dizem por quanto tempo uma cópia pode ser servida sem consultar a origem \cite{rfc9111}. Esses mecanismos aparecem com mais detalhe na Seção~\ref{sec:invalidacao}.
+
+\subsection{Arquitetura}
+
+A eficiência de uma CDN depende tanto dos algoritmos quanto do hardware e da topologia da rede.
+
+\subsubsection{Hierarquia de armazenamento}
+
+O cache de uma CDN não precisa usar um só tipo de mídia. Memória flash é rápida e cara; discos de grande capacidade são mais lentos e mais baratos. A rede da Netflix é um bom exemplo dessa divisão. Os servidores que ela instala nos provedores e nos pontos de troca de tráfego, chamados Open Connect Appliances, existem em dois tipos: os de armazenamento, com grande capacidade para guardar o catálogo, e os baseados em memória flash, usados nas instalações maiores para aumentar a vazão de entrega \cite{netflix-oca}. O catálogo inteiro fica nos primeiros; o que está sendo muito assistido é servido também pelos segundos.
+
+\subsubsection{Distribuição em níveis e Origin Shield}
+
+Numa rede sem hierarquia, se um conteúdo popular expira ao mesmo tempo em muitos servidores de borda, todos eles vão buscar o arquivo na origem de uma vez, o que pode derrubar o serviço (o \textit{cache stampede}, discutido na Seção~\ref{sec:stampede}). Para reduzir isso, usa-se a distribuição em camadas (\textit{tiered distribution}): os servidores de borda de várias cidades não falam direto com a origem, mas com caches regionais intermediários, que a Amazon CloudFront chama de \textit{regional edge caches} \cite{aws-shield}.
+
+Os caches regionais ajudam bastante, mas não resolvem tudo. Usuários de regiões diferentes caem em caches regionais diferentes (um na América do Sul, outro na Europa, outro na Ásia), e se todos pedem o mesmo conteúdo viral ao mesmo tempo, a origem recebe uma requisição de cada cache regional. Para isso existe o \textit{Origin Shield}, uma camada adicional de cache entre os caches regionais e a origem. Na documentação da Amazon CloudFront, as requisições por um objeto que não está no cache do Origin Shield são consolidadas com outras requisições pelo mesmo objeto, de modo que apenas uma requisição chega à origem \cite{aws-shield}. O resultado é menos carga e menos custo para a infraestrutura do cliente. As Figuras~\ref{fig:sem-shield} e~\ref{fig:com-shield} mostram a diferença: sem o Origin Shield, cada cache regional conversa com a origem; com ele, todos passam por um único ponto antes de chegar à origem.
+
+\begin{figure}[H]
+ \centering
+ \caption{Distribuição em níveis na Amazon CloudFront sem Origin Shield: cada cache regional busca o conteúdo diretamente na origem.}
+ \label{fig:sem-shield}
+ \includegraphics[width=0.85\linewidth]{figuras/originshield1.png}
+ \par\vspace{0.3em}
+ {\small Fonte: Amazon Web Services \cite{aws-shield}.\par}
+\end{figure}
+
+\begin{figure}[H]
+ \centering
+ \caption{A mesma estrutura com o Origin Shield como camada única entre os caches regionais e a origem.}
+ \label{fig:com-shield}
+ \includegraphics[width=0.85\linewidth]{figuras/originshield2.png}
+ \par\vspace{0.3em}
+ {\small Fonte: Amazon Web Services \cite{aws-shield}.\par}
+\end{figure}
+
+\subsection{Otimização do conteúdo entregue}
+
+Para reduzir o tempo de carregamento e os custos, as CDNs também diminuem a quantidade de dados transferidos entre a borda e o cliente. Pacotes menores significam menos tempo de transferência e menos banda. Isso é feito de duas formas principais.
+
+A primeira é a \textbf{minificação}. O código-fonte de HTML, CSS e JavaScript tem espaços, quebras de linha e comentários que ajudam quem programa, mas que o navegador não precisa. A minificação remove esses caracteres sem alterar o funcionamento do código, e um bloco de várias linhas pode virar uma linha só, com menos bytes \cite{cf-cdn}.
+
+A segunda é a \textbf{compressão}. O gzip é o formato de compressão mais tradicional da web, e o Brotli, mais recente, comprime ainda mais: segundo o material do Google para desenvolvedores, que cita uma comparação da CertSimple, arquivos comprimidos com Brotli ficam em mediana 14\% menores em JavaScript, 21\% em HTML e 17\% em CSS do que com gzip \cite{webdev-brotli}.
+
+% ----------------------------------------------------
+\section{Funcionamento}
+
+\subsection{O papel dos ISPs e dos IXPs}
+
+Para entender a arquitetura de uma CDN, é preciso entender como a internet está organizada. Os ISPs (\textit{Internet Service Providers}) são as empresas que fornecem conectividade e cuidam do tráfego de dados. Kurose e Ross descrevem a internet como uma hierarquia de provedores \cite{kurose}:
+
+\begin{itemize}
+ \item \textbf{ISPs de nível 1 (\textit{tier 1}):} os grandes backbones globais, como AT\&T e NTT. Têm infraestrutura intercontinental e trocam tráfego entre si por acordos de \textit{peering}, sem pagamento.
+ \item \textbf{ISPs regionais:} redes nacionais ou regionais que pagam trânsito aos provedores de nível 1 para alcançar o resto do mundo, e que também fazem \textit{peering} entre si.
+ \item \textbf{ISPs de acesso:} os provedores de ``última milha'', que conectam residências e empresas e compram trânsito dos níveis acima.
+\end{itemize}
+
+Sem CDN, quando um usuário acessa um site hospedado em outro continente, o dado sobe da rede do provedor de acesso, passa pelo regional, atravessa o oceano pelo backbone e desce do outro lado. Cada salto acrescenta latência, custo de trânsito e risco de congestionamento. A Figura~\ref{fig:isps} mostra essa estrutura.
+
+\begin{figure}[H]
+ \centering
+ \caption{Hierarquia de provedores da internet: redes de nível 1 (\textit{Tier 1}), provedores regionais (\textit{Tier 2}) e provedores de acesso (\textit{Tier 3}), ligados por trânsito pago e por \textit{peering} em IXPs.}
+ \label{fig:isps}
+ \includegraphics[width=0.85\linewidth]{figuras/hierarquia_isps.png}
+ \par\vspace{0.3em}
+ {\small Fonte: Ludovic Ferre, Wikimedia Commons, licença CC BY-SA 3.0. Disponível em: \url{https://commons.wikimedia.org/wiki/File:Internet_Connectivity_Distribution_\%26_Core.svg}.\par}
+\end{figure}
+
+As CDNs encurtam esse caminho de duas formas. Uma é instalar servidores de cache dentro da rede dos próprios provedores de acesso, e assim o conteúdo é entregue já na última milha. A outra é estar presente nos IXPs (\textit{Internet Exchange Points}), os pontos de troca de tráfego onde diferentes redes se conectam diretamente \cite{kurose}. A Netflix faz as duas coisas: instala seus servidores dentro das redes de provedores parceiros e também em pontos de troca de tráfego \cite{netflix-oca}. A Figura~\ref{fig:amsix} mostra um pedaço dessa infraestrutura física.
+
+\begin{figure}[H]
+ \centering
+ \caption{Painel de conexões ópticas do AMS-IX, ponto de troca de tráfego de Amsterdã, na Holanda.}
+ \label{fig:amsix}
+ \includegraphics[width=0.7\linewidth]{figuras/amsix.jpg}
+ \par\vspace{0.3em}
+ {\small Fonte: Fabienne Serriere, Wikimedia Commons, licença CC BY-SA 3.0. Disponível em: \url{https://commons.wikimedia.org/wiki/File:AMS-IX_optical_patch_panel.jpg}.\par}
+\end{figure}
+
+\subsection{Filosofias de posicionamento: \textit{Enter Deep} e \textit{Bring Home}}
+
+Kurose e Ross apontam duas filosofias para decidir onde colocar os servidores de uma CDN \cite{kurose}:
+
+\begin{itemize}
+ \item \textbf{\textit{Enter Deep}:} espalhar muitos clusters menores dentro das redes dos provedores de acesso, no mundo inteiro. O objetivo é ficar perto do usuário e reduzir o número de roteadores no caminho. O exemplo citado pelos autores é a Akamai. O custo é manter e gerenciar milhares de locais.
+ \item \textbf{\textit{Bring Home}:} construir menos clusters, mas bem maiores, normalmente posicionados em IXPs. A manutenção é mais simples, em troca de uma latência um pouco maior para parte dos usuários. O exemplo citado é a Limelight.
+\end{itemize}
+
+Na prática muitas redes misturam as duas ideias. A Netflix, por exemplo, tem servidores tanto em IXPs quanto dentro de provedores residenciais \cite{kurose, netflix-oca}.
+
+\subsection{Arquiteturas de roteamento}
+
+O objetivo do roteamento numa CDN é levar cada usuário ao PoP adequado, em vez de devolver o mesmo IP para o mundo inteiro. Há duas abordagens principais.
+
+\subsubsection{CDN baseada em DNS}
+
+Nessa abordagem tradicional, cada PoP tem endereços IP próprios. Quando o usuário resolve o nome do site, o domínio aponta (via registro CNAME) para o DNS da CDN, que escolhe qual IP devolver com base na localização e no estado da rede \cite{kurose}. A vantagem é o controle fino: se um data center está sobrecarregado, o DNS pode começar a mandar os próximos usuários para outro.
+
+A desvantagem é que essa decisão depende do servidor DNS local do usuário, e não do usuário em si. Kurose e Ross observam que o DNS local pode estar longe do cliente, o que leva a escolhas ruins de servidor \cite{kurose}. Além disso, as respostas ficam guardadas em cache pelo tempo do TTL, então redirecionar usuários de um PoP com problema não é imediato.
+
+\subsubsection{CDN baseada em Anycast}
+
+Na arquitetura Anycast, vários PoPs anunciam o mesmo endereço IP pelo protocolo BGP (\textit{Border Gateway Protocol}), e o roteamento da própria internet leva cada pacote ao ponto mais próximo em termos de rede \cite{cf-anycast}. Se um data center sai do ar, ele para de anunciar a rota e o tráfego passa a ir para o vizinho, sem depender de atualização de DNS. Essa característica também ajuda contra ataques de negação de serviço, assunto do Capítulo 2. A Figura~\ref{fig:anycast} ilustra a ideia.
+
+\begin{figure}[H]
+ \centering
+ \caption{Roteamento Anycast: o remetente (vermelho) é entregue ao membro mais próximo do grupo (verde) que compartilha o mesmo endereço; os nós amarelos não fazem parte do grupo.}
+ \label{fig:anycast}
+ \includegraphics[width=0.5\linewidth]{figuras/anycast.png}
+ \par\vspace{0.3em}
+ {\small Fonte: Easyas12c, Wikimedia Commons, domínio público. Disponível em: \url{https://commons.wikimedia.org/wiki/File:Anycast-BM.svg}.\par}
+\end{figure}
+
+O ponto fraco é que o BGP escolhe pela topologia da rede, sem saber se o servidor de destino está ocioso ou sobrecarregado.
+
+\subsection{Protocolos de transporte}
+
+A forma como a CDN se conecta ao usuário também faz diferença. Com TCP e TLS, a conexão exige mais de uma troca de mensagens antes de o primeiro dado útil chegar. O HTTP/3 roda sobre o QUIC, um protocolo de transporte construído sobre UDP que já integra o TLS 1.3 ao estabelecimento da conexão, reduzindo as idas e voltas iniciais \cite{rfc9000}. O QUIC também resolve o \textit{head-of-line blocking} no nível do transporte: como cada fluxo é independente, a perda de um pacote atrasa só o fluxo a que ele pertence, e não todos os outros \cite{rfc9000}. Como a CDN é quem termina a conexão com o usuário, ela pode oferecer HTTP/3 mesmo que a origem não ofereça.
+
+\subsection{Balanceamento de carga}
+
+O balanceamento de carga numa CDN acontece em mais de um nível. No nível global, o roteamento por DNS ou por Anycast escolhe o PoP. Dentro do PoP, um balanceador distribui as requisições entre os servidores. Os algoritmos estáticos, como \textit{round robin} e sua versão com pesos, distribuem as requisições em sequência ou proporcionalmente à capacidade de cada máquina. Os dinâmicos, como \textit{least connections} e o baseado em tempo de resposta, olham o estado atual dos servidores para decidir \cite{cf-lb}.
+
+Há ainda um detalhe próprio das CDNs. Se requisições pelo mesmo arquivo forem para máquinas diferentes, cada uma vai ter sua própria cópia e o cache do PoP fica menos eficiente. O \textit{hashing} consistente, proposto por Karger et al. justamente para caches distribuídos na web \cite{karger}, mapeia cada URL para um servidor de forma estável. Requisições pelo mesmo conteúdo caem sempre na mesma máquina, e quando um servidor entra ou sai, só uma pequena parte das URLs muda de lugar.
+
+Junto com isso, verificações de saúde (\textit{health checks}) periódicas testam os servidores e retiram do conjunto aqueles que estão falhando ou lentos, até que voltem a responder \cite{cf-lb}.
+
+\subsection{Fluxo de uma requisição}
+
+Juntando as peças, uma requisição a um site atendido por uma CDN segue mais ou menos estas etapas \cite{kurose}:
+
+\begin{enumerate}
+ \item O navegador quer um recurso de um domínio e consulta o seu servidor DNS local, normalmente o do provedor.
+ \item O DNS autoritativo do domínio responde com um CNAME que aponta para a CDN, e a resolução passa para os servidores de nome da CDN.
+ \item A CDN escolhe o PoP adequado (por DNS ou Anycast) e devolve o endereço.
+ \item O navegador abre a conexão com o servidor de borda, com TLS e, quando possível, HTTP/3.
+ \item O servidor de borda verifica o cache. Em caso de HIT, entrega na hora. Em caso de MISS, busca na origem (ou na camada intermediária), guarda uma cópia e repassa ao usuário.
+\end{enumerate}
+
+\subsection{Modelos de ingestão: \textit{pull} e \textit{push}}
+
+A forma como o conteúdo chega à borda define dois modelos, que Pathan e Buyya classificam como abordagens de terceirização de conteúdo \cite{pathan}. No modelo \textit{pull}, o servidor de borda só busca o conteúdo na origem quando recebe a primeira requisição real (um MISS) e depois o mantém pelo tempo definido pelo TTL. É o próprio consumo que ``aquece'' o cache. No modelo \textit{push}, o operador envia o conteúdo para a borda antes que alguém o peça, o que faz sentido quando a primeira entrega não pode ser lenta, como em atualizações de software ou no lançamento de um episódio muito aguardado. O custo é ter que controlar capacidade e expiração, já que arquivos pouco acessados continuam ocupando espaço.
+
+\subsection{Invalidação e controle de cache}
+\label{sec:invalidacao}
+
+O cache só funciona bem se houver controle sobre quando uma cópia deixa de valer. O HTTP define esses mecanismos \cite{rfc9111}:
+
+\begin{itemize}
+ \item \textbf{Expiração por TTL:} a origem diz, por exemplo com \texttt{Cache-Control: max-age=N}, por quantos segundos o recurso é válido. TTL alto alivia a origem, mas atrasa a chegada de atualizações. TTL baixo garante conteúdo novo, mas gera mais MISS e mais tráfego.
+ \item \textbf{Validação condicional:} em vez de baixar tudo de novo, a borda pergunta à origem se a versão que tem (identificada pelo \texttt{ETag} ou pela data \texttt{Last-Modified}) mudou. Se não mudou, a origem responde \texttt{304 Not Modified}, sem corpo.
+ \item \textbf{\textit{stale-while-revalidate} e \textit{stale-if-error}:} extensões que permitem servir uma cópia vencida enquanto a nova é buscada em segundo plano, ou enquanto a origem estiver fora do ar \cite{rfc5861}.
+\end{itemize}
+
+Além disso, as CDNs oferecem APIs de \textit{purge}, que apagam um recurso de todos os PoPs na hora, sem esperar o TTL. É o que se usa quando uma notícia publicada com erro precisa ser corrigida imediatamente \cite{cf-caching}.
+
+% ----------------------------------------------------
+\section{Benefícios e problemas das CDNs}
+
+\subsection{Benefícios}
+
+\subsubsection{Latência e desempenho}
+
+O ganho mais direto é a redução da latência. Sem CDN, toda requisição vai até a origem, que pode estar em outro continente. Com a CDN, o que está em cache sai de um PoP próximo, e isso reduz o tempo de carregamento de páginas, o \textit{buffering} em vídeo e o tempo de resposta de aplicações interativas. Somam-se a isso as otimizações já vistas, como compressão, minificação, reaproveitamento de conexões e suporte a HTTP/3.
+
+Isso tem efeito direto no público. O dado de abandono citado na introdução \cite{google-speed} mostra que usuário que espera demais vai embora, e cada segundo economizado na entrega reduz essa perda.
+
+\subsubsection{Custo e alívio da origem}
+
+Cada HIT é uma requisição que a origem não precisou atender. Isso reduz uso de CPU, de conexões, de consultas ao banco de dados e de banda. A própria documentação da AWS apresenta o Origin Shield como uma forma de diminuir a carga sobre a origem \cite{aws-shield}, e menos carga significa menos máquinas e menos tráfego para pagar na infraestrutura do cliente.
+
+\subsubsection{Escalabilidade e disponibilidade}
+
+Transmissões esportivas, finais de reality show, Black Friday e lançamentos de jogos geram picos enormes de acesso em pouco tempo. Num servidor centralizado, esse pico satura os recursos. Numa CDN, a carga se divide entre muitos PoPs, cada um atendendo a sua região. A redundância também melhora a disponibilidade: se um PoP falha, o roteamento por DNS ou Anycast manda os usuários para outro, e as verificações de saúde tiram do ar os servidores com problema. Com isso, a falha de um data center deixa de significar que o serviço inteiro caiu.
+
+\subsection{Problemas e desafios}
+
+\subsubsection{Consistência do cache}
+
+O mesmo cache que traz desempenho traz o principal problema. Quando um conteúdo muda na origem, as cópias antigas precisam sair de centenas ou milhares de servidores. Se isso não acontece direito, usuários recebem versões desatualizadas. Para um portal de notícias isso já é ruim; para preços, estoque ou qualquer coisa ligada a dinheiro, é inaceitável. Por isso conteúdos desse tipo costumam ficar fora do cache ou com TTL muito curto, o que reduz parte do benefício da CDN.
+
+\subsubsection{\textit{Cache stampede}}
+\label{sec:stampede}
+
+O \textit{cache stampede} acontece quando um conteúdo muito popular expira e, no intervalo até a nova cópia chegar, um grande número de requisições vai direto para a origem ao mesmo tempo \cite{cf-stampede}. A própria CDN passa a gerar uma avalanche de tráfego contra o servidor que deveria proteger, com efeito parecido com um ataque de negação de serviço. As defesas mais comuns são:
+
+\begin{itemize}
+ \item consolidar requisições iguais em uma só (\textit{request collapsing}), como faz o Origin Shield \cite{aws-shield};
+ \item servir a cópia vencida enquanto a nova é buscada, com \textit{stale-while-revalidate} \cite{rfc5861};
+ \item renovar o cache de forma probabilística um pouco antes de expirar, abordagem descrita pela Cloudflare \cite{cf-stampede}.
+\end{itemize}
+
+\subsubsection{Opacidade e dependência}
+
+Colocar uma CDN entre o usuário e a origem acrescenta uma camada que a equipe da aplicação não controla. Quando algo dá errado, fica difícil saber se o problema está na aplicação, nas regras de cache, num PoP específico, numa rota BGP ou na própria CDN. Há também uma questão de dependência: se boa parte da internet passa por poucos provedores de CDN, uma falha em um deles atinge muitos sites ao mesmo tempo. Na nossa avaliação, esse é o custo mais subestimado de adotar uma CDN, porque ele não aparece na fatura, só no dia da pane.
+
+\section{Conclusão}
+
+As CDNs nasceram para resolver um problema físico: a distância entre o servidor e o usuário. A solução foi espalhar cópias do conteúdo perto de quem o consome, e a partir daí a infraestrutura cresceu em camadas, com hierarquias de cache, Origin Shield, roteamento por DNS e Anycast, \textit{hashing} consistente e protocolos como o HTTP/3. O ganho aparece em latência, em custo de origem e em capacidade de aguentar picos de audiência.
+
+Os problemas também são reais. Consistência de cache, \textit{cache stampede} e a perda de visibilidade sobre a rede exigem configuração cuidadosa, e não existe TTL certo para todo conteúdo. Para uma empresa de mídia que transmite eventos ao vivo para milhões de pessoas ao mesmo tempo, porém, não há alternativa prática a uma CDN. A discussão de segurança, que nas CDNs modernas é tão importante quanto a de desempenho, continua no próximo capítulo.
+
+% ---------------- Referências do Capítulo 1 ----------------
+\begin{thebibliography}{99}
+
+\bibitem{google-speed} GOOGLE. \textbf{The need for mobile speed: How mobile latency impacts publisher revenue}. Google Ad Manager Blog, 2016. Disponível em: \url{https://blog.google/products/admanager/the-need-for-mobile-speed/}. Acesso em: 8 dez. 2026.
+
+\bibitem{kurose} KUROSE, J. F.; ROSS, K. W. \textbf{Computer Networking: A Top-Down Approach}. 7. ed. Hoboken: Pearson, 2017. Seções 1.3 (estrutura da internet e hierarquia de ISPs), 2.4 (DNS) e 2.6 (streaming de vídeo e CDNs).
+
+\bibitem{cf-cdn} CLOUDFLARE. \textbf{What is a CDN?} Disponível em: \url{https://www.cloudflare.com/learning/cdn/what-is-a-cdn/}. Acesso em: 9 maio 2026.
+
+\bibitem{pathan} PATHAN, M.; BUYYA, R. A Taxonomy of CDNs. In: BUYYA, R.; PATHAN, M.; VAKALI, A. (Org.). \textbf{Content Delivery Networks}. Lecture Notes in Electrical Engineering, v. 9. Berlin: Springer, 2008.
+
+\bibitem{cf-caching} CLOUDFLARE. \textbf{O que é armazenamento em cache?} Disponível em: \url{https://www.cloudflare.com/pt-br/learning/cdn/what-is-caching/}. Acesso em: 9 maio 2026.
+
+\bibitem{rfc9111} FIELDING, R.; NOTTINGHAM, M.; RESCHKE, J. (Ed.). \textbf{RFC 9111: HTTP Caching}. IETF, 2022. Disponível em: \url{https://www.rfc-editor.org/rfc/rfc9111}. Acesso em: 8 dez. 2026.
+
+\bibitem{netflix-oca} NETFLIX. \textbf{Open Connect Appliances}. Disponível em: \url{https://openconnect.netflix.com/en/appliances/}. Acesso em: 8 dez. 2026.
+
+\bibitem{aws-shield} AMAZON WEB SERVICES. \textbf{Use Amazon CloudFront Origin Shield}. Amazon CloudFront Developer Guide. Disponível em: \url{https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/origin-shield.html}. Acesso em: 8 dez. 2026.
+
+\bibitem{webdev-brotli} GOOGLE. \textbf{Minify and compress network payloads with brotli}. web.dev. Disponível em: \url{https://web.dev/articles/codelab-text-compression-brotli}. Acesso em: 8 dez. 2026.
+
+\bibitem{cf-anycast} CLOUDFLARE. \textbf{What is Anycast?} Disponível em: \url{https://www.cloudflare.com/learning/cdn/glossary/anycast-network/}. Acesso em: 9 maio 2026.
+
+\bibitem{rfc9000} IYENGAR, J.; THOMSON, M. (Ed.). \textbf{RFC 9000: QUIC: A UDP-Based Multiplexed and Secure Transport}. IETF, 2021. Disponível em: \url{https://www.rfc-editor.org/rfc/rfc9000}. Acesso em: 8 dez. 2026.
+
+\bibitem{cf-lb} CLOUDFLARE. \textbf{Types of load balancing algorithms}. Disponível em: \url{https://www.cloudflare.com/learning/performance/types-of-load-balancing-algorithms/}. Acesso em: 9 maio 2026.
+
+\bibitem{karger} KARGER, D. et al. Consistent hashing and random trees: distributed caching protocols for relieving hot spots on the World Wide Web. In: \textbf{Proceedings of the 29th Annual ACM Symposium on Theory of Computing (STOC)}. El Paso: ACM, 1997. Disponível em: \url{https://doi.org/10.1145/258533.258660}. Acesso em: 8 dez. 2026.
+
+\bibitem{rfc5861} NOTTINGHAM, M. \textbf{RFC 5861: HTTP Cache-Control Extensions for Stale Content}. IETF, 2010. Disponível em: \url{https://www.rfc-editor.org/rfc/rfc5861}. Acesso em: 8 dez. 2026.
+
+\bibitem{cf-stampede} CLOUDFLARE. \textbf{Sometimes I cache: implementing lock-free probabilistic caching}. The Cloudflare Blog. Disponível em: \url{https://blog.cloudflare.com/sometimes-i-cache/}. Acesso em: 9 maio 2026.
+
+\end{thebibliography}
+
+
+% ====================================================
+% CAPÍTULO 2 - CIBERSEGURANÇA
+% ====================================================
+\chapter{Cibersegurança}
+
+\section{Introdução}
+
+Uma das palestras da equipe da Globo na disciplina tratou de segurança da informação, e o ponto que mais nos chamou atenção foi a escala. Uma empresa de mídia desse porte guarda dados pessoais de assinantes do Globoplay, conteúdo protegido por direitos autorais que vale muito antes de ir ao ar e sistemas de transmissão que não podem parar durante um jogo de Copa ou uma eleição. Qualquer um desses ativos é um alvo.
+
+O risco não é hipotético. Em setembro de 2022, o Grupo Jaime Câmara, que controla afiliadas da Globo em Goiás, teve arquivos sequestrados por criminosos que exigiram R\$ 1 milhão para devolvê-los \cite{jornalopcao}. No mês seguinte, a Record TV foi invadida e teve documentos internos vazados, entre eles o passaporte de uma apresentadora \cite{tecnoblog-record}. Foram dois casos no mesmo setor, no mesmo ano, e os dois com o mesmo modelo de ataque: sequestrar dados e cobrar para devolvê-los.
+
+Neste capítulo, começamos separando os conceitos de segurança da informação e segurança cibernética e apresentamos os princípios e o vocabulário básico da área. Em seguida tratamos das principais ameaças: os tipos de malware, a engenharia social e os ataques contra aplicações web e contra a disponibilidade dos serviços. Nessa parte entram os mecanismos de segurança oferecidos pelas CDNs, tema do capítulo anterior. Por fim, discutimos como as organizações estruturam a defesa e o que a legislação brasileira exige delas.
+
+\section{Segurança da informação e segurança cibernética}
+
+No dia a dia, os dois termos são usados como sinônimos, mas eles têm alcances diferentes. A segurança da informação é o conceito mais amplo: trata da proteção da informação em qualquer formato, seja um arquivo num servidor, um documento impresso numa gaveta ou uma conversa num corredor. O glossário do NIST a define como a proteção da informação e dos sistemas contra acesso, uso, divulgação, interrupção, modificação ou destruição não autorizados, de forma a garantir confidencialidade, integridade e disponibilidade \cite{nist-glossary}. Isso inclui políticas, processos, controle de acesso físico e gestão de riscos.
+
+A segurança cibernética é uma parte desse todo, voltada ao que acontece no ambiente digital: redes, sistemas, dispositivos e os dados que circulam por eles. A legislação brasileira deixa essa relação explícita. A Política Nacional de Segurança da Informação, instituída pelo Decreto nº 9.637/2018, diz que a segurança da informação abrange a segurança cibernética, a defesa cibernética, a segurança física e a proteção de dados organizacionais, além das ações para garantir disponibilidade, integridade, confidencialidade e autenticidade da informação \cite{decreto9637}. Uma tranca no arquivo de documentos é segurança da informação. Um firewall, um antivírus ou a criptografia de um banco de dados são segurança cibernética.
+
+A palestra foi apresentada sob o nome de segurança da informação, mas a maior parte das ameaças discutidas neste capítulo é digital. Por isso o foco aqui é a cibersegurança, sem perder de vista que ela está dentro de um conjunto maior.
+
+\section{Os pilares da segurança}
+
+A base da área são três propriedades, conhecidas como tríade CID (ou CIA, em inglês) \cite{nist-glossary}:
+
+\begin{itemize}
+ \item \textbf{Confidencialidade:} a informação não fica disponível nem é revelada a pessoas, sistemas ou entidades sem autorização. Na prática, só quem tem permissão consegue ler. Senhas, criptografia e controle de acesso servem a esse pilar.
+ \item \textbf{Integridade:} a informação não é alterada nem destruída de forma não autorizada ou acidental. O dado que chega é o mesmo que foi enviado. Funções de \textit{hash} e assinaturas digitais permitem verificar isso.
+ \item \textbf{Disponibilidade:} a informação e os sistemas estão acessíveis quando quem tem autorização precisa deles. \textit{Backups}, redundância de servidores e proteção contra ataques de negação de serviço servem a esse pilar.
+\end{itemize}
+
+Há quem acrescente outros princípios a essa lista. O mais comum é a \textbf{autenticidade}, a garantia de que quem acessa ou envia a informação é quem diz ser. O próprio Decreto nº 9.637/2018, citado acima, a inclui ao lado dos três pilares clássicos \cite{decreto9637}. Na nossa leitura, a autenticidade é um desdobramento da integridade e do controle de acesso, e por isso seguimos usando a tríade como referência principal.
+
+Esses pilares ajudam a classificar qualquer incidente. Um vazamento de dados de assinantes fere a confidencialidade. Um invasor que altera o placar exibido num site de esportes fere a integridade. Um ataque que derruba a transmissão ao vivo fere a disponibilidade. O ransomware, como veremos, costuma atingir os três de uma vez. A Figura~\ref{fig:cid} mostra uma representação comum dessa ideia, com a tríade no centro e as camadas de proteção ao redor.
+
+\begin{figure}[H]
+ \centering
+ \caption{A tríade confidencialidade, integridade e disponibilidade no centro, envolvida por hardware, software e comunicação e pelas camadas de segurança física, pessoal e organizacional.}
+ \label{fig:cid}
+ \includegraphics[width=0.55\linewidth]{figuras/pilares_cid.png}
+ \par\vspace{0.3em}
+ {\small Fonte: Michel Bakni, a partir de original de JohnManuel, Wikimedia Commons, licença CC BY-SA 4.0. Disponível em: \url{https://commons.wikimedia.org/wiki/File:CIAJMK1209-en.svg}.\par}
+\end{figure}
+
+\section{Vocabulário básico}
+
+Antes de falar das ameaças, vale fixar alguns termos que aparecem o tempo todo na área. As definições abaixo seguem o glossário do NIST (\textit{National Institute of Standards and Technology}) \cite{nist-glossary}.
+
+Uma \textbf{vulnerabilidade} é uma fraqueza num sistema, num procedimento de segurança, num controle interno ou na implementação de algo que pode ser explorada por uma ameaça. Pode ser um erro de programação, uma senha padrão que nunca foi trocada ou um servidor sem atualização.
+
+Um \textbf{\textit{exploit}} é a técnica ou o código que se aproveita de uma vulnerabilidade para violar a política de segurança de um sistema, por exemplo para obter acesso não autorizado ou aumentar privilégios.
+
+Uma \textbf{ameaça} é qualquer circunstância ou evento com potencial de causar impacto negativo a operações, ativos ou pessoas de uma organização, por meio de acesso não autorizado, destruição, divulgação ou modificação de informação, ou de negação de serviço. A ameaça pode vir de criminosos com motivação financeira, de grupos com motivação política, de concorrentes, de Estados ou de funcionários insatisfeitos.
+
+O \textbf{risco} combina as duas coisas: é a medida de quanto uma ameaça pode afetar a organização, considerando a probabilidade de ela explorar uma vulnerabilidade e o impacto que isso causaria. Nenhum sistema é totalmente seguro, então o trabalho real é gerenciar riscos.
+
+Por fim, um \textbf{evento} de segurança é qualquer ocorrência observável num sistema ou numa rede, e um \textbf{incidente} é aquele que de fato compromete, ou ameaça comprometer, a confidencialidade, a integridade ou a disponibilidade de um sistema ou da informação, ou que viola políticas de segurança \cite{nist-glossary}. Toda tentativa de login com senha errada é um evento; mil tentativas por minuto contra a mesma conta provavelmente indicam um incidente.
+
+\section{Malware}
+
+\textit{Malware}, de \textit{malicious software}, é o nome genérico para programas feitos para executar ações danosas num dispositivo, como roubar dados, danificar arquivos ou dar controle remoto a um atacante \cite{certbr-cartilha}. Todo vírus é um malware, mas nem todo malware é um vírus. Os tipos mais comuns são descritos a seguir.
+
+\subsection{Vírus}
+
+O vírus é um código que se insere em outros arquivos ou programas e se propaga quando esses arquivos são executados \cite{certbr-cartilha}. A característica que o define é depender de um hospedeiro e, em geral, de uma ação do usuário, como abrir um anexo ou rodar um programa infectado. Podem chegar por e-mail, estar em scripts de páginas ou em documentos com macros, como os do pacote Office \cite{certbr-cartilha}.
+
+\subsection{Worms}
+
+O worm se propaga sozinho, de um computador para outro, explorando vulnerabilidades da rede ou de programas, sem precisar se anexar a um arquivo e sem depender de alguém clicar em nada \cite{certbr-cartilha}. Por isso se espalha muito rápido e consome muita banda e processamento.
+
+O caso mais conhecido é o WannaCry, de maio de 2017. Ele era um ransomware, mas com uma funcionalidade de worm: explorava uma falha no protocolo SMBv1 do Windows, corrigida pela Microsoft dois meses antes no boletim MS17-010 \cite{ms17-010}, e se espalhava automaticamente pelas redes. Segundo o diretor da Europol na época, o ataque atingiu mais de 200 mil vítimas em pelo menos 150 países em poucos dias \cite{aljazeera-wannacry}. O detalhe que mais diz sobre o caso é que a correção já existia. As máquinas atingidas eram, em grande parte, máquinas que não tinham sido atualizadas. A Figura~\ref{fig:wannacry} dá uma ideia do alcance.
+
+\begin{figure}[H]
+ \centering
+ \caption{Países inicialmente afetados pelo WannaCry, em vermelho, em maio de 2017.}
+ \label{fig:wannacry}
+ \includegraphics[width=0.85\linewidth]{figuras/wannacry_mapa.png}
+ \par\vspace{0.3em}
+ {\small Fonte: TheAwesomeHwyh (versão SVG de original em PNG), Wikimedia Commons, licença CC BY-SA 3.0. Disponível em: \url{https://commons.wikimedia.org/wiki/File:Countries_initially_affected_in_WannaCry_ransomware_attack.svg}.\par}
+\end{figure}
+
+\subsection{Cavalos de Troia}
+
+O cavalo de Troia (\textit{trojan}) é um programa que parece legítimo, como um jogo, um utilitário, uma atualização ou um crack de software, mas que executa também funções maliciosas escondidas \cite{certbr-cartilha}. Ele não se replica sozinho; depende de o usuário instalá-lo. É comum que abra uma porta dos fundos (\textit{backdoor}) para o atacante voltar quando quiser, roube senhas e dados bancários ou instale outros malwares \cite{certbr-cartilha}.
+
+\subsection{Ransomware}
+
+O ransomware (de \textit{ransom}, resgate) torna os dados inacessíveis, normalmente cifrando os arquivos, e exige um pagamento, quase sempre em criptomoeda, para devolver o acesso \cite{certbr-cartilha}. Nos últimos anos ganhou força a chamada dupla extorsão: além de cifrar, o criminoso copia os dados e ameaça publicá-los se o resgate não for pago, como aconteceu no caso da Record \cite{tecnoblog-record}. Com isso, ter \textit{backup} deixou de ser suficiente. A empresa recupera os arquivos, mas continua exposta ao vazamento.
+
+Os dois casos de emissoras brasileiras citados na introdução seguem esse roteiro: dados sequestrados, pedido de resgate e, no caso da Record, documentos publicados \cite{jornalopcao, tecnoblog-record}. É por isso que dissemos que o ransomware atinge os três pilares ao mesmo tempo: tira a disponibilidade dos dados, compromete a integridade dos sistemas e, com o vazamento, quebra a confidencialidade.
+
+\subsection{Botnets}
+
+Um bot é um programa que permite ao atacante controlar o dispositivo infectado remotamente. Uma botnet é uma rede de milhares, às vezes milhões, desses dispositivos (os ``zumbis''), comandados por um servidor de comando e controle \cite{certbr-cartilha}. Elas são usadas para enviar spam, fraudar cliques, minerar criptomoedas e, principalmente, para ataques de negação de serviço distribuídos. A Figura~\ref{fig:botnet} mostra o ciclo de uma botnet usada para spam.
+
+\begin{figure}[H]
+ \centering
+ \caption{Ciclo de uma botnet: (1) o operador espalha um malware que instala o bot nas máquinas das vítimas; (2) as máquinas infectadas se conectam ao servidor de comando e controle; (3) um cliente, como um spammer, contrata o serviço; (4) o operador manda as máquinas enviarem o spam.}
+ \label{fig:botnet}
+ \includegraphics[width=0.7\linewidth]{figuras/botnet.png}
+ \par\vspace{0.3em}
+ {\small Fonte: Tom-b, Wikimedia Commons, licença CC BY-SA 3.0. Disponível em: \url{https://commons.wikimedia.org/wiki/File:Botnet.svg}.\par}
+\end{figure}
+
+O exemplo mais estudado é a Mirai. Ela infectava câmeras IP, gravadores de vídeo e roteadores domésticos que usavam senhas de fábrica, e chegou a reunir cerca de 600 mil dispositivos em 2016. Em outubro daquele ano, um ataque da Mirai contra a Dyn, empresa que prestava serviço de DNS para grandes sites, deixou fora do ar serviços como Twitter, Netflix e Reddit para parte dos usuários \cite{mirai}. O ataque não precisou invadir nenhum desses sites; bastou derrubar uma peça de infraestrutura que todos usavam.
+
+\subsection{Spyware, keyloggers e adware}
+
+O spyware monitora o que o usuário faz e envia essas informações a terceiros sem o seu conhecimento \cite{certbr-cartilha}. Um tipo específico é o keylogger, que registra as teclas digitadas e captura senhas, números de cartão e mensagens. Outro é o adware, que exibe propaganda e pode coletar dados de navegação do usuário \cite{certbr-cartilha}.
+
+\subsection{Rootkits}
+
+Um rootkit é um conjunto de programas usado para esconder e garantir a presença de um invasor num sistema já comprometido \cite{certbr-cartilha}. Ele modifica partes do sistema operacional, às vezes no próprio núcleo (\textit{kernel}), para ocultar arquivos, processos e conexões, o que o torna muito difícil de detectar com ferramentas comuns.
+
+O Stuxnet, descoberto em 2010, é o exemplo clássico de malware sofisticado que usava esse recurso. Era um worm que tinha como alvo sistemas de controle industrial ligados a centrífugas de enriquecimento de urânio no Irã. Ele alterava a velocidade de rotação das centrífugas e usava um rootkit no controlador industrial para esconder essas modificações dos operadores \cite{stuxnet}. Foi um dos primeiros casos públicos de malware feito para causar dano físico.
+
+\section{Engenharia social e phishing}
+
+Boa parte dos ataques não começa com uma falha técnica, e sim com alguém sendo enganado. A engenharia social explora a confiança, a pressa e a curiosidade das pessoas para obter informações ou fazer a vítima executar uma ação \cite{certbr-cartilha}. O phishing é a forma mais comum: uma mensagem que se passa por um banco, um serviço de streaming, uma loja ou um órgão público e leva a vítima a uma página falsa para digitar senha ou dados de cartão, ou a baixar um anexo malicioso. Os golpes usam e-mail, SMS, aplicativos de mensagem e redes sociais. A Figura~\ref{fig:phishing} é um exemplo didático desse tipo de mensagem.
+
+\begin{figure}[H]
+ \centering
+ \caption{Exemplo de e-mail de phishing que se passa por um banco fictício (``TrustedBank'') e pede que o cliente ``confirme'' seus dados num link. Repare no erro de ortografia (\textit{recieved}) e na urgência criada pela suposta transação no exterior.}
+ \label{fig:phishing}
+ \includegraphics[width=0.65\linewidth]{figuras/phishing.png}
+ \par\vspace{0.3em}
+ {\small Fonte: Andrew Levine, Wikimedia Commons, domínio público. Disponível em: \url{https://commons.wikimedia.org/wiki/File:PhishingTrustedBank.png}.\par}
+\end{figure}
+
+Os números mostram o peso do fator humano. O \textit{Data Breach Investigations Report} de 2025, da Verizon, encontrou envolvimento do elemento humano (erros, engenharia social, uso de credenciais roubadas) em cerca de 60\% das violações de dados analisadas \cite{dbir2025}. É por isso que costuma se dizer que as pessoas são o elo mais fraco. Discordamos um pouco dessa frase: elas também são a primeira linha de detecção. Um funcionário que desconfia de um e-mail estranho e avisa a equipe de segurança pode interromper um ataque que nenhuma ferramenta tinha bloqueado. Por isso a segurança costuma ser descrita como a soma de pessoas, processos e tecnologia: ferramentas bem configuradas, procedimentos claros e pessoas treinadas para seguir esses procedimentos.
+
+\section{Ataques a aplicações web e à disponibilidade: o papel das CDNs}
+
+As CDNs, estudadas no Capítulo 1, deixaram de ser só aceleradoras de conteúdo e passaram a ser uma camada de segurança. Como todo o tráfego passa primeiro pela borda, que funciona como um \textit{proxy} reverso, a CDN pode inspecionar e filtrar requisições antes que cheguem à origem \cite{cf-ddos}. A origem fica escondida atrás da CDN, sem expor diretamente seu endereço à internet. Três mecanismos se destacam.
+
+\subsection{Negação de serviço (DoS e DDoS)}
+
+Num ataque de negação de serviço, o objetivo é derrubar um serviço, esgotando sua banda, sua capacidade de processamento ou suas conexões, para que usuários legítimos não consigam usá-lo. Quando o tráfego vem de muitas origens ao mesmo tempo, geralmente uma botnet, o ataque é distribuído (DDoS) \cite{cf-ddos}. A Cloudflare classifica esses ataques em três grupos:
+
+\begin{itemize}
+ \item \textbf{volumétricos:} tentam saturar a banda da vítima, por exemplo com amplificação de DNS, em que pequenas consultas com o endereço da vítima falsificado geram respostas muito maiores direcionadas a ela;
+ \item \textbf{de protocolo:} exploram fraquezas das camadas 3 e 4, como o \textit{SYN flood}, que abre milhares de conexões TCP e nunca as completa, até esgotar a tabela de conexões do servidor;
+ \item \textbf{de camada de aplicação (camada 7):} enviam requisições HTTP que parecem legítimas, como pedidos repetidos de uma página pesada, e por isso são mais difíceis de separar do tráfego real.
+\end{itemize}
+
+A defesa de uma CDN começa pela distribuição. Com Anycast, o mesmo endereço é anunciado por muitos PoPs, e o tráfego de ataque vindo de bots espalhados pelo mundo se divide entre os data centers mais próximos de cada bot, em vez de se concentrar num único alvo \cite{cf-ddos}. Em cima disso entram o \textit{rate limiting}, que limita o número de requisições de um mesmo IP ou cliente num intervalo de tempo, e a filtragem de pacotes claramente ilegítimos antes que cheguem à origem \cite{cf-ddos}. A Figura~\ref{fig:ddos} mostra a estrutura típica de um ataque distribuído, com o atacante comandando intermediários que, por sua vez, comandam as máquinas comprometidas.
+
+\begin{figure}[H]
+ \centering
+ \caption{Estrutura de um ataque DDoS no modelo da ferramenta Stacheldraht: a máquina do atacante controla \textit{handlers}, que comandam as máquinas comprometidas contra o servidor alvo.}
+ \label{fig:ddos}
+ \includegraphics[width=0.42\linewidth]{figuras/ddos.png}
+ \par\vspace{0.3em}
+ {\small Fonte: Everaldo Coelho e YellowIcon, Wikimedia Commons, licença LGPL. Disponível em: \url{https://commons.wikimedia.org/wiki/File:Stachledraht_DDos_Attack.svg}.\par}
+\end{figure}
+
+\subsection{Web Application Firewall (WAF)}
+
+O firewall tradicional olha endereços e portas. O WAF trabalha na camada de aplicação: lê o conteúdo das requisições HTTP e HTTPS (URL, cabeçalhos e corpo) e bloqueia as que batem com padrões de ataque, usando regras configuráveis por assinatura, por IP, por país ou por cabeçalho \cite{cf-ddos}. Os ataques que ele mais combate estão na lista OWASP Top 10, o principal levantamento de riscos de aplicações web \cite{owasp}:
+
+\begin{itemize}
+ \item \textbf{injeção de SQL:} o atacante envia comandos de banco de dados por campos de formulário ou parâmetros de URL, como o clássico \texttt{' OR 1=1 --}, para ler ou alterar dados que não deveria;
+ \item \textbf{\textit{Cross-Site Scripting} (XSS):} injeção de JavaScript malicioso numa página, que passa a rodar no navegador de outros usuários e pode roubar cookies de sessão;
+ \item \textbf{inclusão de arquivos e \textit{path traversal}:} tentativas de fazer o servidor ler arquivos internos, como o \texttt{/etc/passwd} em sistemas Linux.
+\end{itemize}
+
+Na edição de 2021 da lista, a injeção (que inclui o XSS) aparece em terceiro lugar, atrás de falhas de controle de acesso e de falhas criptográficas \cite{owasp}. O WAF não corrige o código vulnerável; ele bloqueia a exploração enquanto a correção não chega. É uma camada a mais, não um substituto para programar com segurança.
+
+\subsection{Gestão de bots}
+
+Nem todo bot é ruim (os indexadores de mecanismos de busca são bots), então o desafio é separar os legítimos dos maliciosos \cite{cf-bots}. Os maliciosos fazem \textit{credential stuffing}, testando em massa combinações de usuário e senha vazadas de outros serviços; \textit{scraping}, copiando preços e conteúdo protegido; e reserva de estoque, prendendo produtos em carrinhos para que clientes reais não consigam comprar. Para identificá-los, as CDNs analisam características do cliente (\textit{fingerprinting}), o comportamento da navegação e aplicam desafios em JavaScript que um navegador real resolve sem esforço, mas que scripts simples não conseguem executar \cite{cf-bots}.
+
+\section{Como as organizações se defendem}
+
+Nenhuma ferramenta resolve sozinha os problemas descritos até aqui. Por isso as organizações usam modelos que organizam a defesa como um processo contínuo. O mais usado é o \textit{Cybersecurity Framework} (CSF) do NIST, cuja versão 2.0, de 2024, divide as atividades em seis funções: governar, identificar, proteger, detectar, responder e recuperar \cite{nist-csf}. A ordem importa. Antes de comprar qualquer ferramenta, a empresa precisa saber quais ativos tem e quais riscos corre, e também precisa estar preparada para quando a proteção falhar.
+
+Outra mudança de mentalidade é o modelo \textit{Zero Trust}. No modelo tradicional, tudo o que estava dentro da rede corporativa era considerado confiável, e o perímetro era a defesa. O \textit{Zero Trust}, descrito na publicação SP 800-207 do NIST, abandona essa ideia: nenhum usuário ou dispositivo recebe confiança implícita por estar na rede interna, e cada acesso a um recurso é autenticado e autorizado individualmente \cite{nist-zt}. Com trabalho remoto e sistemas em nuvem, o ``dentro da rede'' praticamente deixou de existir, e esse modelo acompanha essa realidade.
+
+Na prática, empresas grandes mantêm um centro de operações de segurança (SOC), que monitora eventos de forma contínua, e um grupo de resposta a incidentes (CSIRT), que entra em ação quando um evento vira incidente. No Brasil, o CERT.br, mantido pelo NIC.br, é o grupo de resposta a incidentes de segurança para a internet brasileira e coordena a comunicação entre esses grupos \cite{certbr-cartilha}.
+
+Existe também a obrigação legal. A Lei Geral de Proteção de Dados (Lei nº 13.709/2018) determina que os agentes de tratamento adotem medidas de segurança técnicas e administrativas para proteger dados pessoais de acessos não autorizados e de situações acidentais ou ilícitas (art. 46), e que o controlador comunique à Autoridade Nacional de Proteção de Dados (ANPD) e aos titulares a ocorrência de incidentes que possam causar risco ou dano relevante (art. 48) \cite{lgpd}. Para uma plataforma como o Globoplay, com milhões de cadastros, segurança deixa de ser só uma decisão técnica e passa a ser uma obrigação perante a lei.
+
+\section{Conclusão}
+
+O que mais aprendemos com o tema é que segurança é gestão de risco, e não um estado que se atinge. A tríade confidencialidade, integridade e disponibilidade dá a linguagem para avaliar cada ameaça, e o vocabulário de vulnerabilidade, ameaça e risco mostra que o trabalho é decidir o que proteger primeiro.
+
+Os casos estudados têm um ponto em comum: quase nenhum dependeu de uma técnica genial. O WannaCry explorou uma falha que já tinha correção, a Mirai entrou em dispositivos com senha de fábrica e o phishing segue funcionando porque engana pessoas. As ameaças mais avançadas existem, como mostra o Stuxnet, mas a maior parte dos danos vem de falhas básicas que não foram tratadas.
+
+Para uma empresa de mídia, a disponibilidade pesa de um jeito particular. Uma transmissão ao vivo que cai durante um evento importante não pode ser recuperada depois. Por isso a mesma CDN que entrega o vídeo com baixa latência é também a primeira barreira contra DDoS, bots e ataques à aplicação. Desempenho e segurança, nesse cenário, são decididos na mesma infraestrutura.
+
+% ---------------- Referências do Capítulo 2 ----------------
+\begin{thebibliography}{99}
+
+\bibitem{jornalopcao} JORNAL OPÇÃO. \textbf{Grupo Jaime Câmara: hackers sequestram arquivos de afiliada da Globo e exigem R\$ 1 milhão}. Goiânia, set. 2022. Disponível em: \url{https://www.jornalopcao.com.br/goias/grupo-jaime-camara-hackers-sequestram-arquivos-de-afiliada-da-globo-e-exigem-r-1-milhao-430228/}. Acesso em: 8 dez. 2026.
+
+\bibitem{tecnoblog-record} TECNOBLOG. \textbf{Hackers vazam até passaporte de apresentadora da Record após invasão}. 17 out. 2022. Disponível em: \url{https://tecnoblog.net/noticias/2022/10/17/hackers-vazam-ate-passaporte-de-apresentadora-da-record-apos-invasao/}. Acesso em: 8 dez. 2026.
+
+\bibitem{nist-glossary} NATIONAL INSTITUTE OF STANDARDS AND TECHNOLOGY. \textbf{Computer Security Resource Center -- Glossary} (verbetes \textit{vulnerability}, \textit{exploit}, \textit{threat}, \textit{risk}, \textit{event} e \textit{incident}). Disponível em: \url{https://csrc.nist.gov/glossary}. Acesso em: 8 dez. 2026.
+
+\bibitem{decreto9637} BRASIL. \textbf{Decreto nº 9.637, de 26 de dezembro de 2018}. Institui a Política Nacional de Segurança da Informação. Disponível em: \url{https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/decreto/D9637.htm}. Acesso em: 8 dez. 2026.
+
+\bibitem{certbr-cartilha} CERT.BR. \textbf{Cartilha de Segurança para Internet}, versão 4.0. São Paulo: Comitê Gestor da Internet no Brasil, 2012. Caps. 2 (Golpes na Internet) e 4 (Códigos maliciosos). Disponível em: \url{https://cartilha.cert.br/livro/cartilha-seguranca-internet.pdf}. Acesso em: 8 dez. 2026.
+
+\bibitem{ms17-010} MICROSOFT. \textbf{Microsoft Security Bulletin MS17-010 -- Critical: Security Update for Microsoft Windows SMB Server}. 14 mar. 2017. Disponível em: \url{https://learn.microsoft.com/en-us/security-updates/securitybulletins/2017/ms17-010}. Acesso em: 8 dez. 2026.
+
+\bibitem{aljazeera-wannacry} AL JAZEERA. \textbf{Ransomware attack hit 200,000 victims in 150 countries}. 14 maio 2017. Disponível em: \url{https://www.aljazeera.com/news/2017/5/14/ransomware-attack-hit-200000-victims-in-150-countries}. Acesso em: 8 dez. 2026.
+
+\bibitem{mirai} ANTONAKAKIS, M. et al. Understanding the Mirai Botnet. In: \textbf{Proceedings of the 26th USENIX Security Symposium}. Vancouver: USENIX Association, 2017. p. 1093--1110. Disponível em: \url{https://www.usenix.org/conference/usenixsecurity17/technical-sessions/presentation/antonakakis}. Acesso em: 8 dez. 2026.
+
+\bibitem{stuxnet} FALLIERE, N.; MURCHU, L. O.; CHIEN, E. \textbf{W32.Stuxnet Dossier}, versão 1.4. Symantec Security Response, fev. 2011.
+
+\bibitem{dbir2025} VERIZON. \textbf{2025 Data Breach Investigations Report}. 2025. Disponível em: \url{https://www.verizon.com/business/resources/reports/dbir/}. Acesso em: 8 dez. 2026.
+
+\bibitem{cf-ddos} CLOUDFLARE. \textbf{What is a DDoS attack?} Disponível em: \url{https://www.cloudflare.com/learning/ddos/what-is-a-ddos-attack/}. Acesso em: 8 dez. 2026.
+
+\bibitem{owasp} OWASP FOUNDATION. \textbf{OWASP Top 10:2021}. Disponível em: \url{https://owasp.org/Top10/}. Acesso em: 8 dez. 2026.
+
+\bibitem{cf-bots} CLOUDFLARE. \textbf{What is bot management?} Disponível em: \url{https://www.cloudflare.com/learning/bots/what-is-bot-management/}. Acesso em: 8 dez. 2026.
+
+\bibitem{nist-csf} NATIONAL INSTITUTE OF STANDARDS AND TECHNOLOGY. \textbf{The NIST Cybersecurity Framework (CSF) 2.0}. NIST CSWP 29. Gaithersburg: NIST, 2024. Disponível em: \url{https://doi.org/10.6028/NIST.CSWP.29}. Acesso em: 8 dez. 2026.
+
+\bibitem{nist-zt} ROSE, S. et al. \textbf{Zero Trust Architecture}. NIST Special Publication 800-207. Gaithersburg: NIST, 2020. Disponível em: \url{https://doi.org/10.6028/NIST.SP.800-207}. Acesso em: 8 dez. 2026.
+
+\bibitem{lgpd} BRASIL. \textbf{Lei nº 13.709, de 14 de agosto de 2018}. Lei Geral de Proteção de Dados Pessoais (LGPD). Disponível em: \url{https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm}. Acesso em: 8 dez. 2026.
+
+\end{thebibliography}
+
+
+% ====================================================
+% CAPÍTULO 3 - A DEFINIR
+% ====================================================
+\chapter{Tema a definir}
+
+% Capítulo reservado para o terceiro tema.
+
+\end{document}

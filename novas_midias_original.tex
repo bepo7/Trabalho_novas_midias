@@ -1,0 +1,829 @@
+\documentclass[12pt,a4paper]{article}
+
+% Pacotes essenciais
+\usepackage{graphicx}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[portuguese]{babel}
+\usepackage{geometry}
+\geometry{a4paper, margin=2.5cm}
+\usepackage{hyperref}
+\usepackage{tabularx}
+\usepackage{booktabs}
+\usepackage{xurl}
+\usepackage{titlesec}
+\usepackage{float}
+\usepackage{listings}
+\usepackage{xcolor}
+
+% Formatação de links
+\hypersetup{
+ colorlinks=true,
+ linkcolor=black,
+ filecolor=magenta, 
+ urlcolor=blue,
+ pdftitle={Relatório BigData - Sistema de Locação},
+}
+
+% Configuração para trechos de código (Seção Prática)
+\lstset{
+ backgroundcolor=\color{gray!10},
+ basicstyle=\ttfamily\small,
+ breaklines=true,
+ keywordstyle=\color{blue},
+ commentstyle=\color{green!60!black},
+ stringstyle=\color{red},
+ frame=single
+}
+
+\begin{document}
+
+% ----------------------------------------------------
+% CAPA
+% ----------------------------------------------------
+\begin{titlepage}
+ \centering
+ \vspace*{1cm}
+
+ {\Large \textbf{Universidade Federal do Rio de Janeiro} \par}
+ {\Large \textbf{Escola Politécnica} \par}
+ {\Large \textbf{Engenharia da Computação e Informação} \par}
+
+ \vspace{4.5cm}
+
+ {\huge \textbf{Trabalho Final de Novas Mídias} \par}
+ \vspace{0.8cm}
+ {\LARGE Content Delivery Network\par}
+
+ \vspace{4.5cm}
+
+ \begin{flushleft}
+ \large
+ \textbf{Grupo:}\par
+ \vspace{0.3cm}
+ Bernardo Brandão Pozzato Carvalho Costa (123289593)\par
+ \end{flushleft}
+
+ \vfill
+
+ {\large \textbf{Rio de Janeiro} \par}
+ {\large \textbf{Dezembro, 2026} \par}
+\end{titlepage}
+
+% ----------------------------------------------------
+% SUMÁRIO
+% ----------------------------------------------------
+\newpage
+\tableofcontents
+\newpage
+
+% ----------------------------------------------------
+% 1. INTRODUÇÃO
+% ----------------------------------------------------
+\section{Introdução}
+
+\hspace{1.1cm}Atualmente, a internet deixou de ser apenas uma ferramenta de comunicação e passou a atuar como infraestrutura crítica da sociedade moderna. Serviços de streaming, redes sociais, plataformas de e-commerce, aplicações em nuvem e sistemas financeiros dependem de comunicação em tempo real e entrega contínua de dados. Nesse contexto, desempenho e velocidade deixaram de ser apenas características desejáveis e passaram a representar fatores diretamente relacionados à experiência do usuário, retenção de público e impacto econômico.
+
+\hspace{0.6cm}Estudos de telemetria e comportamento de usuários demonstram que o limiar médio de tolerância ao carregamento de uma aplicação gira em torno de aproximadamente dois segundos. Quando esse tempo é excedido, ocorre um aumento significativo da taxa de rejeição (\textit{bounce rate}), ou seja, o usuário abandona a aplicação antes mesmo da primeira interação. Dessa forma, atrasos de poucos milissegundos podem representar perda de receita, redução de engajamento e diminuição da confiabilidade de uma plataforma digital.
+
+\hspace{0.6cm}Para compreender esse problema, é necessário desmistificar o conceito de “nuvem”. Apesar de muitas vezes tratarmos a internet como algo abstrato, ela é composta por uma infraestrutura física extremamente complexa formada por cabos de fibra óptica, roteadores, switches, enlaces submarinos, sistemas autônomos e data centers distribuídos globalmente. Toda comunicação na internet depende da transmissão física de pacotes de dados através dessa infraestrutura.
+
+\hspace{0.6cm}Nos primeiros anos da web, os conteúdos eram hospedados em servidores centralizados, chamados de \textit{origin servers}. Nesse modelo, todas as requisições realizadas pelos usuários precisavam acessar diretamente um único servidor principal, independentemente da localização geográfica do cliente. Como consequência, o desempenho da aplicação tornava-se fortemente dependente da distância física entre usuário e servidor.
+
+\hspace{0.6cm}O principal fator responsável por esse atraso é a latência, definida como o tempo necessário para que um pacote de dados percorra o caminho entre origem e destino. Mesmo utilizando fibra óptica, a transmissão de dados continua limitada pela velocidade física da propagação da luz. Além disso, os pacotes não percorrem trajetos diretos: eles atravessam múltiplos roteadores, switches, provedores de internet e pontos de troca de tráfego, realizando diversos “saltos” (\textit{network hops}) ao longo do caminho. Cada equipamento intermediário adiciona pequenos atrasos relacionados ao processamento e encaminhamento dos pacotes.
+
+\hspace{0.6cm}Outro fator importante é o congestionamento da rede. Assim como ocorre em sistemas viários, enlaces muito utilizados podem sofrer saturação, causando aumento no tempo de resposta, perda de pacotes e redução da qualidade da comunicação. Em aplicações multimídia modernas, como streaming de vídeo em alta resolução e transmissões ao vivo, esses problemas se tornam ainda mais críticos devido à enorme demanda por largura de banda.
+
+\hspace{0.6cm}Nesse cenário, depender exclusivamente de um servidor centralizado torna-se inviável do ponto de vista de escalabilidade e desempenho. Se um servidor estiver localizado, por exemplo, nos Estados Unidos e o usuário estiver no Brasil, cada requisição precisará atravessar milhares de quilômetros de backbone internacional, cabos submarinos e múltiplos sistemas autônomos até alcançar o destino. Fisicamente, é impossível que esse processo seja instantâneo.
+
+\hspace{0.6cm}Para reduzir os impactos da distância e melhorar a eficiência da entrega de conteúdo, surgiu o conceito de \textit{Edge Computing}, ou Computação de Borda. A ideia central consiste em aproximar o processamento e os dados do usuário final, posicionando servidores em regiões estratégicas da rede, normalmente próximos aos provedores de internet (ISPs) e pontos de troca de tráfego (IXPs). Em vez de obrigar o usuário a acessar constantemente um servidor remoto, os dados passam a ser disponibilizados em servidores localizados na “borda” da rede.
+
+\hspace{0.6cm}É nesse contexto que surgem as CDNs (Content Delivery Networks), ou Redes de Distribuição de Conteúdo. Uma CDN consiste em uma infraestrutura distribuída formada por Pontos de Presença (PoPs — \textit{Points of Presence}) geograficamente espalhados. Um PoP é um local físico, geralmente um data center, estrategicamente posicionado para abrigar múltiplos servidores locais, conhecidos como \textit{edge servers}. Esses servidores atuam como intermediários entre o servidor de origem e o usuário final, sendo responsáveis por armazenar e entregar conteúdos de maneira otimizada.
+
+\hspace{0.6cm}Quando um usuário realiza uma requisição, mecanismos de roteamento e seleção de servidores — frequentemente baseados em DNS geográfico, métricas de latência ou Anycast — direcionam o tráfego para o PoP da CDN mais próximo ou mais eficiente naquele momento. Dessa forma, reduz-se significativamente a distância percorrida pelos dados, diminuindo a latência, melhorando o tempo de resposta e aumentando a disponibilidade do serviço.
+
+\hspace{0.6cm}O principal componente responsável pelo desempenho das CDNs é o cache local. Em computação, cache é uma camada de armazenamento temporário de alta velocidade utilizada para guardar dados frequentemente acessados. No contexto das CDNs, quando um conteúdo é solicitado pela primeira vez em determinada região, o servidor de borda busca esse conteúdo no servidor de origem e armazena uma cópia localmente. Nas próximas requisições, o conteúdo passa a ser entregue diretamente do cache local, sem necessidade de realizar novamente todo o percurso até o servidor central.
+
+\hspace{0.6cm}Esse mecanismo possui importância fundamental por dois motivos principais. O primeiro é a redução drástica da latência, já que o conteúdo passa a ser servido a partir de uma infraestrutura fisicamente próxima do usuário. O segundo é a redução do consumo de banda e do tráfego internacional, evitando que o mesmo arquivo atravesse repetidamente os backbones globais da internet.
+
+
+
+% ----------------------------------------------------
+% 2. ESTRUTURA
+% ----------------------------------------------------
+
+\section{ Estrutura interna da CDN }
+
+\subsection{Cache}
+
+Armazenamento em cache é o processo de armazenamento de cópias de arquivos em um cache, ou local de armazenamento temporário, para que eles possam ser acessados mais rapidamente. Em uma CDN, os arquivos são armazenados em cache em servidores de borda localizados ao redor do mundo, permitindo que a rede forneça conteúdo a usuários próximos sem precisar buscá-lo todas as vezes no servidor de origem.
+
+Os servidores de uma CDN armazenam temporariamente (ou em cache) o conteúdo de páginas web, como imagens, HTML, JavaScript e vídeos. Eles enviam o conteúdo armazenado em cache para os usuários que carregam a página web.
+
+Uma rede CDN, ou rede de distribuição de conteúdo, armazena o conteúdo (como imagens, vídeos ou páginas web) em servidores proxy que estão localizados mais próximos aos usuários finais do que os servidores de origem (Um servidor proxy é um servidor que recebe solicitações de clientes e as envia para outros servidores). Como os servidores estão mais próximos do usuário que faz a solicitação, uma CDN consegue distribuir conteúdo mais rapidamente. Os servidores de armazenamento da CDN em cache estão localizados em data centers em todo o mundo. 
+
+ 
+\hspace{1.1cm}A base de uma CDN é atuar como um datacenter de cache descentralizado. Os servidores de cache da CDN armazenam temporariamente arquivos estáticos (HTML, imagens, vídeos) e, dependendo da inteligência da rede, até conteúdos dinâmicos.
+
+\hspace{0.6cm}A principal métrica qualitativa do comportamento desse cache define-se pela diferença entre \textbf{Cache HIT} e \textbf{Cache MISS}:
+\begin{itemize}
+ \item \textbf{Cache HIT:} Ocorre quando o conteúdo solicitado pelo usuário já está armazenado e válido no servidor de borda (edge) da CDN. O arquivo é entregue instantaneamente, sem precisar consultar o servidor original, resultando em altíssima velocidade.
+ \item \textbf{Cache MISS:} Ocorre quando o conteúdo solicitado não está na CDN (nunca foi acessado ou seu tempo de validade expirou). A CDN precisa buscar o dado no servidor de origem, entregá-lo ao usuário e, simultaneamente, armazená-lo em cache para futuras requisições (HITs subsequentes).
+\end{itemize}
+
+% A taxa de acerto do cache é uma medida de quantas solicitações de conteúdo um cache é capaz de completar com sucesso, em comparação com quantos pedidos ele recebe. Calculado pela fórmula: Cache hits / ( Cache hits + Cache misses). Uma CDN de alto desempenho terá uma taxa de acerto de cache alta, mas vale notar que outros fatores também são extremamente importantes na avaliação da eficácia de uma CDN, como a partir de onde o conteúdo é oferecido e outras métricas como:
+% \begin{itemize}
+%  \item \textbf{Offload de Banda (Bandwidth Offload):} Enquanto o CHR mede requisições, o Offload mede \textit{volume de dados} (Terabytes). Ele quantifica o quanto a CDN economizou de tráfego do servidor de origem. Se o Offload cai, a fatura de infraestrutura na nuvem de origem sobe exponencialmente.
+%  \item \textbf{TTFB (Time to First Byte):} Mede o tempo exato (em milissegundos) que o navegador do usuário leva para receber o primeiro byte de dados após fazer a requisição. Um TTFB baixo indica que a rede de borda está roteando e respondendo com máxima eficiência.
+%  \item \textbf{Taxa de Erros (Error Rates - 4xx e 5xx):} O monitoramento de picos de erros HTTP na borda ajuda a identificar se a origem caiu (erros 502/503/504) ou se há uma tentativa massiva de varredura de vulnerabilidades (erros 403/404).
+% \end{itemize}
+
+\subsubsection{Gestão de Cache e Políticas de substituição de cache}
+\hspace{1.1cm}Sendo o armazenamento nos nós de borda finito, as CDNs precisam gerenciar ativamente quais conteúdos permanecem em disco e quais são descartados para dar espaço a novas requisições. Para isso, utilizam algoritmos de substituição de cache, sendo os mais comuns:
+\begin{itemize}
+ \item \textbf{LRU (Least Recently Used):} Descarta os arquivos que não foram acessados há mais tempo. É a abordagem padrão da maioria das CDNs para lidar com a "cauda longa" de requisições.
+ \item \textbf{LFU (Least Frequently Used):} Remove conteúdos com as menores taxas de acesso em um determinado período, priorizando manter em cache apenas arquivos que sofrem requisições altamente frequentes.
+\end{itemize}
+
+\hspace{0.6cm}Além da substituição por espaço, o funcionamento da CDN depende da invalidação lógica ditada pela origem. Isso é gerenciado através do respeito a cabeçalhos HTTP (\textit{Cache-Control}, \textit{ETags}) e pelo \textit{TTL (Time-to-Live)}, garantindo a consistência dos dados e evitando a entrega de conteúdo obsoleto.
+
+
+\subsection{Arquitetura}
+
+A eficiência de uma CDN não depende apenas de algoritmos lógicos, mas da arquitetura física (Hardware) e da topologia da rede. Para suportar a entrega em milissegundos, as CDNs modernas implementam estratégias de armazenamento em camadas e escudos de proteção de tráfego.
+
+\subsubsection{Hierarquia de Armazenamento (Tiered Storage Hierarchy)}
+A infraestrutura de cache não é um repositório único, mas sim uma hierarquia de mídias de armazenamento organizadas pelo "calor" do dado (frequência de acesso). Essa divisão busca o equilíbrio perfeito entre custo e performance:
+
+Camada 1: Memória RAM (Hot Cache): A RAM oferece velocidade de acesso na casa dos microssegundos. É reservada estritamente para os dados hiper-requisitados naquele exato momento (ex: uma notícia de última hora ou um placar de futebol).
+
+Camada 2: Unidades de Estado Sólido - SSDs (Warm Cache): Substituindo os antigos discos rígidos (HDDs), os SSDs são a espinha dorsal do armazenamento nas bordas. Como não possuem partes móveis ou mecânicas (ao contrário dos pratos metálicos giratórios dos HDDs), os SSDs conseguem abrir arquivos até 30\% mais rápido e são blindados contra problemas de fragmentação de arquivos (onde partes do dado ficam espalhadas pelo disco). 
+
+Camada 3: Discos Rígidos - HDDs (Cold Cache): Servidores focados em altíssima capacidade de armazenamento a baixo custo. São utilizados para hospedar conteúdos de "cauda longa" (arquivos raramente acessados), onde a latência mecânica de rotação do disco é um preço aceitável.
+
+Por serem mais caros, alguns provedores mesclam o uso de SSD com mídias mais antigas (como Netflix com o Open Connect e o Akamai), porém, empresas focadas em alta performance, como a Cloudflare, utilizam arquiteturas 100\% baseadas em SSDs em seus nós de borda.
+
+
+% OBS: Armazenamento estatico X armazenamento dinamico
+% O conteúdo dinâmico é gerado por scripts que alteram o conteúdo na página. Quando você executa scripts em um cache de CDN em vez de em um servidor de origem, é possível gerar e exibir conteúdo dinâmico do cache. Portanto, o conteúdo dinâmico é essencialmente "armazenado em cache" e não precisa ser exibido pela origem, o que reduz o tempo de resposta a solicitações do cliente e acelera páginas web dinâmicas.
+% Outra abordagem para acelerar páginas web dinâmicas é compactar o conteúdo dinâmico gerado pelo servidor de origem para exibi-lo da maneira mais rápida e eficiente possível. Com a compactação dinâmica, o conteúdo ainda vem do servidor de origem em vez do cache, mas os arquivos HTML gerados são muito reduzidos para chegar ao dispositivo do cliente mais depressa.
+
+
+\subsubsection{Distribuição em níveis (Tiered Distribution)}
+
+Em uma rede simples, sem hierarquias, se um conteúdo expira simultaneamente no mundo todo, milhares de servidores de borda (Edge) tentarão buscar o arquivo no Servidor de Origem do cliente ao mesmo tempo, podendo causar a queda do serviço (Cache Stampede). Para mitigar isso, adota-se a Tiered Distribution (Distribuição em Camadas): em vez de se conectarem diretamente à origem, os servidores de borda de diferentes cidades se conectam a Caches Regionais (Mid-Tiers) consolidados.
+
+Embora os Caches Regionais ajudem muito, eles criam um novo gargalo em cenários de tráfego global. Como os usuários estão em diferentes regiões geográficas, suas requisições são roteadas para diferentes caches regionais (por exemplo, um na América do Sul, outro na Europa e um na Ásia). Se todos estiverem pedindo o mesmo conteúdo viral ao mesmo tempo, a origem receberá requisições duplicadas vindas de cada um desses caches regionais simultaneamente.
+
+Para sanar isso, implementa-se o Origin Shield (Escudo de Origem), que atua como uma camada de cache definitiva entre os caches regionais e o servidor de origem. Com essa topologia ativada, todas as requisições de todos os caches regionais convergem obrigatoriamente para o Origin Shield. Ele busca o arquivo na origem uma única vez, guarda para si, e então o distribui em cascata para os diferentes caches regionais solicitantes. Isso colapsa milhares de requisições globais em apenas uma, eliminando a redundância e reduzindo drasticamente a carga (e os custos) sobre a infraestrutura do cliente.
+
+\begin{figure}
+    \centering
+    \includegraphics[width=1\linewidth]{originshield1.png}
+    \caption{https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/origin-shield.html}
+    \label{fig:placeholder}
+\end{figure}
+
+\begin{figure}
+    \centering
+    \includegraphics[width=1\linewidth]{originshield2.png}
+    \caption{https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/origin-shield.html}
+    \label{fig:placeholder}
+\end{figure}
+
+\subsection{Estratégias de Otimização e Redução de Carga}
+
+Para reduzir os tempos de carregamento de uma página e mitigar custos, as CDNs operam ativamente na diminuição da quantidade total de dados transferidos entre os servidores de borda (Edge) e o cliente. A lógica é direta: ao trafegar pacotes de dados menores, tanto a latência quanto a banda necessária para a transferência são reduzidas drasticamente. Essa otimização de conteúdo (Payload) na borda da rede é alcançada, fundamentalmente, através de dois componentes essenciais:
+
+- Minificação de Código (Minification):
+A minificação é o processo de varredura e limpeza de arquivos de texto (como HTML, CSS e JavaScript) executado pela CDN antes da entrega. O código-fonte original geralmente contém espaçamentos, quebras de linha, comentários e nomes de variáveis extensos — elementos cruciais para a legibilidade humana e manutenção do software por parte dos engenheiros. No entanto, para os navegadores e interpretadores de código, esses caracteres são ruído desnecessário. A CDN remove esses componentes sem alterar a funcionalidade do script. O que antes era um bloco de código de oito linhas pode ser comprimido em uma única linha contínua, reduzindo o tamanho total do arquivo em bytes e acelerando sua transferência.
+
+- Algoritmos de Compactação de Arquivos (Compression):
+A compactação de arquivos atua em um nível matemático, encontrando padrões nos dados para transmiti-los de forma mais eficiente.
+
+GZip: É o protocolo de compactação padrão da web e frequentemente habilitado por padrão em provedores de CDN. Ao compactar arquivos baseados em texto, o GZip consegue entregar uma economia de cerca de 50\% a 70\% do tamanho inicial do arquivo original.
+
+Brotli (Evolução): Em CDNs modernas, o GZip vem sendo substituído ou complementado pelo Brotli, um algoritmo de compressão desenvolvido pelo Google que oferece uma taxa de compressão ainda maior (cerca de 15\% a 20\% melhor que o GZip) para ativos web, garantindo descompressão em tempo real nos navegadores modernos.
+
+
+
+
+% Fontes:
+% https://www.cloudflare.com/pt-br/learning/cdn/what-is-caching/
+% https://developers.cloudflare.com/reference-architecture/architectures/cdn/
+% https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/origin-shield.
+% https://www.cloudflare.com/learning/performance/test-the-speed-of-a-website/
+
+
+% ----------------------------------------------------
+% 3. FUNCIONAMENTO
+% ----------------------------------------------------
+\section{Funcionamento}
+
+\subsection{O Papel dos ISPs (Internet Service Providers) e IXPs}
+\hspace{1.1cm}Para compreender profundamente a arquitetura de uma CDN, é imprescindível entender o que são os ISPs (Internet Service Providers) e como a internet está estruturada. Os ISPs são os provedores de serviços de internet, empresas responsáveis por fornecer a conectividade e gerenciar o tráfego de dados. A internet não é uma nuvem mágica, mas sim uma rede global de redes (Inter-connected Networks) gerenciadas por esses provedores, que se dividem hierarquicamente em três níveis (Tiers):
+
+\begin{itemize}
+ \item \textbf{Tier 1:} São os gigantes do \textit{backbone} global (como AT\&T, Lumen e NTT). Eles possuem infraestrutura intercontinental, cabos submarinos e não pagam para trafegar dados entre si; eles trocam tráfego gratuitamente por meio de acordos de \textit{peering} (emparelhamento).
+ \item \textbf{Tier 2:} Provedores regionais ou nacionais. Eles possuem redes grandes, mas precisam comprar "trânsito de IP" (pagar pelo acesso) dos provedores Tier 1 para alcançar o resto do mundo, embora também façam \textit{peering} entre si.
+ \item \textbf{Tier 3:} São os provedores de "última milha" (provedores locais de bairro ou operadoras de telefonia foca no consumidor final). Eles compram tráfego dos Tiers 1 e 2 para conectar as residências dos usuários.
+\end{itemize}
+
+\hspace{0.6cm}Quando um usuário acessa um site hospedado em outro continente sem uma CDN, o dado precisa saltar (hop) da rede do seu ISP Tier 3, subir para o Tier 2, atravessar o oceano via Tier 1 e descer tudo novamente até o destino. Cada salto introduz latência, custos de trânsito e risco de congestionamento.  
+\hspace{0.6cm}A estratégia de sucesso das CDNs consiste justamente em fechar parcerias diretas com ISPs Tier 2 e Tier 3, instalando seus servidores de cache fisicamente \textbf{dentro} dos data centers desses provedores. Isso corta o caminho: o conteúdo é entregue na última milha, anulando os custos de trânsito internacional e zerando gargalos de rede externa.
+
+\hspace{0.6cm}Além das parcerias em data centers locais, um pilar fundamental da estrutura primária das CDNs é a sua presença em Pontos de Troca de Tráfego (IXPs - Internet Exchange Points). Os IXPs são locais físicos vitais na arquitetura da internet onde diferentes provedores (ISPs) e redes corporativas se encontram para compartilhar tráfego diretamente entre si de forma colaborativa. Ao posicionar seus servidores principais (\textit{PoPs}) nesses pontos de convergência global, as CDNs conseguem manter o acesso em alta velocidade, encurtar enormemente rotas complexas de dados e reduzir drasticamente os custos operacionais de trânsito para a origem.
+
+\subsection{Características gerais}
+\hspace{1.1cm}A CDN desempenha um papel essencial na internet moderna ao armazenar réplicas de conteúdo digital em servidores distribuídos por diversas localizações geográficas. A essência da sua estrutura baseia-se no conceito de cache com localidade: descentralizar o armazenamento em múltiplos pontos periféricos da rede (conhecidos como edge locations ou PoPs - Points of Presence).  
+
+\hspace{0.6cm}As CDNs podem ser estruturadas segundo duas arquiteturas principais de distribuição:
+\begin{itemize}
+ \item \textbf{Enter Deep:} Dispersão massiva de servidores em clusters menores, instalados diretamente dentro ou ao lado dos ISPs (Internet Service Providers) locais. O objetivo é minimizar o número de roteadores entre o usuário e o servidor, garantindo a menor latência possível. A Akamai é a maior representante desse modelo, espalhando seus servidores em provedores locais globalmente para contornar gargalos de trânsito.
+ \item \textbf{Bring Home:} Centralização em poucos clusters de grande capacidade (hubs) próximos a grandes agregações de tráfego de operadoras Tier 1 ou IXPs (Internet Exchange Points). Foca em redução de custos de infraestrutura mantendo alto desempenho em pontos-chave. A Netflix utiliza essa base por meio de hardwares dedicados instalados dentro das operadoras para eliminar o tráfego de vídeo do backbone da internet.
+\end{itemize}
+
+\subsection{Arquiteturas de Roteamento}
+\hspace{1.1cm}A forma como o funcionamento inteligente de uma CDN direciona a requisição do usuário ao servidor mais próximo difere fundamentalmente dependendo da arquitetura escolhida pelo provedor. O objetivo é sempre evitar que a resolução retorne um IP genérico para qualquer usuário do mundo. Hoje, existem duas abordagens primárias para esse roteamento geográfico e topológico: roteamento na camada de aplicação (GeoDNS) e roteamento na camada de rede (Anycast).
+
+\subsubsection{CDN Baseada em DNS (GeoDNS)}
+\hspace{1.1cm}Nesta abordagem tradicional, cada Ponto de Presença (PoP) da CDN possui \textbf{endereços IP únicos e distintos}. Quando o usuário digita a URL, o servidor DNS da CDN verifica o IP de origem daquela consulta e decide, através de uma base de dados de geolocalização, qual IP de servidor devolver.
+
+\begin{itemize}
+ \item \textbf{Vantagens:} Oferece granularidade total e controle fino. Se o data center de São Paulo estiver sobrecarregado (com carga de CPU em 99\%), o software de DNS percebe isso e imediatamente começa a entregar os IPs do data center do Rio de Janeiro para os próximos usuários. É excelente para balanceamento de carga baseado na saúde real do servidor.
+ \item \textbf{Desvantagens:} Fortemente dependente do respeito ao TTL (Time-to-Live) por parte dos provedores locais. Muitos ISPs de última milha ignoram o TTL do DNS e armazenam o IP antigo no cache. Se o servidor original cair, o usuário ficará com o IP inativo travado no roteador, causando indisponibilidade prolongada. Além disso, a resolução DNS em si adiciona latência inicial.
+\end{itemize}
+
+\subsubsection{CDN Baseada em Anycast (BGP)}
+\hspace{1.1cm}Nesta arquitetura moderna, \textbf{todos os PoPs do mundo compartilham exatamente o mesmo endereço IP público}. A mágica ocorre na camada de rede (Camada 3), usando o protocolo BGP (\textit{Border Gateway Protocol}). A CDN anuncia o mesmo IP de dezenas de locais diferentes. Os roteadores da internet global são desenhados para enviar os dados sempre pelo "caminho de rede mais curto". Assim, o roteamento é automático e topológico.
+
+\begin{itemize}
+ \item \textbf{Vantagens:} Failover instantâneo e invisível. Se um data center queimar e sair do ar, as rotas BGP convergem em segundos e o tráfego do usuário é engolido pelo próximo data center vizinho que anuncia o mesmo IP, sem nenhuma dependência de atualização de DNS. Além disso, é a melhor defesa existente contra ataques DDoS: um tráfego de ataque gigante distribuído globalmente é naturalmente fatiado e absorvido pelos PoPs mais próximos de cada computador zumbi (botnet), impedindo que o ataque chegue a um alvo único.
+ \item \textbf{Desvantagens:} Difícil manutenção de estado (Statefulness). Como o tráfego busca a melhor rota de rede, uma instabilidade nos roteadores de um ISP pode fazer um pacote ir para São Paulo e o seguinte ir para Curitiba, quebrando a sessão TCP no meio de um download. Além disso, o BGP roteia pela proximidade de rede, ignorando se o servidor de destino está com a CPU ociosa ou completamente sobrecarregada.
+\end{itemize}
+
+\subsection{Protocolos de Comunicação}
+\hspace{1.1cm}Em termos de protocolos modernos de transporte e comunicação, a forma como a CDN estabelece a conexão com o usuário final é um diferencial de performance. Enquanto redes tradicionais usam TCP/TLS com múltiplos \textit{handshakes} (o que aumenta a latência inicial), CDNs de ponta empregam o \textbf{HTTP/3} baseado no protocolo de transporte QUIC (que opera sobre UDP). 
+
+\hspace{0.6cm}Essa arquitetura integra a negociação de criptografia (TLS 1.3) ao momento exato do estabelecimento da conexão. O resultado é uma redução drástica no tempo de resposta inicial (TTFB - \textit{Time to First Byte}) e a eliminação do problema de \textit{Head-of-Line Blocking}, permitindo que múltiplos fluxos de dados ocorram simultaneamente sem que a perda de um pacote trave os demais.
+
+\subsection{Otimização}
+
+\subsubsection{GSLB - Balanceamento de Carga global de servidores (Load Balancing)}
+
+O balanceamento de carga em arquiteturas de CDN é um processo multicamadas que ocorre desde o DNS global até o nível de servidor local. O objetivo principal é a minimização da latência e a maximização da eficiência do cache.
+
+\paragraph{1. Roteamento Global (Network Level)}
+Atua na borda da rede para selecionar o melhor Ponto de Presença (PoP) antes da alocação de servidores específicos:
+\begin{itemize}
+    \item \textbf{Geolocalização (Geo-routing):} Direciona o tráfego com base no endereço IP do usuário para o PoP geograficamente mais próximo.
+    \item \textbf{Anycast:} Utiliza o protocolo BGP para anunciar o mesmo IP em múltiplos locais, roteando o tráfego pelo caminho topológico mais curto.
+\end{itemize}
+
+\paragraph{2. Algoritmos de Distribuição Local}
+Dentro do \textit{datacenter}, o \textit{Load Balancer} orquestra as requisições utilizando lógicas estáticas ou dinâmicas:
+\begin{itemize}
+    \item \textbf{Estáticos (Round Robin / Weighted):} Distribuição sequencial ou baseada em pesos proporcionais à capacidade de hardware.
+    \item \textbf{Dinâmicos (Least Connections / Response Time):} Monitoram o estado de saúde dos nós, priorizando servidores com menor número de conexões ativas ou menor latência (\textit{TTFB}), evitando o \textit{Head-of-Line Blocking}.
+    \item \textbf{Resource-based:} Analisa métricas de telemetria (CPU, RAM e I/O) para evitar a saturação de recursos específicos.
+\end{itemize}
+
+\paragraph{3. Hashing Consistente (Otimização de Cache)}
+Fundamental para a eficiência das CDNs, o \textit{Consistent Hashing} aplica uma função matemática sobre a URL solicitada para garantir que requisições pelo mesmo conteúdo sejam sempre direcionadas ao mesmo servidor físico. Este método:
+\begin{itemize}
+    \item Maximiza o \textit{Cache Hit Ratio} interno.
+    \item Evita a duplicação desnecessária de arquivos em máquinas adjacentes.
+    \item Permite a redistribuição elegante de carga apenas entre nós vizinhos em caso de falha de um servidor, sem comprometer o mapeamento do cluster inteiro.
+\end{itemize}
+
+\paragraph{Síntese Operacional}
+Em suma, o tráfego é capturado via \textbf{Anycast}, validado por \textbf{Algoritmos Dinâmicos} quanto à saúde do servidor e, finalmente, direcionado via \textbf{Consistent Hashing} para garantir que o conteúdo seja entregue a partir da memória cache com a maior velocidade possível.
+
+\subsubsection{Estratégias de Failover e Resiliência}
+
+Para garantir a alta disponibilidade e a eliminação de \textbf{Pontos Únicos de Falha} (\textit{SPOF — Single Point of Failure}) no nível de infraestrutura, arquiteturas modernas de CDN implementam mecanismos robustos de \textit{failover}. Estas estratégias operam em conjunto com o balanceamento de carga para assegurar que o tráfego seja redirecionado quase instantaneamente em caso de degradação de performance ou indisponibilidade de um servidor, \textit{cluster} ou até mesmo de um \textit{datacenter} inteiro.
+
+As abordagens e mecânicas mais comuns incluem:
+
+\begin{itemize}
+    \item \textbf{\textit{Active-Passive Failover} (Espera Quente/Fria):} Um nó ou \textit{cluster} primário absorve a totalidade do tráfego sob condições normais. A infraestrutura secundária permanece em modo de espera (\textit{standby}). No modelo \textit{warm standby} (espera quente), o cache do nó secundário é mantido sincronizado ou pré-aquecido para evitar picos de latência bruscos (cache miss) durante a transição.
+    
+    \item \textbf{\textit{Active-Active Failover} (Balanceamento Contínuo):} Múltiplos \textit{clusters} ou \textit{datacenters} operam simultaneamente, dividindo a carga de tráfego. Caso um ambiente falhe, os sobreviventes absorvem imediatamente a carga excedente. Esta topologia otimiza o uso de recursos de forma contínua, mas exige que a capacidade total da rede seja provisionada com margem de sobra para suportar o tráfego redirecionado.
+    
+    \item \textbf{Monitoramento Ativo (\textit{Health Checks}):} O coração de qualquer sistema de \textit{failover}. Sondagens contínuas — via requisições HTTP granulares, pings TCP ou validações de portas — avaliam a integridade dos servidores. Se um nó começar a apresentar alta taxa de erros (como códigos HTTP 5xx) ou lentidão além de um limite predefinido (\textit{timeout}), o sistema o marca como instável e o remove do \textit{pool} de roteamento.
+    
+    \item \textbf{Redirecionamento Dinâmico (DNS/BGP):} A mitigação das falhas ocorre na camada de rede. Em caso de indisponibilidade local, o roteador interno redistribui as conexões; em caso de falha regional, o tráfego é desviado atualizando rapidamente registros DNS (configurados com \textit{Time-To-Live} — TTL extremamente curtos) ou removendo o anúncio de rotas do protocolo BGP, fazendo com que a malha da internet naturalmente redirecione os usuários para o próximo PoP saudável.
+\end{itemize}
+
+\subsubsection{Aceleração de Site Dinâmico (DSA)}
+
+Enquanto o modelo tradicional de CDN prioriza o armazenamento (\textit{caching}) de arquivos estáticos, arquiteturas modernas implementam a Aceleração de Site Dinâmico (DSA --- \textit{Dynamic Site Acceleration}) para otimizar requisições não cacheáveis. Este modelo é essencial para interações que dependem exclusivamente do servidor de origem, como chamadas de API, processamento de transações e painéis autenticados.
+
+Para contornar a imprevisibilidade e a latência inerentes à internet pública, a DSA otimiza a comunicação através de dois pilares técnicos:
+
+\begin{itemize}
+    \item \textbf{Persistência de Conexões (\textit{Connection Pooling}):} Os PoPs da CDN mantêm túneis TCP/TLS persistentemente abertos com o servidor de origem. Isso elimina a sobrecarga de latência (\textit{Round Trip Time} - RTT) que seria gasta com o estabelecimento de novos \textit{handshakes} para cada requisição, permitindo o envio imediato dos dados.
+    
+    \item \textbf{Roteamento Otimizado (\textit{Smart Routing}):} Ao receber uma requisição dinâmica, o PoP atua como um \textit{proxy} reverso avançado. Em vez de rotear o pacote de volta pela internet pública, a CDN encaminha o tráfego através de seu próprio \textit{backbone} privado, utilizando caminhos BGP otimizados de baixíssima latência que desviam de rotas congestionadas.
+\end{itemize}
+
+\subsection{Fluxo Operacional de uma Requisição}
+
+O ciclo de vida de uma requisição em uma infraestrutura amparada por uma CDN exige uma orquestração precisa entre protocolos de rede e sistemas de resolução de nomes. O fluxo dinâmico pode ser sumarizado nas seguintes etapas:
+
+\begin{enumerate}
+    \item \textbf{Requisição Inicial:} O cliente (navegador ou aplicação) solicita um recurso hospedado em um domínio específico.
+    \item \textbf{Consulta DNS Local:} O dispositivo do usuário interroga o seu \textit{resolver} DNS configurado (geralmente fornecido pelo provedor de internet local - ISP).
+    \item \textbf{Delegação de Autoridade (CNAME):} O DNS autoritativo do domínio identifica que o tráfego daquele recurso é gerenciado por uma CDN (através de um apontamento do tipo CNAME) e delega a resolução para os servidores de nome da provedora.
+    \item \textbf{Roteamento Inteligente (Anycast/GeoDNS):} A infraestrutura de DNS da CDN analisa o IP de origem do usuário, a topologia da rede global e a carga atual dos \textit{datacenters}. Com base nisso, responde com o endereço IP do Ponto de Presença (PoP) ideal.
+    \item \textbf{Estabelecimento de Conexão:} O cliente inicia a comunicação com o servidor de borda (\textit{Edge Server}) designado, estabelecendo os protocolos de segurança e transporte (priorizando QUIC/HTTP/3 para minimizar a latência do \textit{handshake}).
+    \item \textbf{Resolução de Cache (HIT/MISS):} Ao processar a requisição, o PoP verifica a disponibilidade do recurso. Se o conteúdo estiver armazenado localmente (\textit{Cache HIT}), é entregue instantaneamente. Caso contrário (\textit{Cache MISS}), o servidor de borda atua como \textit{proxy}, busca o arquivo no servidor de origem, armazena uma cópia em seu disco/memória e repassa os dados ao usuário.
+\end{enumerate}
+
+\subsection{Modelos de Ingestão de Conteúdo: Pull CDN e Push CDN}
+\hspace{1.1cm}A forma como o conteúdo chega aos servidores de borda de uma CDN define dois modelos operacionais fundamentais, que impactam diretamente a latência na primeira entrega, os custos de armazenamento e o controle editorial sobre o que está distribuído.
+
+\begin{itemize}
+    \item \textbf{Pull CDN (Modelo Reativo):} É o modelo predominante na indústria. O servidor de borda não possui o conteúdo previamente; ele o busca na origem \textbf{apenas mediante a primeira requisição real de um usuário} (\textit{Cache MISS}). A partir desse momento, o arquivo é armazenado localmente no PoP por um período definido pelo TTL (\textit{Time-to-Live}). As requisições subsequentes de outros usuários na mesma região são servidas diretamente da borda (\textit{Cache HIT}), sem custo de trânsito à origem. Esse modelo é ideal para conteúdo de alto tráfego e comportamento de acesso previsível, pois o próprio consumo orgânico dos usuários "aquece" o cache naturalmente.
+
+    \item \textbf{Push CDN (Modelo Proativo):} Neste modelo, o operador do conteúdo é responsável por enviar e pré-carregar os arquivos para os servidores de borda \textbf{antes} que qualquer usuário os solicite. O conteúdo reside na borda independentemente de demanda orgânica. Esse modelo é essencial em cenários onde a latência na primeira entrega é crítica e inaceitável, como na distribuição de pacotes de software, de atualizações de firmware, ou de assets de jogos. O custo é um controle mais rigoroso sobre capacidade e expiração, pois arquivos raramente acessados continuam ocupando espaço até serem removidos manualmente.
+\end{itemize}
+
+\hspace{0.6cm}Na prática, arquiteturas modernas de CDN combinam ambos os modelos: conteúdo estratégico e volumoso (instaladores, trailers de alta resolução) é gerenciado via Push, enquanto o restante do catálogo opera sob o modelo Pull, otimizando custo e cobertura simultaneamente.
+
+\subsection{Invalidação e Controle de Cache}
+\hspace{1.1cm}O cache é o mecanismo central de performance das CDNs, mas sua eficácia depende de um controle rigoroso sobre \textbf{quando} o conteúdo armazenado deve ser considerado obsoleto e substituído. A invalidação de cache é o conjunto de mecanismos que garante que os usuários recebam versões atualizadas dos recursos sem depender exclusivamente da expiração natural pelo TTL.
+
+\paragraph{Expiração por TTL (\textit{Time-to-Live})}
+O mecanismo mais fundamental. O servidor de origem define, via cabeçalhos HTTP (\texttt{Cache-Control: max-age=N}), por quantos segundos um recurso pode ser considerado válido na borda. Ao expirar, o PoP descarta a cópia local e busca uma versão atualizada na origem na próxima requisição. A calibração do TTL é uma decisão de \textit{trade-off}: valores altos reduzem a carga na origem e melhoram o desempenho, mas retardam a propagação de atualizações; valores baixos garantem frescor, mas aumentam os custos de trânsito e a latência de \textit{Cache MISS}.
+
+\paragraph{Purge (Invalidação Sob Demanda)}
+CDNs modernas disponibilizam APIs de invalidação que permitem ao operador ordenar a remoção imediata de um recurso específico — ou de um conjunto deles, via \textit{wildcard} — de todos os PoPs globalmente, sem aguardar a expiração do TTL. Esse mecanismo é essencial em situações de publicação de conteúdo crítico, como correções de segurança, recalls de arquivos com erros ou atualizações editoriais urgentes.
+
+\paragraph{Padrões de Revalidação Avançada}
+Para evitar a latência de um \textit{Cache MISS} completo durante a revalidação, protocolos modernos implementam dois padrões complementares:
+\begin{itemize}
+    \item \textbf{\textit{Stale-While-Revalidate}:} Ao receber uma requisição por um recurso cujo TTL expirou, o PoP entrega imediatamente a cópia obsoleta (\textit{stale}) ao usuário — eliminando qualquer latência percebida — enquanto, \textbf{em paralelo e de forma assíncrona}, busca a versão atualizada na origem para substituir o cache. O usuário seguinte já receberá o conteúdo novo.
+    \item \textbf{\textit{Stale-If-Error}:} Define por quanto tempo uma cópia obsoleta pode ser servida caso o servidor de origem esteja indisponível. Funciona como um mecanismo de resiliência, garantindo que uma falha temporária na origem não se traduza em erros para o usuário final.
+\end{itemize}
+
+\paragraph{Validação Condicional (\textit{ETag} e \textit{Last-Modified})}
+Em vez de substituir o conteúdo de forma cega, o protocolo HTTP permite que o PoP faça uma \textbf{requisição condicional} à origem: ele envia o identificador (\textit{ETag}) ou a data da versão que possui atualmente. Se a origem confirmar que o conteúdo não mudou (resposta \texttt{304 Not Modified}), nenhum dado é transferido — apenas os metadados — reduzindo drasticamente o consumo de banda de trânsito.
+
+\subsection{Prefetch e Preload de Conteúdo}
+\hspace{1.1cm}Enquanto os mecanismos de cache respondem a demandas já manifestadas pelos usuários, o \textit{prefetch} e o \textit{preload} constituem uma camada de otimização \textbf{preditiva}: antecipar quais recursos serão necessários e posicioná-los na borda — ou no próprio dispositivo do usuário — antes da requisição ocorrer.
+
+\begin{itemize}
+    \item \textbf{Preload (\textit{Resource Hints} no navegador):} Através da diretiva HTTP \texttt{Link: <url>; rel=preload}, o servidor instrui o navegador do usuário a iniciar o download de um recurso crítico (fontes, scripts essenciais, imagens \textit{above-the-fold}) imediatamente, em paralelo ao parsing do HTML, ainda que o elemento correspondente ainda não tenha sido encontrado na árvore DOM. Isso elimina a latência de descoberta tardia de recursos e é particularmente eficaz quando combinado à entrega pelo servidor de borda, que responde com menor RTT.
+
+    \item \textbf{Prefetch (Antecipação de Navegação):} Com a diretiva \texttt{rel=prefetch}, o navegador é instruído a buscar e armazenar em seu cache local recursos que \textbf{provavelmente} serão necessários em uma navegação futura — como os assets da próxima página de um fluxo de \textit{checkout} ou de um artigo em sequência. A requisição ocorre com prioridade baixa, aproveitando largura de banda ociosa, e o recurso é entregue a partir do cache local quando efetivamente solicitado.
+
+    \item \textbf{Prefetch Preditivo na Borda (\textit{Edge Prefetch}):} Arquiteturas de \textit{Edge Computing} avançadas permitem que a própria lógica executada no PoP — com base em dados de telemetria, padrões de navegação e modelos preditivos — antecipe quais conteúdos um usuário específico consumirá a seguir e os busque proativamente da origem para o cache local da borda. Isso transforma um potencial \textit{Cache MISS} em um \textit{Cache HIT} transparente para o usuário.
+\end{itemize}
+
+
+\section{Segurança}
+
+A evolução das Content Delivery Networks (CDNs) transformou-as de simples aceleradores de conteúdo em infraestruturas críticas de segurança. Ao atuar como um \textit{Proxy Reverso}, a CDN estabelece uma barreira entre o usuário e o servidor de origem, permitindo a inspeção e filtragem de tráfego antes que ameaças alcancem a infraestrutura central.
+
+\subsection{Web Application Firewall (WAF)}
+
+O WAF é um mecanismo de segurança que opera na Camada de Aplicação. Diferente de firewalls tradicionais, ele possui visibilidade sobre o protocolo HTTP/HTTPS, permitindo analisar o conteúdo das requisições em tempo real e barrá-los caso necessário.
+
+\begin{itemize}
+    \item \textbf{Mecanismos de Funcionamento:}
+    \begin{itemize}
+        \item \textbf{Análise de Assinaturas:} O WAF utiliza um conjunto de regras (chamado de Policies) que comparam os padrões da requisição ( URLs, headers e corpos de mensagens ) com assinaturas de ataques conhecidos ou comportamentos estranhos -> Configuração das regras permite por exemplo Bloqueio por IP, país ou headers específicos.
+        \item \textbf{Protocolo de Inspeção:} Valida se as requisições seguem estritamente as normas do protocolo HTTP, descartando pacotes malformados.
+    \end{itemize}
+    \item \textbf{Falhas Combatidas:}
+    \begin{itemize}
+        \item \textbf{SQL Injection (SQLi):} O invasor tenta enviar comandos de banco de dados através de campos de formulário ou URLs (ex: ' OR 1=1 --)
+        \item \textbf{Cross-Site Scripting (XSS):} O ataque tenta injetar scripts maliciosos (Javascript) no site para roubar cookies de outros usuários
+        \item \textbf{Local File Inclusion (LFI):} Explorações que tentam forçar o servidor a ler arquivos internos confidenciais (como o /etc/passwd).
+    \end{itemize}
+\end{itemize}
+
+\subsection{Bot Management (Gestão de Robôs)}
+
+Estima-se que robôs maliciosos componham uma parcela significativa do tráfego global. A gestão de bots na CDN visa diferenciar acessos automatizados legítimos (como indexadores de busca) de agentes maliciosos.
+
+\begin{itemize}
+    \item \textbf{Mecanismos de Funcionamento:}
+    \begin{itemize}
+        \item \textbf{Fingerprinting de Dispositivo:} Coleta atributos do cliente (versão do browser, plugins, resolução de tela) para identificar emuladores de tráfego.
+        \item \textbf{Desafios de JavaScript:} O Edge Server envia um pequeno código computacional (Javascript) que apenas navegadores reais conseguem processar, bloqueando scripts de automação simples.
+    \end{itemize}
+    \item \textbf{Ameaças Combatidas:}
+    \begin{itemize}
+        \item \textbf{Credential Stuffing:} Tentativas massivas de login utilizando credenciais vazadas em outros serviços ou por bruteforce
+        \item \textbf{Web Scraping:} Extração automatizada de preços, dados ou conteúdos protegidos por direitos autorais.
+        \item \textbf{Inventory Hoarding:} Bots que reservam produtos em carrinhos de e-commerce para impedir compras por usuários legítimos.
+    \end{itemize}
+\end{itemize}
+
+\subsection{Defesa contra DoS e DDoS}
+
+A principal vantagem da CDN contra ataques de negação de serviço é a sua natureza distribuída. Nesses ataques, um invasor direciona grandes quantidades de tráfego de rede indesejado para um site a fim de tentar sobrecarregar e travar o site, exaurindo seus recursos de banda ou processamento.
+
+% DDoS attacks are carried out with networks of Internet-connected machines. These networks consist of computers and other devices (such as IoT devices) which have been infected with malware, allowing them to be controlled remotely by an attacker. These individual devices are referred to as bots (or zombies), and a group of bots is known as a botnet.
+
+% Once a botnet has been established, the attacker is able to direct an attack by sending remote instructions to each bot. When a victim's server or network is targeted by the botnet, each bot sends requests to the target's IP address, potentially causing the server or network to become overwhelmed, resulting in a denial-of-service to normal traffic.
+
+\begin{itemize}
+    \item \textbf{Mecanismos de Funcionamento:}
+    \begin{itemize}
+        \item \textbf{Anycast Network Diffusion:} Utiliza o protocolo BGP para anunciar o mesmo IP em múltiplos pontos geográficos. Isso fragmenta o tráfego do ataque, distribuindo a carga entre centenas de data centers (PoPs) e impedindo que um único ponto sofra colapso.
+        \item \textbf{Rate Limiting:} Limita o número de requisições por segundo vindas de um mesmo IP ou região, mitigando ataques de inundação (Flooding).
+        \item \textbf{Scrubbing (Limpeza):} Filtra pacotes ilegítimos (como UDP/SYN Flood) nas camadas 3 e 4, entregando apenas tráfego limpo à origem.
+    \end{itemize}
+    \item \textbf{Falhas Combatidas:}
+    \begin{itemize}
+        \item \textbf{Ataques Volumétricos:} Tentativas de saturar a largura de banda (Ex: Amplificação de DNS).
+        \item \textbf{Ataques de Protocolo:} Explorações de fraquezas no handshake TCP (Ex: SYN Flood).
+        \item \textbf{HTTP Floods:} Ataques massivos de Camada 7 que simulam comportamento humano para derrubar a aplicação.
+    \end{itemize}
+\end{itemize}
+
+\subsection{Criptografia e Transporte Seguro (SSL/TLS)}
+
+Embora a criptografia seja um tema vasto, no contexto de CDNs ela garante a \textbf{Confidencialidade} e a \textbf{Integridade} (garantia de que a mensagem não foi alterada) dos dados em trânsito.
+
+A CDN atua como o ponto de \textit{Terminação SSL/TLS}. Isso significa que o handshake seguro ocorre entre o usuário e o servidor de borda mais próximo. Isso reduz a latência da conexão e desonera o servidor de origem do processamento pesado de criptografia. Ao utilizar HTTPS, a CDN protege os pacotes contra interceptações do tipo \textit{Man-in-the-Middle} (MitM), garantindo que apenas o destinatário final consiga decifrar o conteúdo.
+
+
+
+% ----------------------------------------------------
+% 4. BENEFÍCIOS X MALEFÍCIOS (DESAFIOS)
+% ----------------------------------------------------
+\section{Benefícios e Malefícios das CDNs}
+
+As \textit{Content Delivery Networks} (CDNs) se tornaram um dos pilares fundamentais da internet moderna devido à sua capacidade de melhorar desempenho, disponibilidade, escalabilidade e segurança na distribuição global de conteúdo. O uso de servidores distribuídos geograficamente e mecanismos avançados de cache permite que aplicações atendam milhões de usuários simultaneamente com baixa latência e alta confiabilidade.
+
+Entretanto, apesar dos inúmeros benefícios, as CDNs também introduzem desafios técnicos e operacionais complexos relacionados à consistência de cache, observabilidade, custos variáveis e gerenciamento distribuído da infraestrutura. Dessa forma, compreender tanto suas vantagens quanto suas limitações é essencial para entender o papel das CDNs na arquitetura da internet moderna.
+
+\subsection{Benefícios das CDNs}
+
+\subsubsection{Redução de Latência e Melhoria de Desempenho}
+
+O principal benefício de uma CDN é a redução significativa da latência e a melhora no desempenho das aplicações. Em arquiteturas tradicionais, todas as requisições realizadas pelos usuários precisam alcançar diretamente o servidor de origem (\textit{origin server}), que pode estar localizado em outro país ou até mesmo em outro continente. Isso faz com que os pacotes de dados atravessem backbones internacionais, cabos submarinos, roteadores, switches e múltiplos sistemas autônomos até alcançar o destino final.
+
+Como consequência, ocorre aumento no tempo de resposta da aplicação, especialmente devido à latência de propagação e à quantidade de \textit{network hops} existentes no caminho. Mesmo utilizando fibra óptica, a comunicação continua limitada pela velocidade física de propagação da luz e pelo processamento realizado em cada equipamento intermediário.
+
+As CDNs reduzem esse problema ao posicionar servidores de borda (\textit{edge servers}) próximos dos usuários finais. Quando um conteúdo já está armazenado no cache local de um PoP (\textit{Point of Presence}), ele pode ser entregue diretamente da borda da rede, eliminando a necessidade de acessar continuamente a infraestrutura central.
+
+Essa proximidade reduz drasticamente:
+
+\begin{itemize}
+    \item tempo de carregamento de páginas;
+    \item buffering em transmissões de vídeo;
+    \item latência em aplicações interativas;
+    \item tempo de resposta percebido pelo usuário.
+\end{itemize}
+
+Além disso, muitas CDNs implementam otimizações adicionais, como:
+
+\begin{itemize}
+    \item compressão de arquivos;
+    \item minificação de CSS e JavaScript;
+    \item otimização automática de imagens;
+    \item reutilização de conexões TCP;
+    \item suporte a HTTP/2 e HTTP/3;
+    \item otimização de TLS e SSL.
+\end{itemize}
+
+Como resultado, aplicações tornam-se significativamente mais rápidas e responsivas, melhorando diretamente a experiência do usuário.
+
+\subsubsection{Eficiência de Custos e Offload da Infraestrutura}
+
+Outro benefício extremamente importante das CDNs é a redução da carga operacional sobre o servidor de origem. Em aplicações de larga escala, processar milhões de requisições diretamente na infraestrutura principal gera elevado consumo de:
+
+\begin{itemize}
+    \item CPU;
+    \item memória;
+    \item armazenamento;
+    \item conexões simultâneas;
+    \item largura de banda.
+\end{itemize}
+
+As CDNs utilizam o mecanismo de \textit{cache offload}, no qual a maior parte das requisições é respondida diretamente pelos servidores de borda. Quando um conteúdo já está armazenado localmente, ocorre um \textit{Cache HIT}, evitando que a requisição precise alcançar novamente a origem.
+
+Isso reduz drasticamente:
+
+\begin{itemize}
+    \item tráfego internacional;
+    \item consumo de banda;
+    \item operações no banco de dados;
+    \item carga computacional do servidor principal.
+\end{itemize}
+
+Do ponto de vista financeiro, esse benefício é extremamente relevante, já que provedores de nuvem como Amazon Web Services, Google Cloud e Microsoft Azure cobram valores elevados por transferência de dados de saída (\textit{data egress}).
+
+Ao reduzir a necessidade de transferência contínua entre origem e usuários finais, a CDN diminui significativamente os custos operacionais da infraestrutura.
+
+\subsubsection{Escalabilidade e Elasticidade Imediata}
+
+As CDNs também oferecem grande capacidade de escalabilidade horizontal. Em sistemas tradicionais centralizados, aumentos repentinos de tráfego podem rapidamente saturar recursos computacionais, causando degradação de desempenho ou indisponibilidade total do serviço.
+
+Eventos como:
+
+\begin{itemize}
+    \item transmissões esportivas;
+    \item finais de reality shows;
+    \item Black Friday;
+    \item lançamentos de jogos;
+    \item grandes lives;
+    \item atualizações globais de software;
+\end{itemize}
+
+podem gerar milhões de conexões simultâneas em poucos segundos.
+
+A arquitetura distribuída das CDNs permite absorver esses picos de maneira orgânica através da distribuição de carga entre centenas ou milhares de PoPs espalhados globalmente. Em vez de um único servidor processar todas as requisições, o tráfego é repartido entre múltiplos servidores distribuídos.
+
+Além disso, CDNs modernas utilizam:
+
+\begin{itemize}
+    \item balanceamento de carga (\textit{load balancing});
+    \item roteamento geográfico;
+    \item distribuição baseada em latência;
+    \item failover automático;
+    \item elasticidade dinâmica de tráfego.
+\end{itemize}
+
+Isso permite que aplicações escalem rapidamente sem necessidade de provisionamento manual imediato de novas máquinas.
+
+\subsubsection{Alta Disponibilidade e Redundância Contínua}
+
+A distribuição geográfica da infraestrutura também melhora significativamente a disponibilidade dos serviços. Em arquiteturas centralizadas, falhas de hardware, congestionamentos locais ou interrupções de data center podem tornar toda a aplicação indisponível.
+
+Já nas CDNs, múltiplos servidores e data centers operam simultaneamente de forma redundante. Caso um PoP apresente falha, o tráfego pode ser automaticamente redirecionado para outro servidor operacional mais próximo.
+
+Essa redundância reduz drasticamente a existência de \textit{single points of failure} e aumenta a tolerância a:
+
+\begin{itemize}
+    \item falhas de hardware;
+    \item problemas de backbone;
+    \item congestionamentos regionais;
+    \item interrupções de rede;
+    \item indisponibilidade de data centers;
+    \item desastres naturais.
+\end{itemize}
+
+Além disso, CDNs frequentemente utilizam mecanismos contínuos de \textit{health checking} para monitorar o estado dos servidores e redirecionar o tráfego em tempo real quando necessário.
+
+Como consequência, aplicações conseguem manter níveis extremamente altos de uptime e disponibilidade global.
+
+\subsubsection{Proteção contra DDoS e Segurança Integrada}
+
+As CDNs modernas também desempenham um papel fundamental na segurança das aplicações. Como todo o tráfego passa inicialmente pela infraestrutura distribuída da CDN, ela consegue atuar como uma camada intermediária de filtragem e mitigação de ameaças.
+
+Em ataques DDoS (\textit{Distributed Denial of Service}), milhões de requisições maliciosas tentam sobrecarregar servidores e enlaces de rede. Em arquiteturas convencionais, um único servidor dificilmente conseguiria absorver ataques volumétricos de grande escala.
+
+Por outro lado, uma CDN consegue distribuir o tráfego malicioso entre dezenas ou centenas de data centers globalmente. Um ataque de múltiplos terabits por segundo pode ser fragmentado entre diversos PoPs, reduzindo significativamente o impacto sobre a origem.
+
+Além da mitigação DDoS, muitas CDNs oferecem:
+
+\begin{itemize}
+    \item Web Application Firewall (WAF);
+    \item filtragem de bots;
+    \item \textit{rate limiting};
+    \item inspeção de tráfego;
+    \item proteção TLS/SSL;
+    \item autenticação distribuída;
+    \item mitigação de exploração automatizada.
+\end{itemize}
+
+Outro benefício importante é que a infraestrutura da origem pode permanecer parcialmente oculta atrás da CDN, reduzindo exposição direta da aplicação à internet pública.
+
+\subsubsection{Melhoria em SEO e Retenção de Usuários}
+
+O desempenho das aplicações impacta diretamente mecanismos de busca e métricas de experiência do usuário. Motores de busca como o Google utilizam métricas de velocidade como fator relevante de ranqueamento em SEO (\textit{Search Engine Optimization}).
+
+Métricas como:
+
+\begin{itemize}
+    \item TTFB (\textit{Time To First Byte});
+    \item Largest Contentful Paint (LCP);
+    \item First Contentful Paint (FCP);
+    \item Core Web Vitals;
+\end{itemize}
+
+são diretamente influenciadas pela redução de latência proporcionada pelas CDNs.
+
+Além do impacto técnico, existe também um fator comportamental. Usuários possuem baixa tolerância à espera e frequentemente abandonam aplicações lentas rapidamente. Dessa forma, páginas mais rápidas apresentam:
+
+\begin{itemize}
+    \item menor taxa de rejeição (\textit{bounce rate});
+    \item maior tempo de permanência;
+    \item melhor retenção;
+    \item aumento de conversão;
+    \item maior engajamento.
+\end{itemize}
+
+Em aplicações comerciais, melhorias de poucos milissegundos podem representar ganhos significativos de receita e retenção de usuários.
+
+\subsection{Malefícios e Desafios Operacionais}
+
+\subsubsection{Invalidação e Consistência de Cache}
+
+O principal mecanismo responsável pelo desempenho das CDNs --- o cache distribuído --- também representa um dos maiores desafios técnicos da arquitetura.
+
+Quando um conteúdo é atualizado no servidor de origem, é necessário garantir que milhares de servidores distribuídos removam simultaneamente versões antigas armazenadas localmente. Esse processo é chamado de invalidação de cache (\textit{cache purge}).
+
+Se a sincronização não ocorrer corretamente, usuários podem receber versões desatualizadas do conteúdo, fenômeno conhecido como \textit{stale cache}.
+
+Esse problema é especialmente crítico em aplicações que trabalham com:
+
+\begin{itemize}
+    \item transações financeiras;
+    \item estoque em tempo real;
+    \item marketplaces;
+    \item sistemas de autenticação;
+    \item aplicações críticas de baixa latência.
+\end{itemize}
+
+Quanto maior a escala da CDN, mais complexo se torna manter consistência distribuída global em tempo real.
+
+\subsubsection{O Efeito ``Cache Stampede''}
+
+Um dos problemas operacionais mais perigosos em CDNs é o chamado \textit{Cache Stampede}.
+
+Esse fenômeno ocorre quando o TTL (\textit{Time To Live}) de um conteúdo extremamente popular expira simultaneamente em diversos servidores de borda. Durante o pequeno intervalo em que o cache precisa buscar novamente a versão atualizada na origem, milhares ou milhões de usuários podem requisitar o mesmo recurso simultaneamente.
+
+Como consequência, a própria CDN gera uma avalanche massiva de requisições contra o servidor principal, criando um comportamento semelhante a um ataque DDoS autoinduzido.
+
+Esse problema pode causar:
+
+\begin{itemize}
+    \item saturação da origem;
+    \item esgotamento de conexões;
+    \item aumento extremo de latência;
+    \item indisponibilidade parcial;
+    \item falha total da aplicação.
+\end{itemize}
+
+Para mitigar esse cenário, CDNs modernas implementam mecanismos como:
+
+\begin{itemize}
+    \item \textit{cache locking};
+    \item \textit{request collapsing};
+    \item \textit{stale-while-revalidate};
+    \item expiração probabilística;
+    \item renovação assíncrona de cache.
+\end{itemize}
+
+\subsubsection{Opacidade de Rede e Complexidade de Diagnóstico}
+
+A utilização de uma CDN adiciona uma camada intermediária entre usuário e servidor de origem, aumentando significativamente a complexidade de observabilidade e depuração da infraestrutura.
+
+Como o tráfego é encerrado inicialmente nos servidores da CDN, o fluxo de comunicação deixa de ser totalmente transparente para as equipes de engenharia. Quando ocorre uma falha, torna-se difícil identificar se o problema está:
+
+\begin{itemize}
+    \item na aplicação;
+    \item na origem;
+    \item no provedor de nuvem;
+    \item em regras de cache;
+    \item em rotas BGP;
+    \item em um PoP específico;
+    \item na própria CDN.
+\end{itemize}
+
+Esse comportamento é frequentemente chamado de ``efeito caixa-preta'', já que parte importante da infraestrutura opera fora do controle direto da equipe responsável pela aplicação.
+
+
+% ----------------------------------------------------
+% 6. PRÁTICA
+% ----------------------------------------------------
+\section{Prática}
+
+\hspace{1.1cm}Para materializar o funcionamento do controle de conteúdo de uma CDN, apresentamos um modelo lógico. Na prática, a adoção de uma CDN em um site corporativo se dá apenas alterando os servidores de nome (Name Servers - NS) do domínio no órgão registrador (ex: Registro.br) para que apontem para o DNS da CDN (ex: Cloudflare). A partir desse momento, a CDN "sequestra" beneficamente o tráfego e decide o que repassar à origem.
+
+\hspace{0.6cm}Abaixo é exposto um pseudocódigo simplificado em Python que simula como a Camada Edge processa uma requisição utilizando as lógicas de TTL, Cache HIT e Cache MISS estudadas no escopo deste trabalho:
+
+\begin{lstlisting}[language=Python, title={Exemplo Lógico: Processamento de Requisição Edge-CDN}]
+import time
+
+# Estrutura simulada da memoria de Cache da CDN (Edge)
+edge_cache = {}
+TTL_SECONDS = 300 # Tempo de validade do conteudo em segundos
+
+def request_handler(url):
+ current_time = time.time()
+ 
+ # Verifica se o recurso existe no cache
+ if url in edge_cache:
+ cached_data = edge_cache[url]
+ # Verifica se o tempo limite de vida (TTL) ja estourou
+ if current_time - cached_data['timestamp'] < TTL_SECONDS:
+ return serve_cache_hit(cached_data['content'])
+ else:
+ # TTL Expirado (Cache MISS - Conteudo Stale)
+ return handle_cache_miss(url, reason="STALE")
+ else:
+ # Conteudo nao existe na memoria local (Cache MISS)
+ return handle_cache_miss(url, reason="NOT_FOUND")
+
+def handle_cache_miss(url, reason):
+ print(f"CACHE MISS [{reason}] -> Buscando do Servidor de Origem...")
+ # Fetch original data (Simula requisicao ao origin server)
+ fresh_content = fetch_from_origin(url) 
+ 
+ # Armazena na memoria Edge com nova marcação de tempo
+ edge_cache[url] = {
+ 'content': fresh_content,
+ 'timestamp': time.time()
+ }
+ return fresh_content
+
+def serve_cache_hit(content):
+ print("CACHE HIT -> Entregando direto da Borda em milissegundos!")
+ return content
+
+def fetch_from_origin(url):
+ # Simulando delay do servidor original
+ time.sleep(2) 
+ return f"Conteudo original da {url}"
+
+# Simulação Prática do Fluxo:
+print("--- Usuario 1 acessa o video do Globoplay ---")
+request_handler("/video-bbb-chunk1.ts") # Gera MISS
+print("\n--- Usuario 2 acessa o mesmo video 5 segundos depois ---")
+request_handler("/video-bbb-chunk1.ts") # Gera HIT
+\end{lstlisting}
+
+\hspace{0.6cm}Esse pequeno modelo demonstra a principal mágica por trás da CDN: enquanto o \textbf{Usuário 1} absorve o tempo da requisição à infraestrutura original, do \textbf{Usuário 2} em diante, até o limite imposto pelo TTL, os arquivos multimídia e estáticos serão fornecidos diretamente pela memória da borda, salvaguardando a estabilidade e o orçamento do provedor de serviço, ao mesmo tempo em que garante uma experiência fluida sem travamentos.
+
+% ----------------------------------------------------
+% 7. CONCLUSÃO
+% ----------------------------------------------------
+\section{Conclusão}
+
+\hspace{1.1cm}Em síntese, este trabalho evidenciou que as Redes de Distribuição de Conteúdo (CDNs) deixaram de ser uma infraestrutura opcional para se consolidarem como a espinha dorsal da internet moderna. A transição de um modelo de servidores centralizados para uma arquitetura altamente distribuída na borda da rede (\textit{Edge Computing}) provou ser a solução definitiva para mitigar as barreiras físicas da latência e do congestionamento global de tráfego.
+
+\hspace{0.6cm}Através de mecanismos avançados de armazenamento em cache hierárquico, algoritmos de roteamento inteligente (como Anycast e GeoDNS) e otimização de protocolos de transporte, as CDNs garantem não apenas a entrega em milissegundos de conteúdos estáticos e dinâmicos, mas também uma economia vital de infraestrutura por meio do \textit{offload} da origem. Além do ganho contundente de performance, a evolução dessas redes as transformou na primeira linha de defesa cibernética, atuando como um escudo invisível capaz de absorver ataques massivos de DDoS e bloquear vulnerabilidades de aplicação através de \textit{Web Application Firewalls} (WAF).
+
+\hspace{0.6cm}É inegável que a operação de uma CDN introduz complexidades técnicas substanciais, como a delicada gestão da invalidação de cache, o risco de fenômenos de saturação como o \textit{Cache Stampede} e a opacidade na depuração de falhas de rede. Contudo, os ganhos exponenciais em escalabilidade, disponibilidade e retenção de usuários superam amplamente os desafios operacionais.
+
+\hspace{0.6cm}Na prática, a versatilidade das CDNs é refletida na sua adoção imperativa pelas maiores empresas de tecnologia do mundo. Gigantes do streaming, como a Netflix, baseiam sua operação global no modelo \textit{Bring Home}, instalando hardwares próprios diretamente dentro dos provedores de internet (ISPs) para evitar o colapso dos backbones com o tráfego de vídeo. Plataformas de alta demanda elástica, como a Amazon e a Globo, utilizam CDNs para garantir escalabilidade imediata durante picos de e-commerce e transmissões ao vivo. Paralelamente, corporações como Cloudflare e Akamai lideram o mercado provendo infraestrutura \textit{Enter Deep}, espalhando segurança e otimização para milhões de sites mundialmente.
+
+\hspace{0.6cm}Portanto, compreender a engenharia por trás de uma CDN é compreender a própria logística que mantém o ecossistema digital contemporâneo em funcionamento. Dominar a entrega de conteúdo na borda é, fundamentalmente, o requisito arquitetônico sobre o qual se constrói e se protege qualquer aplicação que almeje relevância, velocidade e escala global na internet de hoje.
+
+
+% ----------------------------------------------------
+% 8. REFERÊNCIAS
+% ----------------------------------------------------
+\newpage
+\section{Referências}
+
+\begin{itemize}
+    \item[1] KUROSE, J. F.; ROSS, K. W. \textbf{Computer Networking: A Top-Down Approach}. 7ª ed. Pearson, 2017.
+    \item[2] PATHAN, M.; BUYYA, R.; VAKALI, A. \textbf{Content Delivery Networks: State of the Art, Insights, and Imperatives}. In: Content Delivery Networks. Springer, Berlin, Heidelberg, 2008.
+    \item[3] HUANG, C. et al. \textbf{Measuring and evaluating large-scale CDNs}. In: Anais da conferência ACM IMC, Vol. 8, pp. 15-29, 2008.
+    \item[4] IBM. \textbf{O que é CDN (Content Delivery Network)?} Disponível em: \url{https://www.ibm.com/br-pt/topics/content-delivery-networks}. Acesso em: 9 mai. 2026.
+    \item[5] CLOUDFLARE. \textbf{How does a CDN work?} Disponível em: \url{https://www.cloudflare.com/learning/cdn/what-is-a-cdn/}. Acesso em: 9 mai. 2026.
+    \item[6] AMAZON AWS. \textbf{O que é uma CDN (rede de entrega de conteúdo)?} Disponível em: \url{https://aws.amazon.com/pt/what-is/cdn/}. Acesso em: 9 mai. 2026.
+    \item[7] TECHRADAR. \textbf{Best CDN provider of 2025}. Disponível em: \url{https://www.techradar.com/web-hosting/best-cdn-providers}. Acesso em: 9 mai. 2026.
+    \item[8] CISCO. \textbf{The Internet is Closer to Home Than You Think}. Disponível em: \url{https://www.cisco.com}. Acesso em: 9 mai. 2026.
+    \item[9] CLOUDFLARE. \textbf{Sometimes I cache: implementing lock-free probabilistic caching (Cache Stampede)}. Disponível em: \url{https://blog.cloudflare.com/sometimes-i-cache/}. Acesso em: 9 mai. 2026.
+    \item[10] MICROSOFT AZURE. \textbf{Diretrizes do CDN}. Disponível em: \url{https://learn.microsoft.com/pt-br/azure/architecture/best-practices/cdn}. Acesso em: 9 mai. 2026.
+    \item[11] CLOUDFLARE. \textbf{O que é o HTTP/3?} Disponível em: \url{https://www.cloudflare.com/pt-br/learning/performance/what-is-http3/}. Acesso em: 9 mai. 2026.
+    \item[12] CLOUDFLARE. \textbf{What is Anycast routing?} Disponível em: \url{https://www.cloudflare.com/learning/cdn/glossary/anycast-network/}. Acesso em: 9 mai. 2026.
+    \item[13] TELEGEOGRAPHY. \textbf{Global Internet Geography: The Role of Tier 1 ISPs and Peering}. Washington, D.C., 2025.
+    \item[14] BITMOVIN. \textbf{What is ABR? Adaptive Bitrate Streaming Explained}. Disponível em: \url{https://bitmovin.com/adaptive-bitrate-streaming/}. Acesso em: 9 mai. 2026.
+    \item[15] GLOBO TECHNOLOGIES. \textbf{Conheça os Benefícios da Nossa Plataforma}. Disponível em: \url{https://globotechnologies.globo/#?%23beneficios}. Acesso em: 9 mai. 2026.
+    \item[16] AMAZON AWS. \textbf{Amazon CloudFront: Content Delivery Network (CDN) com alto desempenho}. Disponível em: \url{https://aws.amazon.com/pt/cloudfront/}. Acesso em: 9 mai. 2026.
+    \item[17] AKAMAI. \textbf{O que é uma rede de distribuição de conteúdo (CDN)?} Disponível em: \url{https://www.akamai.com/pt/glossary/what-is-a-cdn}. Acesso em: 9 mai. 2026.
+    \item[18] NETFLIX. \textbf{Open Connect: Sample Architectures}. Disponível em: \url{https://openconnect.netflix.com/pt_br/#sample-architectures}. Acesso em: 9 mai. 2026.
+    \item[19] CLOUDFLARE. \textbf{What is Dynamic Site Acceleration (DSA)?} Disponível em: \url{https://www.cloudflare.com/learning/cdn/what-is-dynamic-site-acceleration/}. Acesso em: 10 mai. 2026.
+    \item[20] CLOUDFLARE. \textbf{What is Edge Computing?} Disponível em: \url{https://www.cloudflare.com/learning/serverless/glossary/what-is-edge-computing/}. Acesso em: 10 mai. 2026.
+\end{itemize}
+
+\end{document}
+
+% EXTRAS
+\subsection{Edge Computing (Computação de Borda)}
+
+A arquitetura descentralizada das CDNs transcendeu o paradigma clássico de armazenamento passivo de arquivos (\textit{caching}), evoluindo para a computação de borda ativa (\textit{Edge Computing}). Atualmente, os equipamentos instalados nos Pontos de Presença (PoPs) não atuam apenas como repositórios, mas como nós de processamento distribuído.
+
+Essa evolução permite a execução de lógicas de programação e microsserviços (através de arquiteturas \textit{Serverless}, como \textit{Edge Workers} ou \textit{Lambda@Edge}) diretamente na borda da rede, a poucos milissegundos do usuário final. A transferência da carga computacional da origem para a borda viabiliza operações de baixíssima latência, tais como:
+
+\begin{itemize}
+    \item \textbf{Adaptação Dinâmica:} Redimensionamento e conversão de mídia \textit{on-the-fly} com base no dispositivo do usuário (\textit{User-Agent}).
+    \item \textbf{Segurança e Controle de Acesso:} Validação descentralizada de \textit{tokens} de autenticação (como JWTs) e implementação de \textit{paywalls} sem a necessidade de consultar o servidor de origem.
+    \item \textbf{Roteamento Lógico:} Execução de testes A/B em tempo real e personalização de conteúdo baseada em geolocalização estrita.
+\end{itemize}
+
+
+\section{Exemplos de empresas que usam e razão}
+
+\hspace{1.1cm}O mercado de distribuição de conteúdo divide-se entre fornecedores B2B globais altamente orquestrados e grandes corporações que criaram a sua própria malha de telecomunicações para gerenciar mídias hiperpesadas:
+
+\begin{itemize}
+ \item \textbf{Akamai:} É a pioneira mundial e uma das redes mais distribuídas do planeta. Sua infraestrutura é baseada fortemente em espalhar servidores massivamente perto do usuário final (\textit{Enter Deep}), abrangendo presença interna dentro da grande maioria dos ISPs globais para superar os gargalos da internet pública ("meio de campo"). Motivo do uso: Confiabilidade incomparável para offload, distribuição de mídias ricas e defesa perimetral, ideal para grandes instituições, jogos e plataformas fragmentadas globalmente que não podem sofrer latência.
+ \item \textbf{Cloudflare:} Focada em performance e segurança unificada, domina o roteamento Anycast. Motivo do uso: Solução tudo-em-um preferida do mercado moderno devido ao seu forte WAF e suporte a HTTP/3 e Edge Computing (L'Oreal, Discord).
+ \item \textbf{Amazon CloudFront:} Como parte do vasto ecossistema AWS, facilita a integração nativa com servidores na nuvem em uma arquitetura flexível de faturamento *pay-as-you-go*. Destaca-se também pelos seus recursos de *Edge Computing*, como o AWS Lambda@Edge e CloudFront Functions, que permitem rodar códigos personalizados (como reescrita de URLs ou autenticação customizada) muito perto dos usuários. Motivo do uso: Alta eficiência de custos e performance para desenvolvedores já ancorados na infraestrutura Amazon (S3, EC2, Elastic Load Balancing), isentando totalmente o custo de transferência de dados dessas origens para a CDN.
+ \item \textbf{Netflix (Open Connect):} A empresa desenvolveu hardware e software próprios (arquitetura de hubs). Motivo do uso: Diferente de textos web, o volume do seu negócio é majoritariamente formado por arquivos de vídeo pesados. Para isso, a Netflix fornece gratuitamente eletrodomésticos de cache chamados \textit{Open Connect Appliances} (OCAs), instalando-os dentro das redes dos provedores locais de internet (ISPs) e IXPs. Isso assegura que 100\% do tráfego massivo gerado pelos seus filmes fique contido na rede do provedor local, sem nunca onerar os roteadores mundiais e reduzindo a zero o custo de trânsito.
+ \item \textbf{Rede Globo (Globo Technologies):} Enfrentando o desafio de orquestrar a visualização em tempo real de milhões de brasileiros em picos de audiência simultânea, a emissora criou a sua própria rede corporativa. Motivo do uso: Redução absurda de custos de provedores terceiros e independência operacional para entregar vídeo ao vivo massivo no Brasil (com picos de quase 52 TB/min na Copa do Mundo e eleições). O sucesso dessa arquitetura foi tamanho que evoluiu para um braço tecnológico B2B, vendendo seu serviço de CDN e segurança integrada (que inclui Tokenização para controle de direitos e Geoblocking rígido contra VPNs ilegais) para outras empresas do mercado, pavimentando ainda o caminho tecnológico do país para a "TV 3.0".
+\end{itemize}
+
+%
