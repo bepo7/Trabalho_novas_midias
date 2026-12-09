@@ -2,21 +2,11 @@
 
 Este arquivo explica como escrever o **Capítulo 3** do trabalho final. Os capítulos 1 (CDN) e 2 (Cibersegurança) já estão prontos em `novas_midias.tex`, e o Capítulo 3 precisa seguir as mesmas regras de escrita, fontes e imagens para o trabalho ficar uniforme.
 
-## 0. Antes de começar: qual é o tema?
+## 0. Tema do Capítulo 3
 
-**O tema do Capítulo 3 ainda não foi definido neste arquivo.** Antes de escrever qualquer linha, é preciso saber:
+O tema do Capítulo 3 é **Analytics: Inteligência Empresarial**, ligado a uma das palestras da equipe da Globo e diferente dos temas dos capítulos 1 e 2. O título já está no `\chapter{...}` do fim de `novas_midias.tex` e na capa, e os nomes e DREs de todo o grupo já estão no bloco `Grupo:`.
 
-1. **Qual tema foi escolhido?** Ele precisa estar ligado a uma das palestras da equipe da Globo na disciplina e ser **diferente de CDN e de Cibersegurança**.
-2. **Qual palestra originou o tema?** Existe algum material de apoio (slides, anotações, resumo, links indicados pelo palestrante)?
-3. **Existe algum texto-base** já escrito, seu ou de outra pessoa? Se for de outra pessoa, ele serve só de ponto de partida: o texto final precisa ser reescrito com as próprias palavras e com as fontes originais (seção 4).
-4. **Quem escreve?** Nome completo e DRE, para incluir na capa.
-
-> **Se você é um assistente de IA usando este guia:** pergunte ao usuário as quatro coisas acima antes de pesquisar ou escrever. Não escolha o tema por conta própria nem comece com um tema provisório.
-
-Com o tema definido:
-- troque `\chapter{Tema a definir}` pelo título do tema, no fim de `novas_midias.tex`;
-- atualize a linha `Capítulo 3: \textit{(tema a definir)}` na capa;
-- acrescente nome e DRE no bloco `Grupo:` da capa.
+Se o texto do capítulo usar como base material de outra pessoa, ele precisa ser reescrito com as próprias palavras e com as fontes originais (seção 4).
 
 ## 1. O que a proposta exige
 
@@ -124,7 +114,7 @@ Os créditos das imagens do Commons ficam só na linha de fonte da figura, fora 
 ## 6. Parte técnica do LaTeX
 
 - O trabalho inteiro está em `novas_midias.tex` (classe `report`). Cada tema é um `\chapter{...}`.
-- O capítulo 3 já tem o lugar reservado no fim do arquivo (`\chapter{Tema a definir}`). Troque o título e escreva ali. Atualize também o título do capítulo 3 na capa.
+- O Capítulo 3 fica no fim do arquivo, em `\chapter{Analytics: Inteligência Empresarial}`. Se o título mudar, atualize também a linha do Capítulo 3 na capa.
 - Use `\section`, `\subsection` e `\subsubsection` normalmente.
 - Não use `\hspace` para recuar parágrafo; o recuo já está configurado.
 - O caractere `%` dentro de URL precisa ser escrito como `\%` (ex.: `...Distribution_\%26_Core.svg`).
@@ -133,8 +123,7 @@ Os créditos das imagens do Commons ficam só na linha de fonte da figura, fora 
 
 ## 7. Checklist antes de entregar o Capítulo 3
 
-- [ ] O tema foi confirmado, é diferente de CDN e Cibersegurança e está ligado a uma palestra da Globo?
-- [ ] O título do capítulo foi atualizado no `\chapter` e na capa?
+- [ ] O título do capítulo está igual no `\chapter` e na capa?
 - [ ] Tem entre 10 e 15 páginas?
 - [ ] Tem pelo menos 4 figuras?
 - [ ] Toda informação factual tem `\cite`, e eu conferi na fonte que ela diz isso?
