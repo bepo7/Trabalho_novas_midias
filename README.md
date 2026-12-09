@@ -6,7 +6,7 @@ Trabalho final da disciplina de Novas Mídias, feito em LaTeX. Documento com tr�
 
 1. **Redes de Distribuição de Conteúdo (CDN)**
 2. **Cibersegurança**
-3. Tema a definir
+3. **Analytics: Inteligência Empresarial**
 
 ## Estrutura do repositório
 
@@ -15,8 +15,9 @@ Trabalho final da disciplina de Novas Mídias, feito em LaTeX. Documento com tr�
 ├── novas_midias.tex          # Documento principal (capa e os três capítulos)
 ├── novas_midias.pdf          # PDF compilado
 ├── novas_midias_original.tex # Versão anterior do documento, mantida como referência
+├── novas_midias_original.pdf # PDF da versão anterior
 ├── figuras/                  # Imagens usadas no texto
-└── DIRETRIZES.md             # Regras de escrita, fontes e imagens do trabalho
+└── DIRETRIZES.md             # Guia do Capítulo 3: regras de escrita, fontes (ABNT) e imagens
 ```
 
 ## Como compilar
@@ -36,7 +37,7 @@ Compile duas vezes para que as referências cruzadas, as figuras e as citações
 
 ## Regras de escrita
 
-As regras de escrita, de citação (ABNT) e de uso de imagens estão em [DIRETRIZES.md](DIRETRIZES.md).
+As regras de escrita, de citação (ABNT) e de uso de imagens estão em [DIRETRIZES.md](DIRETRIZES.md). Em resumo: entrega até 10 de dezembro de 2026, em um único arquivo; cada capítulo com 10 a 15 páginas, pelo menos 4 figuras e de 10 a 20 referências no fim do próprio capítulo.
 
 ## Integrantes
 
@@ -45,4 +46,3 @@ As regras de escrita, de citação (ABNT) e de uso de imagens estão em [DIRETRI
 - Leonardo Mira Marins (DRE: 121139823)
 - Rafaella Lenzi Romano (DRE: 122042184)
 - Bruna Salomé S Vidal de Araújo (DRE: 125376029)
-  
