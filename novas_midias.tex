@@ -764,7 +764,7 @@ Tecnicamente, a solução combina uma interface de usuário com um \textit{middl
 
 \subsubsection{Geração automatizada de \textit{releases} de novelas}
 
-Na área de comunicação e imprensa, a produção de resumos e textos de divulgação (\textit{releases}) dos capítulos das novelas exige leitura constante de roteiros extensos. Para acelerar esse trabalho, a Globo desenvolveu um sistema baseado em inteligência artificial generativa (utilizando o modelo aberto Meta Llama-3.1-70B executado em infraestrutura controlada em nuvem) capaz de sintetizar as cenas centrais de cada capítulo.
+Na área de comunicação e imprensa, a produção de resumos e textos de divulgação (\textit{releases}) dos capítulos das novelas exige leitura constante de roteiros extensos. Para acelerar esse trabalho, a Globo desenvolveu um sistema baseado em inteligência artificial generativa (com o modelo aberto Meta Llama-3.1-70B rodando localmente, sobre bases de novelas integradas na nuvem) capaz de sintetizar as cenas centrais de cada capítulo.
 
 O projeto enfrentou três desafios: o grande volume textual dos roteiros, a necessidade de sigilo absoluto sobre tramas inéditas e o controle de custos computacionais. A equipe construiu um fluxo de preparação de roteiros com \textit{tokens} especiais personalizados para ensinar o modelo a reconhecer a estrutura dramática de um roteiro de novela (rubricas, diálogos e mudanças de cena), além de aplicar quantização e ajuste fino para a língua portuguesa. O sistema gera versões em diferentes tons editoriais (como um texto jornalístico neutro ou uma chamada mais dramática), sempre passando por revisão e curadoria humana antes da publicação no portal de imprensa.
 
