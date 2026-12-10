@@ -16,6 +16,8 @@
 \usepackage{float}
 \usepackage{etoolbox}
 \usepackage{caption}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,decorations.pathreplacing,positioning}
 \captionsetup{labelsep=endash,justification=centering,skip=6pt}
 
 \setlength{\parindent}{1.25cm}
@@ -602,24 +604,24 @@ Para uma empresa de mídia, a disponibilidade pesa de um jeito particular. Uma t
 
 
 % ====================================================
-% CAPÍTULO 3 - A DEFINIR
+% CAPÍTULO 3 - ANALYTICS
 % ====================================================
 
 \chapter{Analytics: Inteligência Empresarial}
 
 \section{Introdução}
 
-Decisões empresariais costumavam depender da experiência acumulada de executivos sêniores ou de relatórios contábeis fechados semanas após o encerramento de um trimestre. Nas últimas duas décadas, a digitalização das transações comerciais, a popularização dos smartphones e o barateamento do armazenamento em nuvem alteraram essa dinâmica. Cada clique em uma plataforma de vídeo, compra no cartão de crédito ou busca na internet gera registros que, quando coletados e tratados, revelam padrões de comportamento antes invisíveis \cite{provost2013}.
+Até pouco tempo atrás, muitas das decisões tomadas dentro de uma empresa saíam da experiência de quem estava no comando ou de relatórios fechados semanas depois do fim do trimestre. Hoje cada clique numa plataforma de vídeo, cada compra no cartão e cada busca na internet vira um registro. Juntos e tratados, esses registros mostram padrões de comportamento que antes ninguém via \cite{provost2013}.
 
 Na disciplina de Novas Mídias, a palestra ministrada por Iuri Maia e Bruna Quaresma, profissionais da área de dados da Globo, trouxe essa discussão para a realidade de uma grande produtora e distribuidora de conteúdo audiovisual. Com o lema \textit{Data has a better idea}, a apresentação mostrou como uma emissora de televisão aberta que nasceu no modelo de transmissão linear passou a operar também como plataforma digital, utilizando engenharia de dados, aprendizado de máquina e inteligência artificial generativa tanto para recomendar programas no Globoplay quanto para planejar gravações de novelas nos Estúdios Globo.
 
-Este capítulo investiga o conceito de \textit{Analytics} aplicado à inteligência empresarial e à cultura \textit{data-driven}. Na seção seguinte, definimos os níveis de maturidade analítica, a diferença entre \textit{Business Intelligence} (BI) e \textit{Business Analytics} (BA), as características do \textit{Big Data} e a legislação brasileira de proteção de dados. Na terceira seção, aprofundamos o estudo em casos reais do mercado brasileiro e internacional (Nubank, Netflix, Magazine Luiza e Itaú Unibanco), detalhando em seguida a arquitetura de referência, os casos de uso de inteligência artificial e os perfis profissionais da Globo. Na quarta seção, apresentamos a análise crítica do grupo sobre os limites éticos, os custos computacionais e os riscos da dependência excessiva de métricas na indústria criativa, encerrando com uma breve conclusão e as referências do capítulo.
+Neste capítulo explicamos os conceitos básicos de \textit{Analytics}, olhamos casos do mercado e da Globo e terminamos com a nossa análise crítica.
 
-\section{Fundamentação Teórica}
+\section{Fundamentação teórica}
 
-\subsection{Cultura Data-Driven e Maturidade Analítica}
+\subsection{Cultura \textit{data-driven} e maturidade analítica}
 
-Adotar uma cultura \textit{data-driven} significa orientar decisões estratégicas e operacionais por evidências empíricas e métricas verificáveis, reduzindo o peso de palpites isolados ou da hierarquia corporativa \cite{provost2013}. No ambiente de gestão, esse movimento busca contrapor o chamado efeito \textit{HiPPO} (\textit{Highest Paid Person's Opinion}), situação em que a opinião do executivo de maior cargo prevalece mesmo sem respaldo factual \cite{kohavi2020}. Contudo, ter acesso a grandes volumes de registros não torna uma organização orientada por dados. Isso exige alfabetização de dados (\textit{data literacy}) entre equipes de negócio, governança sobre a origem das informações e cultura de experimentação controlada, como testes A/B antes do lançamento de novos produtos \cite{kohavi2020, davenport2007}.
+Ter uma cultura \textit{data-driven} é decidir com base em evidências e em métricas que podem ser conferidas. Palpites isolados e a hierarquia da empresa passam a pesar menos \cite{provost2013}. Na gestão, isso serve para combater o chamado efeito \textit{HiPPO} (\textit{Highest Paid Person's Opinion}): a opinião de quem tem o cargo mais alto vence mesmo sem dados que a sustentem \cite{kohavi2020}. Contudo, ter acesso a grandes volumes de registros não torna uma organização orientada por dados. Para isso, as equipes de negócio precisam saber ler dados (\textit{data literacy}), a empresa precisa saber de onde vem cada informação e as mudanças precisam ser testadas antes do lançamento, por exemplo com testes A/B \cite{kohavi2020, davenport2007}.
 
 Para situar o grau de sofisticação com que as organizações exploram suas bases, a literatura de gestão e a consultoria Gartner classificam a evolução analítica em quatro estágios progressivos \cite{davenport2007, gartner-analytics}:
 
@@ -634,18 +636,26 @@ Essa progressão marca também a fronteira prática entre \textit{Business Intel
 
 \begin{figure}[H]
     \centering
-    \caption{Progressão da maturidade analítica e transição entre Business Intelligence e Business Analytics.}
+    \caption{Os quatro estágios da análise de dados e a divisão entre \textit{Business Intelligence} e \textit{Business Analytics}.}
     \label{fig:maturidade-bi}
-    % Descomente a linha abaixo após enviar o arquivo para figuras/ no Overleaf:
-    \includegraphics[width=0.82\linewidth]{figuras/maturidade_analytics.png}
-    % \framebox{\parbox{0.82\linewidth}{\centering\vspace{2.2cm}\textbf{[Espaço reservado: Figura 3.1]}\\[0.4em]\small Arquivo: \texttt{figuras/maturidade\_analytics.png}\vspace{2.2cm}}}
+    \begin{tikzpicture}[box/.style={draw, rounded corners=3pt, text width=3.0cm, minimum height=1.6cm, align=center, font=\small}, >=Stealth]
+        \node[box, fill=blue!8] (d1) at (0,0) {\textbf{Descritiva}\\O que\\aconteceu?};
+        \node[box, fill=blue!8] (d2) at (4,0.9) {\textbf{Diagnóstica}\\Por que\\aconteceu?};
+        \node[box, fill=orange!15] (d3) at (8,1.8) {\textbf{Preditiva}\\O que vai\\acontecer?};
+        \node[box, fill=orange!15] (d4) at (12,2.7) {\textbf{Prescritiva}\\O que devemos\\fazer?};
+        \draw[->, thick] (d1.east) -- (d2.west);
+        \draw[->, thick] (d2.east) -- (d3.west);
+        \draw[->, thick] (d3.east) -- (d4.west);
+        \draw[decorate, decoration={brace, mirror, amplitude=6pt}, thick] (-1.6,-1.1) -- (5.6,-1.1) node[midway, below=8pt, font=\small] {\textit{Business Intelligence} (BI)};
+        \draw[decorate, decoration={brace, mirror, amplitude=6pt}, thick] (6.4,-1.1) -- (13.6,-1.1) node[midway, below=8pt, font=\small] {\textit{Business Analytics} (BA)};
+    \end{tikzpicture}
     \par\vspace{0.3em}
-    {\small Disponível em: \url{https://plannera.com/o-que-e-data-science/}.\par}
+    {\small Fonte: elaborado pelo grupo com base em Davenport e Harris \cite{davenport2007} e Gartner \cite{gartner-analytics}.\par}
 \end{figure}
 
-\subsection{Big Data e os Cinco Vs}
+\subsection{\textit{Big Data} e os cinco Vs}
 
-O salto das análises descritivas para modelos preditivos em escala coincidiu com a consolidação do conceito de \textit{Big Data}. Segundo a definição da Gartner, \textit{Big Data} refere-se a ativos de informação de alto volume, alta velocidade e alta variedade que exigem formas inovadoras e economicamente viáveis de processamento para gerar percepções, apoiar decisões e automatizar processos \cite{gartner-bigdata}. Na prática de engenharia e negócios, esse fenômeno é caracterizado por cinco dimensões, conhecidas como os 5 Vs \cite{laney2001, provost2013}:
+O salto das análises descritivas para modelos preditivos em escala coincidiu com a consolidação do conceito de \textit{Big Data}. Segundo a definição da Gartner, \textit{Big Data} refere-se a ativos de informação de alto volume, alta velocidade e alta variedade que exigem formas inovadoras e economicamente viáveis de processamento para gerar percepções, apoiar decisões e automatizar processos \cite{gartner-bigdata}. Laney descreveu, em 2001, três dimensões desse fenômeno: volume, velocidade e variedade \cite{laney2001}. A IBM acrescentou depois a veracidade, por causa dos problemas de qualidade e de origem dos dados que seus clientes enfrentavam \cite{ibm-bigdata}. Incluímos também o valor como quinto V, porque sem ele as outras quatro dimensões viram só custo. Os 5 Vs ficam assim:
 
 \begin{enumerate}
     \item \textbf{Volume:} a escala massiva de dados gerados continuamente por transações financeiras, sensores, redes sociais e transmissões de vídeo, frequentemente medida em terabytes ou petabytes.
@@ -655,7 +665,7 @@ O salto das análises descritivas para modelos preditivos em escala coincidiu co
     \item \textbf{Valor:} a capacidade de converter o processamento técnico em retorno concreto para a organização, seja na redução de custos operacionais, na retenção de clientes ou na criação de novas receitas.
 \end{enumerate}
 
-\subsection{Arquiteturas de Armazenamento e Processamento}
+\subsection{Arquiteturas de armazenamento e processamento}
 
 Para lidar com os 5 Vs sem criar repositórios desorganizados e inutilizáveis (chamados no mercado de \textit{data swamps}), as empresas estruturam fluxos de engenharia de dados baseados em diferentes paradigmas de armazenamento \cite{kleppmann2017}. O modelo clássico é o \textit{Data Warehouse} (DW), um repositório centralizado otimizado para consultas analíticas rápidas sobre dados estruturados e previamente modelados (\textit{schema-on-write}). O DW atende bem a relatórios financeiros e indicadores consolidados, mas apresenta custo elevado e rigidez quando precisa absorver vídeos, textos brutos ou eventos de navegação em tempo real \cite{kleppmann2017}.
 
@@ -682,27 +692,27 @@ Para superar essa limitação, popularizou-se o \textit{Data Lake}, arquitetura 
 
 Quanto ao fluxo de movimentação e preparo das informações, houve uma mudança gradual do paradigma ETL (\textit{Extract, Transform, Load}) para o ELT (\textit{Extract, Load, Transform}). No ETL tradicional, os dados eram transformados em servidores intermediários antes de serem gravados no destino. Com a elasticidade da computação em nuvem, o ELT tornou-se padrão: primeiro extraem-se os registros das fontes e carregam-se em estado bruto na nuvem; depois, utilizam-se motores distribuídos (como Apache Spark ou ferramentas baseadas em SQL) para limpar, cruzar e agregar as tabelas diretamente dentro do repositório analítico \cite{kleppmann2017}.
 
-\subsection{Governança e Proteção de Dados (LGPD)}
+\subsection{Governança e proteção de dados (LGPD)}
 
-O uso intensivo de dados comportamentais esbarra diretamente nos direitos fundamentais à privacidade. No Brasil, a coleta, o armazenamento e o tratamento de informações pessoais são regulados pela Lei nº 13.709, de 14 de agosto de 2018, a Lei Geral de Proteção de Dados Pessoais (LGPD) \cite{lgpd}. A legislação estabelece que o tratamento de dados pessoais exige base legal explícita (como consentimento do titular, execução de contrato ou legítimo interesse devidamente fundamentado) e obedece aos princípios de finalidade, adequação e necessidade.
+O uso intensivo de dados comportamentais esbarra diretamente nos direitos fundamentais à privacidade. No Brasil, a coleta, o armazenamento e o tratamento de informações pessoais são regulados pela Lei nº 13.709, de 14 de agosto de 2018, a Lei Geral de Proteção de Dados Pessoais (LGPD) \cite{lgpd3}. A legislação estabelece que o tratamento de dados pessoais exige base legal explícita (como consentimento do titular, execução de contrato ou legítimo interesse devidamente fundamentado) e obedece aos princípios de finalidade, adequação e necessidade.
 
-Para equipes de \textit{Analytics}, a LGPD impõe exigências técnicas concretas: anonimização ou pseudonimização de identificadores pessoais em ambientes de modelagem, controle rigoroso de acesso baseado em perfis, registro de linhagem dos dados (\textit{data lineage}) e transparência sobre decisões automatizadas. O Artigo 20 da lei assegura ao titular o direito de solicitar revisão de decisões tomadas unicamente com base em tratamento automatizado que afetem seus interesses, como concessão de crédito ou definição de perfis de consumo \cite{lgpd}.
+Para equipes de \textit{Analytics}, a LGPD impõe exigências técnicas concretas: anonimização ou pseudonimização de identificadores pessoais em ambientes de modelagem, controle rigoroso de acesso baseado em perfis, registro de linhagem dos dados (\textit{data lineage}) e transparência sobre decisões automatizadas. O Artigo 20 da lei assegura ao titular o direito de solicitar revisão de decisões tomadas unicamente com base em tratamento automatizado que afetem seus interesses, como concessão de crédito ou definição de perfis de consumo \cite{lgpd3}.
 
-\section{Aprofundamento: Casos Reais e o Ecossistema Globo}
+\section{Aprofundamento: casos reais e o ecossistema Globo}
 
-\subsection{Empresas Nativas Digitais e Transformações Corporativas}
+\subsection{Empresas nativas digitais e transformações corporativas}
 
-Para entender como diferentes setores aplicam a inteligência analítica, vale observar dois grupos distintos: empresas que já nasceram com arquitetura orientada por dados e companhias tradicionais que migraram suas operações para a nuvem.
+Para entender como diferentes setores aplicam a inteligência analítica, separamos os casos em dois grupos: empresas que já nasceram digitais e empresas antigas que tiveram de migrar para a nuvem.
 
 Entre as nativas digitais, o \textbf{Nubank} ilustra o uso de dados em tempo real no setor financeiro. Como não herdou sistemas bancários legados de décadas anteriores, a instituição estruturou sua plataforma para processar eventos de forma contínua. Na prevenção a fraudes, o banco utiliza modelos de \textit{machine learning} alimentados por fluxo contínuo de transações (arquitetura baseada em Apache Kafka e bancos de baixa latência) para avaliar em milissegundos se uma compra foge ao padrão histórico, geográfico e comportamental do cliente \cite{nubank-fraude}. Além da segurança, modelos proprietários de análise comportamental subsidiam a concessão gradual de limite de crédito e a personalização do atendimento \cite{nubank-dados}.
 
-No entretenimento global, a \textbf{Netflix} consolidou um modelo de negócio sustentado por algoritmos de recomendação e análise de audiência. Segundo documentação técnica da própria empresa, mais de 80\% das horas assistidas na plataforma originam-se de recomendações personalizadas, e não de buscas diretas \cite{netflix-rec}. O sistema registra pausas, avanços, abandonos, horários de acesso e dispositivos utilizados. Um exemplo conhecido dessa abordagem é a personalização das imagens de capa (\textit{artwork personalization}): para um mesmo título, o algoritmo seleciona imagens diferentes conforme o histórico de gêneros e atores preferidos por cada perfil, aumentando a probabilidade de clique \cite{netflix-artwork}.
+No entretenimento global, a \textbf{Netflix} consolidou um modelo de negócio sustentado por algoritmos de recomendação e análise de audiência. Segundo um artigo de dois executivos da Netflix, o sistema de recomendação influencia a escolha de cerca de 80\% das horas assistidas na plataforma, e os outros 20\% vêm da busca \cite{netflix-rec}. O sistema registra pausas, avanços, abandonos, horários de acesso e dispositivos utilizados. Um exemplo conhecido dessa abordagem é a personalização das imagens de capa (\textit{artwork personalization}): para um mesmo título, o algoritmo escolhe imagens diferentes conforme os gêneros e atores que cada perfil costuma ver. O objetivo é aumentar a chance de clique \cite{netflix-artwork}.
 
-Já entre as empresas brasileiras tradicionais que passaram por transformação digital, destacam-se o Magazine Luiza e o Itaú Unibanco. Fundado como rede de lojas físicas em 1957, o \textbf{Magazine Luiza} criou o laboratório de tecnologia LuizaLabs para integrar seu estoque físico ao comércio eletrônico. Modelos preditivos de demanda orientam a distribuição de mercadorias entre centros de distribuição e lojas físicas, permitindo entregas rápidas e precificação dinâmica \cite{magalu-dados}. O \textbf{Itaú Unibanco}, por sua vez, conduziu a migração de grande parte de sua infraestrutura transacional e analítica para a nuvem da Amazon Web Services (AWS), quebrando silos entre áreas de negócio para acelerar modelos de crédito, prevenção à lavagem de dinheiro e atendimento digital \cite{itau-aws}.
+Entre as empresas brasileiras tradicionais, escolhemos o Magazine Luiza e o Itaú Unibanco. Fundado como rede de lojas físicas em 1957, o \textbf{Magazine Luiza} criou o laboratório de tecnologia LuizaLabs para integrar seu estoque físico ao comércio eletrônico. Modelos preditivos de demanda orientam a distribuição de mercadorias entre centros de distribuição e lojas físicas, permitindo entregas rápidas e precificação dinâmica \cite{magalu-dados}. O \textbf{Itaú Unibanco} migrou boa parte da sua infraestrutura de transações e de análise para a nuvem da Amazon Web Services (AWS). O objetivo era juntar dados que ficavam separados por área e acelerar os modelos de crédito, de prevenção à lavagem de dinheiro e de atendimento digital \cite{itau-aws}.
 
-\subsection{A Cultura Data-Driven na Globo}
+\subsection{A cultura \textit{data-driven} na Globo}
 
-Na palestra apresentada por Iuri Maia e Bruna Quaresma, o foco recaiu sobre os desafios específicos de uma empresa de mídia e entretenimento. Diferentemente de um banco ou de um varejista, cujo produto é padronizado, uma empresa de entretenimento lida com obras criativas e subjetivas. Como destacaram os palestrantes, os dados na Globo não substituem o trabalho de autores, diretores e jornalistas, mas funcionam como instrumento para direcionar a criatividade e reduzir incertezas operacionais.
+Na palestra apresentada por Iuri Maia e Bruna Quaresma, o foco recaiu sobre os desafios específicos de uma empresa de mídia e entretenimento. Diferentemente de um banco ou de um varejista, cujo produto é padronizado, uma empresa de entretenimento lida com obras criativas e subjetivas. Os palestrantes deixaram claro que os dados não substituem autores, diretores e jornalistas. Eles servem para orientar a criatividade e diminuir as incertezas da operação.
 
 No ecossistema da Globo, a análise de dados organiza-se em quatro frentes principais:
 
@@ -713,38 +723,40 @@ No ecossistema da Globo, a análise de dados organiza-se em quatro frentes princ
     \item \textbf{Negócios e publicidade:} fornecimento de métricas auditáveis e segmentação de audiência para negociações comerciais e entrega de publicidade direcionada.
 \end{enumerate}
 
-A Figura~\ref{fig:pipeline-dados} representa de forma esquemática o fluxo de coleta, armazenamento em nuvem e consumo analítico utilizado em plataformas modernas de mídia e tecnologia.
 
-\begin{figure}[H]
-    \centering
-    \caption{Fluxo geral de ingestão, armazenamento e consumo analítico de dados em nuvem.}
-    \label{fig:pipeline-dados}
-    % Descomente a linha abaixo após enviar o arquivo para figuras/ no Overleaf:
-    \includegraphics[width=0.85\linewidth]{figuras/pipeline_dados.png}
-    % \framebox{\parbox{0.85\linewidth}{\centering\vspace{2.2cm}\textbf{[Espaço reservado: Figura 3.2]}\\[0.4em]\small Arquivo: \texttt{figuras/pipeline\_dados.png}\vspace{2.2cm}}}
-    \par\vspace{0.3em}
-    {\small Disponível em: \url{https://medium.com/@cm.oeiras01/uma-abordagem-%C3%A1gil-para-constru%C3%A7%C3%A3o-de-um-data-lake-b1d1ef946399}.\par}
-\end{figure}
+\subsection{Arquitetura de referência e zonas de dados}
 
-\subsection{Arquitetura de Referência e Zonas de Dados}
-
-Para sustentar esse volume de informações vindas de fontes internas (\textit{first-party data}, como cadastros da Conta Globo e telemetria do Globoplay) e externas (\textit{third-party data}, como pesquisas de mercado e aferição de audiência), a Globo adota uma arquitetura conceitual estruturada em camadas horizontais de ingestão, armazenamento, processamento e análise, atravessadas por pilares contínuos de governança, segurança, privacidade e operação.
+Os dados da Globo vêm de fontes internas (\textit{first-party data}, como os cadastros da Conta Globo e a telemetria do Globoplay) e externas (\textit{third-party data}, como pesquisas de mercado e aferição de audiência). A arquitetura tem quatro camadas: ingestão, armazenamento, processamento e análise. Governança, segurança, privacidade e operação valem para todas elas.
 
 Dentro da camada de armazenamento, a organização divide os dados em cinco zonas progressivas de maturidade e refinamento, conhecidas na engenharia de dados como arquitetura em zonas (semelhante à arquitetura medalhão):
 
-\begin{itemize}
-    \item \textbf{Landing:} área temporária que recebe arquivos brutos e desestruturados diretamente das fontes de origem antes de qualquer validação.
-    \item \textbf{Raw:} camada onde os dados brutos são organizados estruturalmente, mantendo o histórico fiel ao sistema de origem e recebendo campos técnicos de controle. Serve como matéria-prima para cientistas de dados explorarem hipóteses sem perder o registro original.
-    \item \textbf{Curated:} zona de dados limpos, padronizados, fortemente tipados e modelados para atender domínios específicos de negócio, alimentando consultas e relatórios departamentais.
-    \item \textbf{Analytical:} camada com dados agregados, enriquecidos e submetidos a regras de negócio consolidadas, pronta para alimentar painéis executivos (\textit{dashboards}) e indicadores-chave de desempenho (KPIs).
-    \item \textbf{Semantic:} camada corporativa final onde conceitos complexos são mapeados em linguagem uniforme de negócio, garantindo que diferentes áreas da empresa utilizem exatamente a mesma definição para métricas como ``usuário ativo'' ou ``tempo médio de consumo''.
-\end{itemize}
+Na camada de armazenamento, os dados passam por cinco zonas, num esquema parecido com a arquitetura medalhão. A \textit{Landing} recebe os arquivos brutos, sem validação. Na \textit{Raw}, esses dados ganham estrutura e campos de controle, mas continuam fiéis à origem, e os cientistas de dados podem testar hipóteses sem perder o original. A \textit{Curated} guarda dados limpos e padronizados por área de negócio. A \textit{Analytical} junta e agrega esses dados para os painéis e os KPIs. Por fim, a \textit{Semantic} define cada métrica numa linguagem única, para que todas as áreas usem a mesma definição de ``usuário ativo'' ou de ``tempo médio de consumo''.
 
 A ingestão que alimenta essas zonas ocorre tanto em lotes (\textit{batch}), para cargas periódicas programadas, quanto em tempo real (\textit{streaming}), para eventos que exigem resposta imediata durante transmissões ao vivo ou navegação no aplicativo.
 
-\subsection{Casos de Uso de Inteligência Artificial na Globo}
+A Figura~\ref{fig:pipeline-dados} resume esse caminho, da chegada do dado bruto até a camada semântica.
 
-Além dos painéis analíticos e sistemas de recomendação, a palestra detalhou três aplicações concretas desenvolvidas pelas equipes de Dados e Inteligência Artificial da Globo que demonstram a passagem da análise descritiva para a automação e a otimização operacional.
+\begin{figure}[H]
+    \centering
+    \caption{As cinco zonas de dados da arquitetura da Globo, do dado bruto às métricas com definição única.}
+    \label{fig:pipeline-dados}
+    \begin{tikzpicture}[zona/.style={draw, rounded corners=3pt, text width=2.35cm, minimum height=2.2cm, align=center, font=\footnotesize}, >=Stealth]
+        \node[zona, fill=blue!4] (z1) at (0,0) {\textbf{Landing}\\[2pt]arquivos brutos, sem validação};
+        \node[zona, fill=blue!9] (z2) at (3.15,0) {\textbf{Raw}\\[2pt]estruturado e fiel à origem};
+        \node[zona, fill=blue!14] (z3) at (6.3,0) {\textbf{Curated}\\[2pt]limpo e padronizado por área};
+        \node[zona, fill=blue!19] (z4) at (9.45,0) {\textbf{Analytical}\\[2pt]agregado para painéis e KPIs};
+        \node[zona, fill=blue!25] (z5) at (12.6,0) {\textbf{Semantic}\\[2pt]métricas com definição única};
+        \foreach \i/\j in {z1/z2, z2/z3, z3/z4, z4/z5} \draw[->, thick] (\i.east) -- (\j.west);
+        \node[font=\footnotesize, above=4pt of z1.north west, anchor=south west] {ingestão em lote (\textit{batch}) e em tempo real (\textit{streaming})};
+        \draw[->, thick, gray] ([yshift=-0.5cm]z1.south west) -- node[below, font=\footnotesize, text=black] {mais limpeza, regras de negócio e padronização} ([yshift=-0.5cm]z5.south east);
+    \end{tikzpicture}
+    \par\vspace{0.3em}
+    {\small Fonte: elaborado pelo grupo com base na palestra de Iuri Maia e Bruna Quaresma (Globo).\par}
+\end{figure}
+
+\subsection{Casos de uso de inteligência artificial na Globo}
+
+Além dos painéis e das recomendações, a palestra mostrou três projetos das equipes de Dados e IA da Globo.
 
 \subsubsection{Assistente de Aprendizagem (Glô)}
 
@@ -752,19 +764,19 @@ Voltado ao público interno, o Assistente de Aprendizagem (chamado de Glô) é u
 
 Tecnicamente, a solução combina uma interface de usuário com um \textit{middleware} que orquestra requisições, aplica controles de segurança, consulta bases vetoriais e aciona ferramentas externas (como busca de conteúdos no LinkedIn Learning e agendamento automático de blocos de estudo no Outlook). Para tornar o modelo de linguagem viável em termos de custo e latência, a equipe aplicou duas técnicas antes da implantação em produção: o ajuste fino (\textit{finetuning}) com exemplos curados no formato pergunta-raciocínio-resposta (\textit{chain-of-thought}) e a quantização, processo que reduz a precisão numérica dos pesos do modelo (por exemplo, de ponto flutuante de 32 bits para inteiros de 8 ou 4 bits) para diminuir o consumo de memória de vídeo (VRAM) e acelerar a inferência.
 
-\subsubsection{Geração Automatizada de Releases de Novelas}
+\subsubsection{Geração automatizada de \textit{releases} de novelas}
 
 Na área de comunicação e imprensa, a produção de resumos e textos de divulgação (\textit{releases}) dos capítulos das novelas exige leitura constante de roteiros extensos. Para acelerar esse trabalho, a Globo desenvolveu um sistema baseado em inteligência artificial generativa (utilizando o modelo aberto Meta Llama-3.1-70B executado em infraestrutura controlada em nuvem) capaz de sintetizar as cenas centrais de cada capítulo.
 
 O projeto enfrentou três desafios: o grande volume textual dos roteiros, a necessidade de sigilo absoluto sobre tramas inéditas e o controle de custos computacionais. A equipe construiu um fluxo de preparação de roteiros com \textit{tokens} especiais personalizados para ensinar o modelo a reconhecer a estrutura dramática de um roteiro de novela (rubricas, diálogos e mudanças de cena), além de aplicar quantização e ajuste fino para a língua portuguesa. O sistema gera versões em diferentes tons editoriais (como um texto jornalístico neutro ou uma chamada mais dramática), sempre passando por revisão e curadoria humana antes da publicação no portal de imprensa.
 
-\subsubsection{Otimizador de Demandas nos Estúdios Globo}
+\subsubsection{Otimizador de demandas nos Estúdios Globo}
 
 O terceiro caso ilustra a análise prescritiva aplicada à logística de produção audiovisual. Os Estúdios Globo gravam em média cinco novelas por ano, e uma única novela demanda mais de 4.320 horas de gravação, além de centenas de alocações de recursos críticos compartilhados entre diferentes produções, como carros de iluminação e unidades portáteis de produção (UPPs).
 
-Para evitar gargalos ou ociosidade de equipamentos entre pré-produção, gravação e pós-produção, a equipe desenvolveu um modelo de agrupamento de séries temporais (\textit{time series clustering}) na plataforma Google Cloud (utilizando Vertex AI, BigQuery e Cloud Storage). O modelo agrupa novelas com curvas históricas semelhantes de consumo de recursos e executa dois fluxos automatizados: um pipeline semestral de retreinamento e validação por tipo de equipamento e um pipeline semanal de predição que alimenta tabelas de planejamento no BigQuery, auxiliando os gestores na alocação eficiente de equipes e equipamentos sem comprometer o cronograma de outras obras.
+Para evitar gargalos ou ociosidade de equipamentos entre pré-produção, gravação e pós-produção, a equipe desenvolveu um modelo de agrupamento de séries temporais (\textit{time series clustering}) na plataforma Google Cloud (utilizando Vertex AI, BigQuery e Cloud Storage). O modelo agrupa novelas com curvas históricas semelhantes de consumo de recursos e executa dois fluxos automatizados: um pipeline semestral de retreinamento e validação por tipo de equipamento e um pipeline semanal de predição, que preenche tabelas de planejamento no BigQuery. Com essas tabelas, os gestores decidem onde colocar equipes e equipamentos sem atrasar as outras novelas.
 
-\subsection{Perfis Profissionais em Analytics}
+\subsection{Perfis profissionais em \textit{Analytics}}
 
 A operação de uma arquitetura desse porte depende da divisão clara de responsabilidades entre especialistas. No Centro de Excelência (CoE) em Analytics da Globo, sete perfis principais atuam de forma complementar ao longo do ciclo de vida do dado:
 
@@ -799,39 +811,49 @@ A Figura~\ref{fig:intersecao-perfis} ilustra como a ciência de dados e a inteli
 
 \begin{figure}[H]
     \centering
-    \caption{Interseção de competências entre tecnologia, estatística e conhecimento de negócio em Analytics.}
+    \caption{A ciência de dados na interseção entre conhecimento do domínio, estatística e programação.}
     \label{fig:intersecao-perfis}
-    % Descomente a linha abaixo após enviar o arquivo para figuras/ no Overleaf:
-    \includegraphics[width=0.65\linewidth]{figuras/data_science_venn.png}
-    % \framebox{\parbox{0.65\linewidth}{\centering\vspace{2.2cm}\textbf{[Espaço reservado: Figura 3.3]}\\[0.4em]\small Arquivo: \texttt{figuras/data\_science\_venn.png}\vspace{2.2cm}}}
+    \includegraphics[width=0.8\linewidth]{figuras/ciencia_dados_venn.png}
     \par\vspace{0.3em}
-    {\small Disponível em: \url{https://harve.com.br/blog/data-science-blog/o-que-e-data-science-guia-iniciantes/}.\par}
+    {\small Fonte: Hckum, Wikimedia Commons, licença CC BY-SA 4.0, adaptado do diagrama do NIST Big Data Working Group (imagem de fundo de luckey\_sun, CC BY-SA 2.0). Disponível em: \url{https://commons.wikimedia.org/wiki/File:Data_science.png}.\par}
 \end{figure}
 
-\section{Análise Crítica}
+\section{Análise crítica}
 
 A consolidação da cultura \textit{data-driven} trouxe ganhos mensuráveis de eficiência operacional, mas a observação crítica dos casos estudados revela tensões que nem sempre aparecem no discurso entusiasta das empresas de tecnologia. Na nossa avaliação, o primeiro risco está na falsa objetividade dos dados. Métricas de audiência, cliques ou tempo de permanência medem apenas o comportamento registrado dentro das interfaces existentes; elas não capturam o que o público gostaria de ver se tivesse outras opções, nem explicam motivações culturais mais amplas.
 
 No setor de entretenimento e jornalismo, depender exclusivamente de algoritmos de recomendação e testes de retenção pode gerar homogeneização criativa. Se uma emissora ou plataforma de \textit{streaming} aprovar apenas roteiros cujos temas e elencos já apresentaram alto desempenho no passado, o catálogo tende a repetir fórmulas seguras, reduzindo o espaço para experimentação estética e novos formatos. Concordamos com a visão apresentada pela equipe da Globo de que os dados devem servir como apoio à curadoria humana, e não como substitutos do julgamento editorial. Contudo, na prática corporativa, quando metas financeiras de curto prazo pressionam as equipes, os números costumam prevalecer sobre a intuição artística.
 
-Um segundo ponto de atenção diz respeito à assimetria de poder informacional e aos vieses algorítmicos. Modelos preditivos treinados sobre bases históricas tendem a reproduzir desigualdades presentes no passado, seja na concessão de crédito bancário, na seleção de currículos ou na visibilidade dada a determinados perfis de criadores de conteúdo \cite{oneil2016}. Além disso, quanto mais sofisticados tornam-se os modelos de aprendizado profundo e as arquiteturas de linguagem generativa, menor é a explicabilidade de suas decisões para o usuário final, dificultando a auditoria exigida pela LGPD \cite{lgpd}.
+Um segundo ponto de atenção diz respeito à assimetria de poder informacional e aos vieses algorítmicos. Modelos preditivos treinados sobre bases históricas tendem a reproduzir desigualdades presentes no passado, seja na concessão de crédito bancário, na seleção de currículos ou na visibilidade dada a determinados perfis de criadores de conteúdo \cite{oneil2016}. Além disso, quanto mais sofisticados tornam-se os modelos de aprendizado profundo e as arquiteturas de linguagem generativa, menor é a explicabilidade de suas decisões para o usuário final, dificultando a auditoria exigida pela LGPD \cite{lgpd3}.
 
 Por fim, há o custo financeiro e ambiental da infraestrutura moderna de dados. Manter camadas redundantes de armazenamento em nuvem, fluxos contínuos de \textit{streaming} e clusters de placas gráficas (GPUs) para treinar e executar grandes modelos de linguagem exige alto consumo energético e investimentos elevados \cite{strubell2019}. Estratégias técnicas como a quantização de modelos e o uso de modelos abertos enxutos, aplicadas no projeto de \textit{releases} da Globo, mostram um caminho pragmático para conter gastos e consumo computacional. Ainda assim, muitas organizações coletam e armazenam terabytes de registros sem nunca transformá-los em decisões úteis, acumulando passivos financeiros e riscos de vazamento de segurança. A Figura~\ref{fig:governanca-ciclo} sintetiza a relação entre coleta, qualidade e controle de risco no ciclo de vida da informação.
 
 \begin{figure}[H]
     \centering
-    \caption{Ciclo de processamento e governança de dados em ambientes corporativos.}
+    \caption{Ciclo de vida dos dados pessoais sob a LGPD, da coleta à exclusão.}
     \label{fig:governanca-ciclo}
-    % Descomente a linha abaixo após enviar o arquivo para figuras/ no Overleaf:
-    \includegraphics[width=0.78\linewidth]{figuras/ciclo_dados.png}
-    % \framebox{\parbox{0.78\linewidth}{\centering\vspace{2.2cm}\textbf{[Espaço reservado: Figura 3.4]}\\[0.4em]\small Arquivo: \texttt{figuras/ciclo\_dados.png}\vspace{2.2cm}}}
+    \begin{tikzpicture}[etapa/.style={draw, rounded corners=3pt, text width=3.4cm, align=center, font=\footnotesize, fill=blue!8, inner sep=5pt}, >=Stealth]
+        \node[circle, draw, fill=orange!15, text width=2.2cm, align=center, font=\small\bfseries] (c) at (0,0) {Governança e LGPD};
+        \node[etapa] (e1) at (90:2.9) {\textbf{Coleta}\\base legal ou consentimento do titular};
+        \node[etapa] (e2) at (15:4.9) {\textbf{Tratamento}\\qualidade, segurança\\e versionamento};
+        \node[etapa] (e3) at (-50:4.1) {\textbf{Uso}\\análises e\\geração de valor};
+        \node[etapa] (e4) at (-130:4.1) {\textbf{Compartilhamento}\\controle de acesso e regras de uso};
+        \node[etapa] (e5) at (165:4.9) {\textbf{Exclusão}\\fim do tratamento ou revogação do consentimento};
+        \draw[->, thick] (e1.east) to[bend left=20] (e2.north);
+        \draw[->, thick] (e2.south) to[bend left=20] (e3.east);
+        \draw[->, thick] (e3.west) to[bend left=20] (e4.east);
+        \draw[->, thick] (e4.west) to[bend left=20] (e5.south);
+        \draw[->, thick] (e5.north) to[bend left=20] (e1.west);
+    \end{tikzpicture}
     \par\vspace{0.3em}
-    {\small Disponível em: \url{https://horizontes.sbc.org.br/index.php/2026/04/quem-controla-os-dados-governanca-e-responsabilidade-na-era-da-inteligencia-artificial/}.\par}
+    {\small Fonte: elaborado pelo grupo com base na LGPD \cite{lgpd3}.\par}
 \end{figure}
 
 \section{Conclusão}
 
-A evolução da inteligência empresarial mostra que o valor dos dados não reside no volume armazenado, mas na capacidade de integrar engenharia confiável, governança rigorosa e leitura crítica do negócio. Os casos analisados — de instituições financeiras e varejistas à operação de mídia da Globo — evidenciam que ferramentas de BI, modelos preditivos e inteligência artificial generativa ampliam a velocidade de resposta e otimizam recursos físicos e digitais. Ao mesmo tempo, a sustentabilidade dessa cultura depende de limites éticos claros, respeito à privacidade dos titulares e preservação do julgamento humano nas decisões estratégicas e criativas.
+O que mais nos marcou é que dado sozinho não decide nada. Ter muito dado guardado não basta. O valor aparece quando a engenharia é confiável, a governança é levada a sério e alguém que entende do negócio lê os números. Nubank, Netflix e Magalu mostram que bons modelos economizam tempo e dinheiro, e o otimizador dos Estúdios Globo mostra que isso vale até para carros de iluminação.
+
+Esse ganho tem limites. Ele depende de respeitar a privacidade de quem gera os dados e de manter pessoas nas decisões que importam. Numa empresa de mídia, a pergunta mais difícil não é técnica. É saber até onde deixar a audiência de ontem decidir a novela de amanhã. Para nós, os dados ajudam muito a planejar a produção, mas não deveriam escrever a história.
 
 \begin{thebibliography}{99}
 
@@ -847,17 +869,19 @@ A evolução da inteligência empresarial mostra que o valor dos dados não resi
 
 \bibitem{laney2001} LANEY, D. \textbf{3D Data Management: Controlling Data Volume, Velocity, and Variety}. META Group Research Note, 6 fev. 2001.
 
+\bibitem{ibm-bigdata} ZIKOPOULOS, P. et al. \textbf{Harness the Power of Big Data: The IBM Big Data Platform}. New York: McGraw-Hill, 2012. Disponível em: \url{https://public.dhe.ibm.com/software/pdf/at/SWP10/Harness_the_Power_of_Big_Data.pdf}. Acesso em: 10 dez. 2026.
+
 \bibitem{kleppmann2017} KLEPPMANN, M. \textbf{Designing Data-Intensive Applications: The Big Ideas Behind Reliable, Scalable, and Maintainable Systems}. Sebastopol: O'Reilly Media, 2017.
 
 \bibitem{armbrust2021} ARMBRUST, M. et al. Lakehouse: A New Generation of Open Platforms that Unify Data Warehousing and Advanced Analytics. In: \textbf{Proceedings of the 11th Annual Conference on Innovative Data Systems Research (CIDR)}. 2021. Disponível em: \url{https://www.cidrdb.org/cidr2021/papers/cidr2021_paper17.pdf}. Acesso em: 9 dez. 2026.
 
-\bibitem{lgpd} BRASIL. \textbf{Lei nº 13.709, de 14 de agosto de 2018}. Lei Geral de Proteção de Dados Pessoais (LGPD). Brasília, DF: Presidência da República, 2018. Disponível em: \url{https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm}. Acesso em: 9 dez. 2026.
+\bibitem{lgpd3} BRASIL. \textbf{Lei nº 13.709, de 14 de agosto de 2018}. Lei Geral de Proteção de Dados Pessoais (LGPD). Brasília, DF: Presidência da República, 2018. Disponível em: \url{https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm}. Acesso em: 9 dez. 2026.
 
 \bibitem{nubank-fraude} NUBANK. \textbf{Escalando a defesa contra fraudes: como o Nubank evoluiu sua plataforma de análise de risco}. Building Nubank, 2023. Disponível em: \url{https://building.nu.com/pt-br/escalando-a-defesa-contra-fraudes-como-o-nubank-evoluiu-sua-plataforma-de-analise-de-risco/}. Acesso em: 9 dez. 2026.
 
 \bibitem{nubank-dados} ÉPOCA NEGÓCIOS. \textbf{Como o Nubank usa dados e tecnologia para explicar vida financeira dos brasileiros}. 23 abr. 2021. Disponível em: \url{https://epocanegocios.globo.com/Empresa/noticia/2021/04/como-o-nubank-usa-dados-e-tecnologia-para-explicar-vida-financeira-dos-brasileiros.html}. Acesso em: 9 dez. 2026.
 
-\bibitem{netflix-rec} GOMEZ-URIBE, C. A.; HUNT, N. The Netflix Recommender System: Algorithms, Business Value, and Innovation. \textbf{ACM Transactions on Management Information Systems}, v. 6, n. 4, p. 1--19, jan. 2016. Disponível em: \url{https://dl.acm.org/doi/10.1145/2843948}. Acesso em: 9 dez. 2026.
+\bibitem{netflix-rec} GOMEZ-URIBE, C. A.; HUNT, N. The Netflix Recommender System: Algorithms, Business Value, and Innovation. \textbf{ACM Transactions on Management Information Systems}, v. 6, n. 4, art. 13, dez. 2015. Disponível em: \url{https://dl.acm.org/doi/10.1145/2843948}. Acesso em: 9 dez. 2026.
 
 \bibitem{netflix-artwork} NETFLIX TECHNOLOGY BLOG. \textbf{Artwork Personalization at Netflix}. 7 dez. 2017. Disponível em: \url{https://netflixtechblog.com/artwork-personalization-c589f074ad76}. Acesso em: 9 dez. 2026.
 
@@ -873,4 +897,4 @@ A evolução da inteligência empresarial mostra que o valor dos dados não resi
 
 \end{document}
 
-\end{document}
+
