@@ -239,7 +239,7 @@ A desvantagem é que essa decisão depende do servidor DNS local do usuário, e 
 
 \subsubsection{CDN baseada em Anycast}
 
-Na arquitetura Anycast, vários PoPs anunciam o mesmo endereço IP pelo protocolo BGP (\textit{Border Gateway Protocol}), e o roteamento da própria internet leva cada pacote ao ponto mais próximo em termos de rede \cite{cf-anycast}. Se um data center sai do ar, ele para de anunciar a rota e o tráfego passa a ir para o vizinho, sem depender de atualização de DNS. Essa característica também ajuda contra ataques de negação de serviço, assunto do Capítulo 2. A Figura~\ref{fig:anycast} ilustra a ideia.
+Na arquitetura Anycast, vários PoPs anunciam o mesmo endereço IP pelo protocolo BGP (\textit{Border Gateway Protocol}), e o roteamento da própria internet leva cada pacote ao ponto mais próximo em termos de rede \cite{cf-anycast}. Se um data center sai do ar, ele para de anunciar a rota e o tráfego passa a ir para o vizinho, sem depender de atualização de DNS. Essa característica também ajuda contra ataques de negação de serviço, assunto do Capítulo 2. A Figura~\ref{fig:anycast} mostra a ideia.
 
 \begin{figure}[H]
  \centering
@@ -254,7 +254,7 @@ O ponto fraco é que o BGP escolhe pela topologia da rede, sem saber se o servid
 
 \subsection{Protocolos de transporte}
 
-A forma como a CDN se conecta ao usuário também faz diferença. Com TCP e TLS, a conexão exige mais de uma troca de mensagens antes de o primeiro dado útil chegar. O HTTP/3 roda sobre o QUIC, um protocolo de transporte construído sobre UDP que já integra o TLS 1.3 ao estabelecimento da conexão, reduzindo as idas e voltas iniciais \cite{rfc9000}. O QUIC também resolve o \textit{head-of-line blocking} no nível do transporte: como cada fluxo é independente, a perda de um pacote atrasa só o fluxo a que ele pertence, e não todos os outros \cite{rfc9000}. Como a CDN é quem termina a conexão com o usuário, ela pode oferecer HTTP/3 mesmo que a origem não ofereça.
+A forma como a CDN se conecta ao usuário também faz diferença. Com TCP e TLS, a conexão exige mais de uma troca de mensagens antes de o primeiro dado útil chegar. O HTTP/3 roda sobre o QUIC, um protocolo de transporte construído sobre UDP que já integra o TLS 1.3 ao estabelecimento da conexão. Com isso, a conexão começa com menos idas e voltas \cite{rfc9000}. O QUIC também resolve o \textit{head-of-line blocking} no nível do transporte: como cada fluxo é independente, a perda de um pacote atrasa só o fluxo a que ele pertence, e não todos os outros \cite{rfc9000}. Como a CDN é quem termina a conexão com o usuário, ela pode oferecer HTTP/3 mesmo que a origem não ofereça.
 
 \subsection{Balanceamento de carga}
 
@@ -286,7 +286,7 @@ A forma como o conteúdo chega à borda define dois modelos, que Pathan e Buyya 
 O cache só funciona bem se houver controle sobre quando uma cópia deixa de valer. O HTTP define esses mecanismos \cite{rfc9111}:
 
 \begin{itemize}
- \item \textbf{Expiração por TTL:} a origem diz, por exemplo com \texttt{Cache-Control: max-age=N}, por quantos segundos o recurso é válido. TTL alto alivia a origem, mas atrasa a chegada de atualizações. TTL baixo garante conteúdo novo, mas gera mais MISS e mais tráfego.
+ \item \textbf{Expiração por TTL:} a origem diz por quantos segundos o recurso é válido, por exemplo com o cabeçalho \texttt{Cache-Control} e a diretiva \texttt{max-age}. TTL alto alivia a origem, mas atrasa a chegada de atualizações. TTL baixo garante conteúdo novo, mas gera mais MISS e mais tráfego.
  \item \textbf{Validação condicional:} em vez de baixar tudo de novo, a borda pergunta à origem se a versão que tem (identificada pelo \texttt{ETag} ou pela data \texttt{Last-Modified}) mudou. Se não mudou, a origem responde \texttt{304 Not Modified}, sem corpo.
  \item \textbf{\textit{stale-while-revalidate} e \textit{stale-if-error}:} extensões que permitem servir uma cópia vencida enquanto a nova é buscada em segundo plano, ou enquanto a origem estiver fora do ar \cite{rfc5861}.
 \end{itemize}
@@ -423,13 +423,13 @@ Esses pilares ajudam a classificar qualquer incidente. Um vazamento de dados de 
 
 Antes de falar das ameaças, vale fixar alguns termos que aparecem o tempo todo na área. As definições abaixo seguem o glossário do NIST (\textit{National Institute of Standards and Technology}) \cite{nist-glossary}.
 
-Uma \textbf{vulnerabilidade} é uma fraqueza num sistema, num procedimento de segurança, num controle interno ou na implementação de algo que pode ser explorada por uma ameaça. Pode ser um erro de programação, uma senha padrão que nunca foi trocada ou um servidor sem atualização.
+Uma \textbf{vulnerabilidade} é uma fraqueza num sistema, num procedimento de segurança, num controle interno ou na implementação de algo que pode ser explorada por uma ameaça \cite{nist-glossary}. Pode ser um erro de programação, uma senha padrão que nunca foi trocada ou um servidor sem atualização.
 
-Um \textbf{\textit{exploit}} é a técnica ou o código que se aproveita de uma vulnerabilidade para violar a política de segurança de um sistema, por exemplo para obter acesso não autorizado ou aumentar privilégios.
+Um \textbf{\textit{exploit}} é a técnica ou o código que se aproveita de uma vulnerabilidade para violar a política de segurança de um sistema, por exemplo para obter acesso não autorizado ou aumentar privilégios \cite{nist-glossary}.
 
-Uma \textbf{ameaça} é qualquer circunstância ou evento com potencial de causar impacto negativo a operações, ativos ou pessoas de uma organização, por meio de acesso não autorizado, destruição, divulgação ou modificação de informação, ou de negação de serviço. A ameaça pode vir de criminosos com motivação financeira, de grupos com motivação política, de concorrentes, de Estados ou de funcionários insatisfeitos.
+Uma \textbf{ameaça} é qualquer circunstância ou evento com potencial de causar impacto negativo a operações, ativos ou pessoas de uma organização, por meio de acesso não autorizado, destruição, divulgação ou modificação de informação, ou de negação de serviço \cite{nist-glossary}. A ameaça pode vir de criminosos com motivação financeira, de grupos com motivação política, de concorrentes, de Estados ou de funcionários insatisfeitos.
 
-O \textbf{risco} combina as duas coisas: é a medida de quanto uma ameaça pode afetar a organização, considerando a probabilidade de ela explorar uma vulnerabilidade e o impacto que isso causaria. Nenhum sistema é totalmente seguro, então o trabalho real é gerenciar riscos.
+O \textbf{risco} combina as duas coisas: é a medida de quanto uma ameaça pode afetar a organização, considerando a probabilidade de ela explorar uma vulnerabilidade e o impacto que isso causaria \cite{nist-glossary}. Nenhum sistema é totalmente seguro, então o trabalho real é gerenciar riscos.
 
 Por fim, um \textbf{evento} de segurança é qualquer ocorrência observável num sistema ou numa rede, e um \textbf{incidente} é aquele que de fato compromete, ou ameaça comprometer, a confidencialidade, a integridade ou a disponibilidade de um sistema ou da informação, ou que viola políticas de segurança \cite{nist-glossary}. Toda tentativa de login com senha errada é um evento; mil tentativas por minuto contra a mesma conta provavelmente indicam um incidente.
 
@@ -508,7 +508,7 @@ Os números mostram o peso do fator humano. O \textit{Data Breach Investigations
 
 \section{Ataques a aplicações web e à disponibilidade: o papel das CDNs}
 
-As CDNs, estudadas no Capítulo 1, deixaram de ser só aceleradoras de conteúdo e passaram a ser uma camada de segurança. Como todo o tráfego passa primeiro pela borda, que funciona como um \textit{proxy} reverso, a CDN pode inspecionar e filtrar requisições antes que cheguem à origem \cite{cf-ddos}. A origem fica escondida atrás da CDN, sem expor diretamente seu endereço à internet. Três mecanismos se destacam.
+As CDNs, estudadas no Capítulo 1, deixaram de ser só aceleradoras de conteúdo e passaram a ser uma camada de segurança. Como todo o tráfego passa primeiro pela borda, que funciona como um \textit{proxy} reverso, a CDN pode inspecionar e filtrar requisições antes que cheguem à origem \cite{cf-ddos}. A origem fica escondida atrás da CDN, sem expor diretamente seu endereço à internet. Três mecanismos são os principais.
 
 \subsection{Negação de serviço (DoS e DDoS)}
 
@@ -621,7 +621,7 @@ Neste capítulo explicamos os conceitos básicos de \textit{Analytics}, olhamos 
 
 \subsection{Cultura \textit{data-driven} e maturidade analítica}
 
-Ter uma cultura \textit{data-driven} é decidir com base em evidências e em métricas que podem ser conferidas. Palpites isolados e a hierarquia da empresa passam a pesar menos \cite{provost2013}. Na gestão, isso serve para combater o chamado efeito \textit{HiPPO} (\textit{Highest Paid Person's Opinion}): a opinião de quem tem o cargo mais alto vence mesmo sem dados que a sustentem \cite{kohavi2020}. Contudo, ter acesso a grandes volumes de registros não torna uma organização orientada por dados. Para isso, as equipes de negócio precisam saber ler dados (\textit{data literacy}), a empresa precisa saber de onde vem cada informação e as mudanças precisam ser testadas antes do lançamento, por exemplo com testes A/B \cite{kohavi2020, davenport2007}.
+Ter uma cultura \textit{data-driven} é decidir com base em evidências e em métricas que podem ser conferidas. Palpites isolados e a hierarquia da empresa passam a pesar menos \cite{provost2013}. Na gestão, isso serve para combater o chamado efeito \textit{HiPPO} (\textit{Highest Paid Person's Opinion}): a opinião de quem tem o cargo mais alto vence mesmo sem dados que a sustentem \cite{kohavi2020}. Mas ter acesso a grandes volumes de registros não torna uma organização orientada por dados. Para isso, as equipes de negócio precisam saber ler dados (\textit{data literacy}), a empresa precisa saber de onde vem cada informação e as mudanças precisam ser testadas antes do lançamento, por exemplo com testes A/B \cite{kohavi2020, davenport2007}.
 
 Para situar o grau de sofisticação com que as organizações exploram suas bases, a literatura de gestão e a consultoria Gartner classificam a evolução analítica em quatro estágios progressivos \cite{davenport2007, gartner-analytics}:
 
@@ -632,7 +632,7 @@ Para situar o grau de sofisticação com que as organizações exploram suas bas
     \item \textbf{Análise prescritiva:} responde a ``o que devemos fazer?''. Combina previsões com técnicas de otimização matemática e simulação para recomendar ou automatizar a melhor ação operacional.
 \end{itemize}
 
-Essa progressão marca também a fronteira prática entre \textit{Business Intelligence} (BI) e \textit{Business Analytics} (BA), conforme ilustrado na Figura~\ref{fig:maturidade-bi}. Enquanto o BI tradicional concentra-se nas etapas descritiva e diagnóstica para dar visibilidade histórica aos gestores, o BA avança sobre os estágios preditivo e prescritivo, reduzindo o tempo entre a coleta do dado e a execução da ação \cite{davenport2007}.
+Essa progressão marca também a fronteira prática entre \textit{Business Intelligence} (BI) e \textit{Business Analytics} (BA), como mostra a Figura~\ref{fig:maturidade-bi}. Enquanto o BI tradicional concentra-se nas etapas descritiva e diagnóstica para dar visibilidade histórica aos gestores, o BA avança sobre os estágios preditivo e prescritivo. Com isso, o tempo entre coletar o dado e agir sobre ele fica menor \cite{davenport2007}.
 
 \begin{figure}[H]
     \centering
@@ -660,7 +660,7 @@ O salto das análises descritivas para modelos preditivos em escala coincidiu co
 \begin{enumerate}
     \item \textbf{Volume:} a escala massiva de dados gerados continuamente por transações financeiras, sensores, redes sociais e transmissões de vídeo, frequentemente medida em terabytes ou petabytes.
     \item \textbf{Velocidade:} a rapidez com que os registros são produzidos e precisam ser processados. Em sistemas de detecção de fraude bancária ou recomendação de vídeo ao vivo, a latência tolerada é de poucos milissegundos.
-    \item \textbf{Variedade:} a diversidade de formatos, abrangendo desde tabelas relacionais estruturadas (CSV, bancos SQL) até arquivos semiestruturados (JSON, logs de servidores) e dados não estruturados (áudio, vídeo, texto livre de roteiros e imagens).
+    \item \textbf{Variedade:} os dados chegam em vários formatos, como tabelas relacionais estruturadas (CSV, bancos SQL), arquivos semiestruturados (JSON, logs de servidores) e dados não estruturados (áudio, vídeo, texto livre de roteiros e imagens).
     \item \textbf{Veracidade:} o grau de confiabilidade, consistência e limpeza da informação. Dados duplicados, incompletos ou enviesados comprometem qualquer modelo estatístico construído sobre eles.
     \item \textbf{Valor:} a capacidade de converter o processamento técnico em retorno concreto para a organização, seja na redução de custos operacionais, na retenção de clientes ou na criação de novas receitas.
 \end{enumerate}
@@ -669,7 +669,7 @@ O salto das análises descritivas para modelos preditivos em escala coincidiu co
 
 Para lidar com os 5 Vs sem criar repositórios desorganizados e inutilizáveis (chamados no mercado de \textit{data swamps}), as empresas estruturam fluxos de engenharia de dados baseados em diferentes paradigmas de armazenamento \cite{kleppmann2017}. O modelo clássico é o \textit{Data Warehouse} (DW), um repositório centralizado otimizado para consultas analíticas rápidas sobre dados estruturados e previamente modelados (\textit{schema-on-write}). O DW atende bem a relatórios financeiros e indicadores consolidados, mas apresenta custo elevado e rigidez quando precisa absorver vídeos, textos brutos ou eventos de navegação em tempo real \cite{kleppmann2017}.
 
-Para superar essa limitação, popularizou-se o \textit{Data Lake}, arquitetura capaz de armazenar grandes volumes de dados brutos em seu formato nativo a baixo custo, aplicando a estruturação apenas no momento da leitura (\textit{schema-on-read}) \cite{kleppmann2017}. Mais recentemente, ganhou espaço o conceito de \textit{Data Lakehouse}, que combina o armazenamento aberto e econômico do \textit{Data Lake} com recursos transacionais (garantias ACID), catalogação e desempenho de consulta típicos de um \textit{Data Warehouse} \cite{armbrust2021}. A Tabela~\ref{tab:arquiteturas} compara essas abordagens.
+Para superar essa limitação, popularizou-se o \textit{Data Lake}, arquitetura capaz de armazenar grandes volumes de dados brutos em seu formato nativo a baixo custo. A estrutura só é aplicada na hora da leitura (\textit{schema-on-read}) \cite{kleppmann2017}. Mais recentemente, ganhou espaço o conceito de \textit{Data Lakehouse}, que combina o armazenamento aberto e econômico do \textit{Data Lake} com recursos transacionais (garantias ACID), catalogação e desempenho de consulta típicos de um \textit{Data Warehouse} \cite{armbrust2021}. A Tabela~\ref{tab:arquiteturas} compara essas abordagens.
 
 \begin{table}[H]
     \centering
@@ -704,15 +704,15 @@ Para equipes de \textit{Analytics}, a LGPD impõe exigências técnicas concreta
 
 Para entender como diferentes setores aplicam a inteligência analítica, separamos os casos em dois grupos: empresas que já nasceram digitais e empresas antigas que tiveram de migrar para a nuvem.
 
-Entre as nativas digitais, o \textbf{Nubank} ilustra o uso de dados em tempo real no setor financeiro. Como não herdou sistemas bancários legados de décadas anteriores, a instituição estruturou sua plataforma para processar eventos de forma contínua. Na prevenção a fraudes, o banco utiliza modelos de \textit{machine learning} alimentados por fluxo contínuo de transações (arquitetura baseada em Apache Kafka e bancos de baixa latência) para avaliar em milissegundos se uma compra foge ao padrão histórico, geográfico e comportamental do cliente \cite{nubank-fraude}. Além da segurança, modelos proprietários de análise comportamental subsidiam a concessão gradual de limite de crédito e a personalização do atendimento \cite{nubank-dados}.
+Entre as nativas digitais, o \textbf{Nubank} é um bom exemplo de uso de dados em tempo real no setor financeiro. Como não herdou sistemas bancários legados de décadas anteriores, a instituição estruturou sua plataforma para processar eventos de forma contínua. Na prevenção a fraudes, o banco utiliza modelos de \textit{machine learning} alimentados por fluxo contínuo de transações (arquitetura baseada em Apache Kafka e bancos de baixa latência) para avaliar em milissegundos se uma compra foge ao padrão histórico, geográfico e comportamental do cliente \cite{nubank-fraude}. Além da segurança, modelos próprios de análise de comportamento também ajudam a decidir a liberação gradual de limite de crédito e a personalização do atendimento \cite{nubank-dados}.
 
 No entretenimento global, a \textbf{Netflix} consolidou um modelo de negócio sustentado por algoritmos de recomendação e análise de audiência. Segundo um artigo de dois executivos da Netflix, o sistema de recomendação influencia a escolha de cerca de 80\% das horas assistidas na plataforma, e os outros 20\% vêm da busca \cite{netflix-rec}. O sistema registra pausas, avanços, abandonos, horários de acesso e dispositivos utilizados. Um exemplo conhecido dessa abordagem é a personalização das imagens de capa (\textit{artwork personalization}): para um mesmo título, o algoritmo escolhe imagens diferentes conforme os gêneros e atores que cada perfil costuma ver. O objetivo é aumentar a chance de clique \cite{netflix-artwork}.
 
-Entre as empresas brasileiras tradicionais, escolhemos o Magazine Luiza e o Itaú Unibanco. Fundado como rede de lojas físicas em 1957, o \textbf{Magazine Luiza} criou o laboratório de tecnologia LuizaLabs para integrar seu estoque físico ao comércio eletrônico. Modelos preditivos de demanda orientam a distribuição de mercadorias entre centros de distribuição e lojas físicas, permitindo entregas rápidas e precificação dinâmica \cite{magalu-dados}. O \textbf{Itaú Unibanco} migrou boa parte da sua infraestrutura de transações e de análise para a nuvem da Amazon Web Services (AWS). O objetivo era juntar dados que ficavam separados por área e acelerar os modelos de crédito, de prevenção à lavagem de dinheiro e de atendimento digital \cite{itau-aws}.
+Entre as empresas brasileiras tradicionais, escolhemos o Magazine Luiza e o Itaú Unibanco. Fundado como rede de lojas físicas em 1957, o \textbf{Magazine Luiza} criou o laboratório de tecnologia LuizaLabs para integrar seu estoque físico ao comércio eletrônico. Modelos preditivos de demanda orientam a distribuição de mercadorias entre centros de distribuição e lojas físicas. É isso que permite entregas rápidas e preços dinâmicos \cite{magalu-dados}. O \textbf{Itaú Unibanco} migrou boa parte da sua infraestrutura de transações e de análise para a nuvem da Amazon Web Services (AWS). O objetivo era juntar dados que ficavam separados por área e acelerar os modelos de crédito, de prevenção à lavagem de dinheiro e de atendimento digital \cite{itau-aws}.
 
 \subsection{A cultura \textit{data-driven} na Globo}
 
-Na palestra apresentada por Iuri Maia e Bruna Quaresma, o foco recaiu sobre os desafios específicos de uma empresa de mídia e entretenimento. Diferentemente de um banco ou de um varejista, cujo produto é padronizado, uma empresa de entretenimento lida com obras criativas e subjetivas. Os palestrantes deixaram claro que os dados não substituem autores, diretores e jornalistas. Eles servem para orientar a criatividade e diminuir as incertezas da operação \cite{palestra-analytics}.
+Na palestra apresentada por Iuri Maia e Bruna Quaresma, o foco recaiu sobre os desafios específicos de uma empresa de mídia e entretenimento. Diferentemente de um banco ou de um varejista, cujo produto é padronizado, uma empresa de entretenimento lida com obras criativas e subjetivas. Os palestrantes deixaram claro que os dados não substituem autores, diretores e jornalistas. Eles servem para orientar a criatividade e diminuir as incertezas da operação. Salvo indicação em contrário, as informações sobre a Globo nesta seção vêm dessa palestra \cite{palestra-analytics}.
 
 No ecossistema da Globo, a análise de dados organiza-se em quatro frentes principais:
 
@@ -758,25 +758,25 @@ Além dos painéis e das recomendações, a palestra mostrou três projetos das 
 
 \subsubsection{Assistente de Aprendizagem (Glô)}
 
-Voltado ao público interno, o Assistente de Aprendizagem (chamado de Glô) é uma mentora virtual conversacional integrada ao Microsoft Teams e aos portais corporativos. Seu objetivo é apoiar a capacitação contínua dos colaboradores em temas de dados, tecnologia e inteligência artificial, gerando Planos de Desenvolvimento Individual (PDIs) personalizados de acordo com o cargo, a senioridade e o histórico de cursos de cada funcionário.
+Voltado ao público interno, o Assistente de Aprendizagem (chamado de Glô) é uma mentora virtual conversacional integrada ao Microsoft Teams e aos portais corporativos. Seu objetivo é apoiar a capacitação contínua dos colaboradores em temas de dados, tecnologia e inteligência artificial. A Glô também monta Planos de Desenvolvimento Individual (PDIs) personalizados de acordo com o cargo, a senioridade e o histórico de cursos de cada funcionário \cite{palestra-analytics}.
 
 Tecnicamente, a solução combina uma interface de usuário com um \textit{middleware} que orquestra requisições, aplica controles de segurança, consulta bases vetoriais e aciona ferramentas externas (como busca de conteúdos no LinkedIn Learning e agendamento automático de blocos de estudo no Outlook). Para tornar o modelo de linguagem viável em termos de custo e latência, a equipe aplicou duas técnicas antes da implantação em produção: o ajuste fino (\textit{finetuning}) com exemplos curados no formato pergunta-raciocínio-resposta (\textit{chain-of-thought}) e a quantização, processo que reduz a precisão numérica dos pesos do modelo (por exemplo, de ponto flutuante de 32 bits para inteiros de 8 ou 4 bits) para diminuir o consumo de memória de vídeo (VRAM) e acelerar a inferência.
 
 \subsubsection{Geração automatizada de \textit{releases} de novelas}
 
-Na área de comunicação e imprensa, a produção de resumos e textos de divulgação (\textit{releases}) dos capítulos das novelas exige leitura constante de roteiros extensos. Para acelerar esse trabalho, a Globo desenvolveu um sistema baseado em inteligência artificial generativa (com o modelo aberto Meta Llama-3.1-70B rodando localmente, sobre bases de novelas integradas na nuvem) capaz de sintetizar as cenas centrais de cada capítulo.
+Na área de comunicação e imprensa, a produção de resumos e textos de divulgação (\textit{releases}) dos capítulos das novelas exige leitura constante de roteiros extensos. Para acelerar esse trabalho, a Globo desenvolveu um sistema baseado em inteligência artificial generativa (com o modelo aberto Meta Llama-3.1-70B rodando localmente, sobre bases de novelas integradas na nuvem) capaz de sintetizar as cenas centrais de cada capítulo \cite{palestra-analytics}.
 
 O projeto enfrentou três desafios: o grande volume textual dos roteiros, a necessidade de sigilo absoluto sobre tramas inéditas e o controle de custos computacionais. A equipe construiu um fluxo de preparação de roteiros com \textit{tokens} especiais personalizados para ensinar o modelo a reconhecer a estrutura dramática de um roteiro de novela (rubricas, diálogos e mudanças de cena), além de aplicar quantização e ajuste fino para a língua portuguesa. O sistema gera versões em diferentes tons editoriais (como um texto jornalístico neutro ou uma chamada mais dramática), sempre passando por revisão e curadoria humana antes da publicação no portal de imprensa.
 
 \subsubsection{Otimizador de demandas nos Estúdios Globo}
 
-O terceiro caso ilustra a análise prescritiva aplicada à logística de produção audiovisual. Os Estúdios Globo gravam em média cinco novelas por ano, e uma única novela demanda mais de 4.320 horas de gravação, e só a etapa de gravação de uma novela chega a mais de 1.596 usos de carros de iluminação e unidades portáteis de produção (UPPs), recursos compartilhados entre diferentes produções \cite{palestra-analytics}.
+O terceiro caso é de análise prescritiva, aplicada à logística de produção audiovisual. Os Estúdios Globo gravam em média cinco novelas por ano, e uma única novela demanda mais de 4.320 horas de gravação, e só a etapa de gravação de uma novela chega a mais de 1.596 usos de carros de iluminação e unidades portáteis de produção (UPPs), recursos compartilhados entre diferentes produções \cite{palestra-analytics}.
 
 Para evitar gargalos ou ociosidade de equipamentos entre pré-produção, gravação e pós-produção, a equipe desenvolveu um modelo de agrupamento de séries temporais (\textit{time series clustering}) na plataforma Google Cloud (utilizando Vertex AI, BigQuery e Cloud Storage). O modelo agrupa novelas com curvas históricas semelhantes de consumo de recursos e executa dois fluxos automatizados: um pipeline semestral de retreinamento e validação por tipo de equipamento e um pipeline semanal de predição, que preenche tabelas de planejamento no BigQuery. Com essas tabelas, os gestores decidem onde colocar equipes e equipamentos sem atrasar as outras novelas.
 
 \subsection{Perfis profissionais em \textit{Analytics}}
 
-A operação de uma arquitetura desse porte depende da divisão clara de responsabilidades entre especialistas. No Centro de Excelência (CoE) em Analytics da Globo, sete perfis principais atuam de forma complementar ao longo do ciclo de vida do dado \cite{palestra-analytics}:
+A operação de uma arquitetura desse porte depende da divisão clara de responsabilidades entre especialistas. No Centro de Excelência (CoE) em Analytics da Globo, sete perfis principais atuam de forma complementar ao longo do ciclo de vida do dado (Tabela~\ref{tab:perfis}) \cite{palestra-analytics}:
 
 \begin{table}[H]
     \centering
@@ -805,7 +805,7 @@ A operação de uma arquitetura desse porte depende da divisão clara de respons
     {\small Fonte: elaborado a partir da palestra de Maia e Quaresma \cite{palestra-analytics} e de Provost e Fawcett \cite{provost2013}.\par}
 \end{table}
 
-A Figura~\ref{fig:intersecao-perfis} ilustra como a ciência de dados e a inteligência empresarial situam-se na interseção entre engenharia de computação, métodos estatísticos e conhecimento de domínio do negócio.
+A Figura~\ref{fig:intersecao-perfis} mostra como a ciência de dados e a inteligência empresarial situam-se na interseção entre engenharia de computação, métodos estatísticos e conhecimento de domínio do negócio.
 
 \begin{figure}[H]
     \centering
@@ -820,18 +820,18 @@ A Figura~\ref{fig:intersecao-perfis} ilustra como a ciência de dados e a inteli
 
 A consolidação da cultura \textit{data-driven} trouxe ganhos mensuráveis de eficiência operacional, mas a observação crítica dos casos estudados revela tensões que nem sempre aparecem no discurso entusiasta das empresas de tecnologia. Na nossa avaliação, o primeiro risco está na falsa objetividade dos dados. Métricas de audiência, cliques ou tempo de permanência medem apenas o comportamento registrado dentro das interfaces existentes; elas não capturam o que o público gostaria de ver se tivesse outras opções, nem explicam motivações culturais mais amplas.
 
-No setor de entretenimento e jornalismo, depender exclusivamente de algoritmos de recomendação e testes de retenção pode gerar homogeneização criativa. Se uma emissora ou plataforma de \textit{streaming} aprovar apenas roteiros cujos temas e elencos já apresentaram alto desempenho no passado, o catálogo tende a repetir fórmulas seguras, reduzindo o espaço para experimentação estética e novos formatos. Concordamos com a visão apresentada pela equipe da Globo de que os dados devem servir como apoio à curadoria humana, e não como substitutos do julgamento editorial. Contudo, na prática corporativa, quando metas financeiras de curto prazo pressionam as equipes, os números costumam prevalecer sobre a intuição artística.
+No setor de entretenimento e jornalismo, depender exclusivamente de algoritmos de recomendação e testes de retenção pode gerar homogeneização criativa. Se uma emissora ou plataforma de \textit{streaming} aprovar apenas roteiros cujos temas e elencos já apresentaram alto desempenho no passado, o catálogo tende a repetir fórmulas seguras. Sobra menos espaço para experimentar novas estéticas e novos formatos. Concordamos com a visão apresentada pela equipe da Globo de que os dados devem servir como apoio à curadoria humana, e não como substitutos do julgamento editorial. Na prática das empresas, porém, quando metas financeiras de curto prazo pressionam as equipes, os números costumam prevalecer sobre a intuição artística.
 
-Um segundo ponto de atenção diz respeito à assimetria de poder informacional e aos vieses algorítmicos. Modelos preditivos treinados sobre bases históricas tendem a reproduzir desigualdades presentes no passado, seja na concessão de crédito bancário, na seleção de currículos ou na visibilidade dada a determinados perfis de criadores de conteúdo \cite{oneil2016}. Além disso, quanto mais sofisticados tornam-se os modelos de aprendizado profundo e as arquiteturas de linguagem generativa, menor é a explicabilidade de suas decisões para o usuário final, dificultando a auditoria exigida pela LGPD \cite{lgpd3}.
+Um segundo ponto de atenção diz respeito à assimetria de poder informacional e aos vieses algorítmicos. Modelos preditivos treinados sobre bases históricas tendem a reproduzir desigualdades presentes no passado, seja na concessão de crédito bancário, na seleção de currículos ou na visibilidade dada a determinados perfis de criadores de conteúdo \cite{oneil2016}. Além disso, quanto mais sofisticados tornam-se os modelos de aprendizado profundo e as arquiteturas de linguagem generativa, menor é a explicabilidade de suas decisões para o usuário final. Isso atrapalha a auditoria que a LGPD exige \cite{lgpd3}.
 
-Por fim, há o custo financeiro e ambiental da infraestrutura moderna de dados. Manter camadas redundantes de armazenamento em nuvem, fluxos contínuos de \textit{streaming} e clusters de placas gráficas (GPUs) para treinar e executar grandes modelos de linguagem exige alto consumo energético e investimentos elevados \cite{strubell2019}. Estratégias técnicas como a quantização de modelos e o uso de modelos abertos enxutos, aplicadas no projeto de \textit{releases} da Globo, mostram um caminho pragmático para conter gastos e consumo computacional. Ainda assim, muitas organizações coletam e armazenam terabytes de registros sem nunca transformá-los em decisões úteis, acumulando passivos financeiros e riscos de vazamento de segurança. A Figura~\ref{fig:governanca-ciclo} sintetiza a relação entre coleta, qualidade e controle de risco no ciclo de vida da informação.
+Por fim, há o custo financeiro e ambiental da infraestrutura moderna de dados. Manter camadas redundantes de armazenamento em nuvem, fluxos contínuos de \textit{streaming} e clusters de placas gráficas (GPUs) para treinar e executar grandes modelos de linguagem exige alto consumo energético e investimentos elevados \cite{strubell2019}. Estratégias técnicas como a quantização de modelos e o uso de modelos abertos enxutos, aplicadas no projeto de \textit{releases} da Globo, mostram um caminho pragmático para conter gastos e consumo computacional. Ainda assim, muitas organizações coletam e armazenam terabytes de registros sem nunca transformá-los em decisões úteis. Esses dados custam dinheiro e aumentam o risco de vazamento. A Figura~\ref{fig:governanca-ciclo} resume a relação entre coleta, qualidade e controle de risco no ciclo de vida da informação.
 
 \begin{figure}[H]
     \centering
     \caption{Ciclo de vida dos dados pessoais sob a LGPD, da coleta à exclusão.}
     \label{fig:governanca-ciclo}
     \begin{tikzpicture}[etapa/.style={draw, rounded corners=3pt, text width=3.4cm, align=center, font=\footnotesize, fill=blue!8, inner sep=5pt}, >=Stealth]
-        \node[circle, draw, fill=orange!15, text width=2.2cm, align=center, font=\small\bfseries] (c) at (0,0) {Governança e LGPD};
+        \node[circle, draw, fill=orange!15, text width=2.5cm, align=center, font=\small\bfseries] (c) at (0,0) {Governança e LGPD};
         \node[etapa] (e1) at (90:2.9) {\textbf{Coleta}\\base legal ou consentimento do titular};
         \node[etapa] (e2) at (15:4.9) {\textbf{Tratamento}\\qualidade, segurança\\e versionamento};
         \node[etapa] (e3) at (-50:4.1) {\textbf{Uso}\\análises e\\geração de valor};
