@@ -119,7 +119,7 @@ Se o servidor está nos Estados Unidos e o usuário no Brasil, cada requisição
 
 O componente que mais explica o ganho de desempenho é o cache. Quando um conteúdo é pedido pela primeira vez numa região, o servidor de borda busca esse conteúdo na origem e guarda uma cópia. As próximas requisições são atendidas por essa cópia, sem refazer o caminho até o servidor central \cite{cf-caching}. Isso traz dois ganhos: menos latência, porque o conteúdo sai de um lugar próximo, e menos tráfego de longa distância, porque o mesmo arquivo deixa de atravessar repetidamente os backbones da internet.
 
-Este capítulo apresenta a estrutura interna de uma CDN, o seu funcionamento (do papel dos provedores até o ciclo de vida de uma requisição) e, por fim, uma análise dos benefícios e dos problemas que ela traz. Os mecanismos de segurança das CDNs (WAF, mitigação de DDoS e gestão de bots) foram deixados para o Capítulo 2, onde se encaixam melhor dentro da discussão sobre cibersegurança.
+Este capítulo apresenta a estrutura interna de uma CDN, o seu funcionamento (do papel dos provedores até o ciclo de vida de uma requisição) e, por fim, uma análise dos benefícios e dos problemas que ela traz.
 
 % ----------------------------------------------------
 \section{Estrutura interna da CDN}
