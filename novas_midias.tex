@@ -44,7 +44,7 @@
  linkcolor=black,
  citecolor=black,
  urlcolor=blue,
- pdftitle={Trabalho Final de Novas Mídias},
+ pdftitle={Trabalho Final de Novas Mídias 2026.2},
 }
 
 \begin{document}
@@ -63,6 +63,8 @@
  \vspace{4cm}
 
  {\huge \textbf{Trabalho Final de Novas Mídias} \par}
+ \vspace{0.3cm}
+ {\LARGE \textbf{2026.2} \par}
  \vspace{0.8cm}
  {\Large Capítulo 1: Redes de Distribuição de Conteúdo (CDN)\par}
  \vspace{0.2cm}
@@ -70,7 +72,7 @@
  \vspace{0.2cm}
  {\Large Capítulo 3: Analytics: Inteligência Empresarial\par}
 
- \vspace{4cm}
+ \vspace{3cm}
 
  \begin{flushleft}
  \large
@@ -302,7 +304,7 @@ Além disso, as CDNs oferecem APIs de \textit{purge}, que apagam um recurso de t
 
 O ganho mais direto é a redução da latência. Sem CDN, toda requisição vai até a origem, que pode estar em outro continente. Com a CDN, o que está em cache sai de um PoP próximo, e isso reduz o tempo de carregamento de páginas, o \textit{buffering} em vídeo e o tempo de resposta de aplicações interativas. Somam-se a isso as otimizações já vistas, como compressão, minificação, reaproveitamento de conexões e suporte a HTTP/3.
 
-Isso tem efeito direto no público. O dado de abandono citado na introdução \cite{google-speed} mostra que usuário que espera demais vai embora, e cada segundo economizado na entrega reduz essa perda.
+Isso tem efeito direto no público. O dado de abandono citado na introdução \cite{google-speed} mostra que o usuário que espera demais vai embora, e cada segundo economizado na entrega reduz essa perda.
 
 \subsubsection{Custo e alívio da origem}
 
@@ -630,7 +632,7 @@ Para situar o grau de sofisticação com que as organizações exploram suas bas
     \item \textbf{Análise prescritiva:} responde a ``o que devemos fazer?''. Combina previsões com técnicas de otimização matemática e simulação para recomendar ou automatizar a melhor ação operacional.
 \end{itemize}
 
-Essa progressão marca também a fronteira prática entre \textit{Business Intelligence} (BI) e \textit{Business Analytics} (BA), como mostra a Figura~\ref{fig:maturidade-bi}. Enquanto o BI tradicional concentra-se nas etapas descritiva e diagnóstica para dar visibilidade histórica aos gestores, o BA avança sobre os estágios preditivo e prescritivo. Com isso, o tempo entre coletar o dado e agir sobre ele fica menor \cite{davenport2007}.
+Essa progressão marca também a fronteira prática entre \textit{Business Intelligence} (BI) e \textit{Business Analytics} (BA), como mostra a Figura~\ref{fig:maturidade-bi}. Enquanto o BI tradicional se concentra nas etapas descritiva e diagnóstica para dar visibilidade histórica aos gestores, o BA avança sobre os estágios preditivo e prescritivo. Com isso, o tempo entre coletar o dado e agir sobre ele fica menor \cite{davenport2007}.
 
 \begin{figure}[H]
     \centering
@@ -768,7 +770,7 @@ O projeto enfrentou três desafios: o grande volume textual dos roteiros, a nece
 
 \subsubsection{Otimizador de demandas nos Estúdios Globo}
 
-O terceiro caso é de análise prescritiva, aplicada à logística de produção audiovisual. Os Estúdios Globo gravam em média cinco novelas por ano, e uma única novela demanda mais de 4.320 horas de gravação, e só a etapa de gravação de uma novela chega a mais de 1.596 usos de carros de iluminação e unidades portáteis de produção (UPPs), recursos compartilhados entre diferentes produções \cite{palestra-analytics}.
+O terceiro caso é de análise prescritiva, aplicada à logística de produção audiovisual. Os Estúdios Globo gravam em média cinco novelas por ano, e uma única novela demanda mais de 4.320 horas de gravação. Só nessa etapa são mais de 1.596 usos de carros de iluminação e unidades portáteis de produção (UPPs), recursos compartilhados entre diferentes produções \cite{palestra-analytics}.
 
 Para evitar gargalos ou ociosidade de equipamentos entre pré-produção, gravação e pós-produção, a equipe desenvolveu um modelo de agrupamento de séries temporais (\textit{time series clustering}) na plataforma Google Cloud (utilizando Vertex AI, BigQuery e Cloud Storage). O modelo agrupa novelas com curvas históricas semelhantes de consumo de recursos e executa dois fluxos automatizados: um pipeline semestral de retreinamento e validação por tipo de equipamento e um pipeline semanal de predição, que preenche tabelas de planejamento no BigQuery. Com essas tabelas, os gestores decidem onde colocar equipes e equipamentos sem atrasar as outras novelas.
 
@@ -800,7 +802,7 @@ A operação de uma arquitetura desse porte depende da divisão clara de respons
         \bottomrule
     \end{tabularx}
     \par\vspace{0.3em}
-    {\small Fonte: elaborado a partir da palestra de Maia e Quaresma \cite{palestra-analytics} e de Provost e Fawcett \cite{provost2013}.\par}
+    {\small Fonte: Elaborado a partir da palestra de Maia e Quaresma \cite{palestra-analytics} e de Provost e Fawcett \cite{provost2013}.\par}
 \end{table}
 
 A Figura~\ref{fig:intersecao-perfis} mostra como a ciência de dados e a inteligência empresarial situam-se na interseção entre engenharia de computação, métodos estatísticos e conhecimento de domínio do negócio.
@@ -820,7 +822,7 @@ A consolidação da cultura \textit{data-driven} trouxe ganhos mensuráveis de e
 
 No setor de entretenimento e jornalismo, depender exclusivamente de algoritmos de recomendação e testes de retenção pode gerar homogeneização criativa. Se uma emissora ou plataforma de \textit{streaming} aprovar apenas roteiros cujos temas e elencos já apresentaram alto desempenho no passado, o catálogo tende a repetir fórmulas seguras. Sobra menos espaço para experimentar novas estéticas e novos formatos. Concordamos com a visão apresentada pela equipe da Globo de que os dados devem servir como apoio à curadoria humana, e não como substitutos do julgamento editorial. Na prática das empresas, porém, quando metas financeiras de curto prazo pressionam as equipes, os números costumam prevalecer sobre a intuição artística.
 
-Um segundo ponto de atenção diz respeito à assimetria de poder informacional e aos vieses algorítmicos. Modelos preditivos treinados sobre bases históricas tendem a reproduzir desigualdades presentes no passado, seja na concessão de crédito bancário, na seleção de currículos ou na visibilidade dada a determinados perfis de criadores de conteúdo \cite{oneil2016}. Além disso, quanto mais sofisticados tornam-se os modelos de aprendizado profundo e as arquiteturas de linguagem generativa, menor é a explicabilidade de suas decisões para o usuário final. Isso atrapalha a auditoria que a LGPD exige \cite{lgpd3}.
+Um segundo ponto de atenção diz respeito à assimetria de poder informacional e aos vieses algorítmicos. Modelos preditivos treinados sobre bases históricas tendem a reproduzir desigualdades presentes no passado, seja na concessão de crédito bancário, na seleção de currículos ou na visibilidade dada a determinados perfis de criadores de conteúdo \cite{oneil2016}. Além disso, quanto mais sofisticados se tornam os modelos de aprendizado profundo e as arquiteturas de linguagem generativa, menor é a explicabilidade de suas decisões para o usuário final. Isso atrapalha a auditoria que a LGPD exige \cite{lgpd3}.
 
 Por fim, há o custo financeiro e ambiental da infraestrutura moderna de dados. Manter camadas redundantes de armazenamento em nuvem, fluxos contínuos de \textit{streaming} e clusters de placas gráficas (GPUs) para treinar e executar grandes modelos de linguagem exige alto consumo energético e investimentos elevados \cite{strubell2019}. Estratégias técnicas como a quantização de modelos e o uso de modelos abertos enxutos, aplicadas no projeto de \textit{releases} da Globo, mostram um caminho pragmático para conter gastos e consumo computacional. Ainda assim, muitas organizações coletam e armazenam terabytes de registros sem nunca transformá-los em decisões úteis. Esses dados custam dinheiro e aumentam o risco de vazamento. A Figura~\ref{fig:governanca-ciclo} resume a relação entre coleta, qualidade e controle de risco no ciclo de vida da informação.
 
