@@ -15,7 +15,6 @@ Trabalho final da disciplina de Novas Mídias, feito em LaTeX. Documento com tr�
 ├── novas_midias.tex          # Documento principal (capa e os três capítulos)
 ├── novas_midias.pdf          # PDF compilado
 ├── novas_midias_original.tex # Versão anterior do documento, mantida como referência
-├── novas_midias_original.pdf # PDF da versão anterior
 ├── figuras/                  # Imagens usadas no texto
 └── DIRETRIZES.md             # Guia do Capítulo 3: regras de escrita, fontes (ABNT) e imagens
 ```
