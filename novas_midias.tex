@@ -266,7 +266,7 @@ Junto com isso, verificações de saúde (\textit{health checks}) periódicas te
 
 \subsection{Fluxo de uma requisição}
 
-Juntando as peças, uma requisição a um site atendido por uma CDN segue mais ou menos estas etapas \cite{kurose}:
+Juntando as peças, uma requisição a um site atendido por uma CDN segue estas etapas \cite{kurose}:
 
 \begin{enumerate}
  \item O navegador quer um recurso de um domínio e consulta o seu servidor DNS local, normalmente o do provedor.
@@ -331,13 +331,13 @@ O \textit{cache stampede} acontece quando um conteúdo muito popular expira e, n
 
 \subsubsection{Opacidade e dependência}
 
-Colocar uma CDN entre o usuário e a origem acrescenta uma camada que a equipe da aplicação não controla. Quando algo dá errado, fica difícil saber se o problema está na aplicação, nas regras de cache, num PoP específico, numa rota BGP ou na própria CDN. Há também uma questão de dependência: se boa parte da internet passa por poucos provedores de CDN, uma falha em um deles atinge muitos sites ao mesmo tempo. Na nossa avaliação, esse é o custo mais subestimado de adotar uma CDN, porque ele não aparece na fatura, só no dia da pane.
+Colocar uma CDN entre o usuário e a origem acrescenta uma camada que a equipe da aplicação não controla. Quando algo dá errado, fica difícil saber se o problema está na aplicação, nas regras de cache, num PoP específico, numa rota BGP ou na própria CDN. Há também uma questão de dependência: se boa parte da internet passa por poucos provedores de CDN, uma falha em um deles atinge muitos sites ao mesmo tempo.
 
 \section{Conclusão}
 
 As CDNs nasceram para resolver um problema físico: a distância entre o servidor e o usuário. A solução foi espalhar cópias do conteúdo perto de quem o consome, e a partir daí a infraestrutura cresceu em camadas, com hierarquias de cache, Origin Shield, roteamento por DNS e Anycast, \textit{hashing} consistente e protocolos como o HTTP/3. O ganho aparece em latência, em custo de origem e em capacidade de aguentar picos de audiência.
 
-Os problemas também são reais. Consistência de cache, \textit{cache stampede} e a perda de visibilidade sobre a rede exigem configuração cuidadosa, e não existe TTL certo para todo conteúdo. Para uma empresa de mídia que transmite eventos ao vivo para milhões de pessoas ao mesmo tempo, porém, não há alternativa prática a uma CDN. A discussão de segurança, que nas CDNs modernas é tão importante quanto a de desempenho, continua no próximo capítulo.
+Os problemas também são reais. Consistência de cache, \textit{cache stampede} e a perda de visibilidade sobre a rede exigem configuração cuidadosa, e não existe TTL certo para todo conteúdo. Para uma empresa de mídia que transmite eventos ao vivo para milhões de pessoas ao mesmo tempo, porém, não há alternativa prática a uma CDN.
 
 % ---------------- Referências do Capítulo 1 ----------------
 \begin{thebibliography}{99}
@@ -384,7 +384,7 @@ Os problemas também são reais. Consistência de cache, \textit{cache stampede}
 
 Uma das palestras da equipe da Globo na disciplina tratou de segurança da informação, e o ponto que mais nos chamou atenção foi a escala. Uma empresa de mídia desse porte guarda dados pessoais de assinantes do Globoplay, conteúdo protegido por direitos autorais que vale muito antes de ir ao ar e sistemas de transmissão que não podem parar durante um jogo de Copa ou uma eleição. Qualquer um desses ativos é um alvo.
 
-O risco não é hipotético. Em setembro de 2022, o Grupo Jaime Câmara, que controla afiliadas da Globo em Goiás, teve arquivos sequestrados por criminosos que exigiram R\$ 1 milhão para devolvê-los \cite{jornalopcao}. No mês seguinte, a Record TV foi invadida e teve documentos internos vazados, entre eles o passaporte de uma apresentadora \cite{tecnoblog-record}. Foram dois casos no mesmo setor, no mesmo ano, e os dois com o mesmo modelo de ataque: sequestrar dados e cobrar para devolvê-los.
+Em setembro de 2022, o Grupo Jaime Câmara, que controla afiliadas da Globo em Goiás, teve arquivos sequestrados por criminosos que exigiram R\$ 1 milhão para devolvê-los \cite{jornalopcao}. No mês seguinte, a Record TV foi invadida e teve documentos internos vazados, entre eles o passaporte de uma apresentadora \cite{tecnoblog-record}. Foram dois casos no mesmo setor, no mesmo ano, e os dois com o mesmo modelo de ataque: sequestrar dados e cobrar para devolvê-los.
 
 Neste capítulo, começamos separando os conceitos de segurança da informação e segurança cibernética e apresentamos os princípios e o vocabulário básico da área. Em seguida tratamos das principais ameaças: os tipos de malware, a engenharia social e os ataques contra aplicações web e contra a disponibilidade dos serviços. Nessa parte entram os mecanismos de segurança oferecidos pelas CDNs, tema do capítulo anterior. Por fim, discutimos como as organizações estruturam a defesa e o que a legislação brasileira exige delas.
 
@@ -392,7 +392,7 @@ Neste capítulo, começamos separando os conceitos de segurança da informação
 
 No dia a dia, os dois termos são usados como sinônimos, mas eles têm alcances diferentes. A segurança da informação é o conceito mais amplo: trata da proteção da informação em qualquer formato, seja um arquivo num servidor, um documento impresso numa gaveta ou uma conversa num corredor. O glossário do NIST a define como a proteção da informação e dos sistemas contra acesso, uso, divulgação, interrupção, modificação ou destruição não autorizados, de forma a garantir confidencialidade, integridade e disponibilidade \cite{nist-glossary}. Isso inclui políticas, processos, controle de acesso físico e gestão de riscos.
 
-A segurança cibernética é uma parte desse todo, voltada ao que acontece no ambiente digital: redes, sistemas, dispositivos e os dados que circulam por eles. A legislação brasileira deixa essa relação explícita. A Política Nacional de Segurança da Informação, instituída pelo Decreto nº 9.637/2018, diz que a segurança da informação abrange a segurança cibernética, a defesa cibernética, a segurança física e a proteção de dados organizacionais, além das ações para garantir disponibilidade, integridade, confidencialidade e autenticidade da informação \cite{decreto9637}. Uma tranca no arquivo de documentos é segurança da informação. Um firewall, um antivírus ou a criptografia de um banco de dados são segurança cibernética.
+A segurança cibernética é uma parte desse todo, voltada ao que acontece no ambiente digital: redes, sistemas, dispositivos e os dados que circulam por eles. A legislação brasileira deixa essa relação explícita. A Política Nacional de Segurança da Informação, instituída pelo Decreto n\textsuperscript{o} 9.637/2018, diz que a segurança da informação abrange a segurança cibernética, a defesa cibernética, a segurança física e a proteção de dados organizacionais, além das ações para garantir disponibilidade, integridade, confidencialidade e autenticidade da informação \cite{decreto9637}. Uma tranca no arquivo de documentos é segurança da informação. Um firewall, um antivírus ou a criptografia de um banco de dados são segurança cibernética.
 
 A palestra foi apresentada sob o nome de segurança da informação, mas a maior parte das ameaças discutidas neste capítulo é digital. Por isso o foco aqui é a cibersegurança, sem perder de vista que ela está dentro de um conjunto maior.
 
@@ -406,7 +406,7 @@ A base da área são três propriedades, conhecidas como tríade CID (ou CIA, em
  \item \textbf{Disponibilidade:} a informação e os sistemas estão acessíveis quando quem tem autorização precisa deles. \textit{Backups}, redundância de servidores e proteção contra ataques de negação de serviço servem a esse pilar.
 \end{itemize}
 
-Há quem acrescente outros princípios a essa lista. O mais comum é a \textbf{autenticidade}, a garantia de que quem acessa ou envia a informação é quem diz ser. O próprio Decreto nº 9.637/2018, citado acima, a inclui ao lado dos três pilares clássicos \cite{decreto9637}. Na nossa leitura, a autenticidade é um desdobramento da integridade e do controle de acesso, e por isso seguimos usando a tríade como referência principal.
+Há quem acrescente outros princípios a essa lista. O mais comum é a \textbf{autenticidade}, a garantia de que quem acessa ou envia a informação é quem diz ser. O próprio Decreto n\textsuperscript{o} 9.637/2018, citado acima, a inclui ao lado dos três pilares clássicos \cite{decreto9637}. Na nossa leitura, a autenticidade é um desdobramento da integridade e do controle de acesso, e por isso seguimos usando a tríade como referência principal.
 
 Esses pilares ajudam a classificar qualquer incidente. Um vazamento de dados de assinantes fere a confidencialidade. Um invasor que altera o placar exibido num site de esportes fere a integridade. Um ataque que derruba a transmissão ao vivo fere a disponibilidade. O ransomware, como veremos, costuma atingir os três de uma vez. A Figura~\ref{fig:cid} mostra uma representação comum dessa ideia, com a tríade no centro e as camadas de proteção ao redor.
 
@@ -555,7 +555,7 @@ Outra mudança de mentalidade é o modelo \textit{Zero Trust}. No modelo tradici
 
 Na prática, empresas grandes mantêm um centro de operações de segurança (SOC), que monitora eventos de forma contínua, e um grupo de resposta a incidentes (CSIRT), que entra em ação quando um evento vira incidente. No Brasil, o CERT.br, mantido pelo NIC.br, é o grupo de resposta a incidentes de segurança para a internet brasileira e coordena a comunicação entre esses grupos \cite{certbr-cartilha}.
 
-Existe também a obrigação legal. A Lei Geral de Proteção de Dados (Lei nº 13.709/2018) determina que os agentes de tratamento adotem medidas de segurança técnicas e administrativas para proteger dados pessoais de acessos não autorizados e de situações acidentais ou ilícitas (art. 46), e que o controlador comunique à Autoridade Nacional de Proteção de Dados (ANPD) e aos titulares a ocorrência de incidentes que possam causar risco ou dano relevante (art. 48) \cite{lgpd}. Para uma plataforma como o Globoplay, com milhões de cadastros, segurança deixa de ser só uma decisão técnica e passa a ser uma obrigação perante a lei.
+Existe também a obrigação legal. A Lei Geral de Proteção de Dados (Lei n\textsuperscript{o} 13.709/2018) determina que os agentes de tratamento adotem medidas de segurança técnicas e administrativas para proteger dados pessoais de acessos não autorizados e de situações acidentais ou ilícitas (art. 46), e que o controlador comunique à Autoridade Nacional de Proteção de Dados (ANPD) e aos titulares a ocorrência de incidentes que possam causar risco ou dano relevante (art. 48) \cite{lgpd}. Para uma plataforma como o Globoplay, com milhões de cadastros, segurança deixa de ser só uma decisão técnica e passa a ser uma obrigação perante a lei.
 
 \section{Conclusão}
 
@@ -574,7 +574,7 @@ Para uma empresa de mídia, a disponibilidade pesa de um jeito particular. Uma t
 
 \bibitem{nist-glossary} NATIONAL INSTITUTE OF STANDARDS AND TECHNOLOGY. \textbf{Computer Security Resource Center -- Glossary} (verbetes \textit{vulnerability}, \textit{exploit}, \textit{threat}, \textit{risk}, \textit{event} e \textit{incident}). Disponível em: \url{https://csrc.nist.gov/glossary}. Acesso em: 8 dez. 2026.
 
-\bibitem{decreto9637} BRASIL. \textbf{Decreto nº 9.637, de 26 de dezembro de 2018}. Institui a Política Nacional de Segurança da Informação. Disponível em: \url{https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/decreto/D9637.htm}. Acesso em: 8 dez. 2026.
+\bibitem{decreto9637} BRASIL. \textbf{Decreto n\textsuperscript{o} 9.637, de 26 de dezembro de 2018}. Institui a Política Nacional de Segurança da Informação. Disponível em: \url{https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/decreto/D9637.htm}. Acesso em: 8 dez. 2026.
 
 \bibitem{certbr-cartilha} CERT.BR. \textbf{Cartilha de Segurança para Internet}, versão 4.0. São Paulo: Comitê Gestor da Internet no Brasil, 2012. Caps. 2 (Golpes na Internet) e 4 (Códigos maliciosos). Disponível em: \url{https://cartilha.cert.br/livro/cartilha-seguranca-internet.pdf}. Acesso em: 8 dez. 2026.
 
@@ -598,7 +598,7 @@ Para uma empresa de mídia, a disponibilidade pesa de um jeito particular. Uma t
 
 \bibitem{nist-zt} ROSE, S. et al. \textbf{Zero Trust Architecture}. NIST Special Publication 800-207. Gaithersburg: NIST, 2020. Disponível em: \url{https://doi.org/10.6028/NIST.SP.800-207}. Acesso em: 8 dez. 2026.
 
-\bibitem{lgpd} BRASIL. \textbf{Lei nº 13.709, de 14 de agosto de 2018}. Lei Geral de Proteção de Dados Pessoais (LGPD). Disponível em: \url{https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm}. Acesso em: 8 dez. 2026.
+\bibitem{lgpd} BRASIL. \textbf{Lei n\textsuperscript{o} 13.709, de 14 de agosto de 2018}. Lei Geral de Proteção de Dados Pessoais (LGPD). Disponível em: \url{https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm}. Acesso em: 8 dez. 2026.
 
 \end{thebibliography}
 
@@ -694,7 +694,7 @@ Quanto ao fluxo de movimentação e preparo das informações, houve uma mudanç
 
 \subsection{Governança e proteção de dados (LGPD)}
 
-O uso intensivo de dados comportamentais esbarra diretamente nos direitos fundamentais à privacidade. No Brasil, a coleta, o armazenamento e o tratamento de informações pessoais são regulados pela Lei nº 13.709, de 14 de agosto de 2018, a Lei Geral de Proteção de Dados Pessoais (LGPD) \cite{lgpd3}. A legislação estabelece que o tratamento de dados pessoais exige base legal explícita (como consentimento do titular, execução de contrato ou legítimo interesse devidamente fundamentado) e obedece aos princípios de finalidade, adequação e necessidade.
+O uso intensivo de dados comportamentais esbarra diretamente nos direitos fundamentais à privacidade. No Brasil, a coleta, o armazenamento e o tratamento de informações pessoais são regulados pela Lei n\textsuperscript{o} 13.709, de 14 de agosto de 2018, a Lei Geral de Proteção de Dados Pessoais (LGPD) \cite{lgpd3}. A legislação estabelece que o tratamento de dados pessoais exige base legal explícita (como consentimento do titular, execução de contrato ou legítimo interesse devidamente fundamentado) e obedece aos princípios de finalidade, adequação e necessidade.
 
 Para equipes de \textit{Analytics}, a LGPD impõe exigências técnicas concretas: anonimização ou pseudonimização de identificadores pessoais em ambientes de modelagem, controle rigoroso de acesso baseado em perfis, registro de linhagem dos dados (\textit{data lineage}) e transparência sobre decisões automatizadas. O Artigo 20 da lei assegura ao titular o direito de solicitar revisão de decisões tomadas unicamente com base em tratamento automatizado que afetem seus interesses, como concessão de crédito ou definição de perfis de consumo \cite{lgpd3}.
 
@@ -875,7 +875,7 @@ Esse ganho tem limites. Ele depende de respeitar a privacidade de quem gera os d
 
 \bibitem{armbrust2021} ARMBRUST, M. et al. Lakehouse: A New Generation of Open Platforms that Unify Data Warehousing and Advanced Analytics. In: \textbf{Proceedings of the 11th Annual Conference on Innovative Data Systems Research (CIDR)}. 2021. Disponível em: \url{https://www.cidrdb.org/cidr2021/papers/cidr2021_paper17.pdf}. Acesso em: 9 dez. 2026.
 
-\bibitem{lgpd3} BRASIL. \textbf{Lei nº 13.709, de 14 de agosto de 2018}. Lei Geral de Proteção de Dados Pessoais (LGPD). Brasília, DF: Presidência da República, 2018. Disponível em: \url{https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm}. Acesso em: 9 dez. 2026.
+\bibitem{lgpd3} BRASIL. \textbf{Lei n\textsuperscript{o} 13.709, de 14 de agosto de 2018}. Lei Geral de Proteção de Dados Pessoais (LGPD). Brasília, DF: Presidência da República, 2018. Disponível em: \url{https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm}. Acesso em: 9 dez. 2026.
 
 \bibitem{nubank-fraude} NUBANK. \textbf{Escalando a defesa contra fraudes: como o Nubank evoluiu sua plataforma de análise de risco}. Building Nubank, 2023. Disponível em: \url{https://building.nu.com/pt-br/escalando-a-defesa-contra-fraudes-como-o-nubank-evoluiu-sua-plataforma-de-analise-de-risco/}. Acesso em: 9 dez. 2026.
 
