@@ -394,8 +394,6 @@ No dia a dia, os dois termos são usados como sinônimos, mas eles têm alcances
 
 A segurança cibernética é uma parte desse todo, voltada ao que acontece no ambiente digital: redes, sistemas, dispositivos e os dados que circulam por eles. A legislação brasileira deixa essa relação explícita. A Política Nacional de Segurança da Informação, instituída pelo Decreto n\textsuperscript{o} 9.637/2018, diz que a segurança da informação abrange a segurança cibernética, a defesa cibernética, a segurança física e a proteção de dados organizacionais, além das ações para garantir disponibilidade, integridade, confidencialidade e autenticidade da informação \cite{decreto9637}. Uma tranca no arquivo de documentos é segurança da informação. Um firewall, um antivírus ou a criptografia de um banco de dados são segurança cibernética.
 
-A palestra foi apresentada sob o nome de segurança da informação, mas a maior parte das ameaças discutidas neste capítulo é digital. Por isso o foco aqui é a cibersegurança, sem perder de vista que ela está dentro de um conjunto maior.
-
 \section{Os pilares da segurança}
 
 A base da área são três propriedades, conhecidas como tríade CID (ou CIA, em inglês) \cite{nist-glossary}:
@@ -406,7 +404,7 @@ A base da área são três propriedades, conhecidas como tríade CID (ou CIA, em
  \item \textbf{Disponibilidade:} a informação e os sistemas estão acessíveis quando quem tem autorização precisa deles. \textit{Backups}, redundância de servidores e proteção contra ataques de negação de serviço servem a esse pilar.
 \end{itemize}
 
-Há quem acrescente outros princípios a essa lista. O mais comum é a \textbf{autenticidade}, a garantia de que quem acessa ou envia a informação é quem diz ser. O próprio Decreto n\textsuperscript{o} 9.637/2018, citado acima, a inclui ao lado dos três pilares clássicos \cite{decreto9637}. Na nossa leitura, a autenticidade é um desdobramento da integridade e do controle de acesso, e por isso seguimos usando a tríade como referência principal.
+Há quem acrescente outros princípios a essa lista. O mais comum é a \textbf{autenticidade}, a garantia de que quem acessa ou envia a informação é quem diz ser. O próprio Decreto n\textsuperscript{o} 9.637/2018, citado acima, a inclui ao lado dos três pilares clássicos \cite{decreto9637}. 
 
 Esses pilares ajudam a classificar qualquer incidente. Um vazamento de dados de assinantes fere a confidencialidade. Um invasor que altera o placar exibido num site de esportes fere a integridade. Um ataque que derruba a transmissão ao vivo fere a disponibilidade. O ransomware, como veremos, costuma atingir os três de uma vez. A Figura~\ref{fig:cid} mostra uma representação comum dessa ideia, com a tríade no centro e as camadas de proteção ao redor.
 
@@ -464,7 +462,7 @@ O cavalo de Troia (\textit{trojan}) é um programa que parece legítimo, como um
 
 O ransomware (de \textit{ransom}, resgate) torna os dados inacessíveis, normalmente cifrando os arquivos, e exige um pagamento, quase sempre em criptomoeda, para devolver o acesso \cite{certbr-cartilha}. Nos últimos anos ganhou força a chamada dupla extorsão: além de cifrar, o criminoso copia os dados e ameaça publicá-los se o resgate não for pago, como aconteceu no caso da Record \cite{tecnoblog-record}. Com isso, ter \textit{backup} deixou de ser suficiente. A empresa recupera os arquivos, mas continua exposta ao vazamento.
 
-Os dois casos de emissoras brasileiras citados na introdução seguem esse roteiro: dados sequestrados, pedido de resgate e, no caso da Record, documentos publicados \cite{jornalopcao, tecnoblog-record}. É por isso que dissemos que o ransomware atinge os três pilares ao mesmo tempo: tira a disponibilidade dos dados, compromete a integridade dos sistemas e, com o vazamento, quebra a confidencialidade.
+Os dois casos de emissoras brasileiras citados na introdução seguem esse roteiro: dados sequestrados, pedido de resgate e, no caso da Record, documentos publicados \cite{jornalopcao, tecnoblog-record}. É por esse motivo que o ransomware atinge os três pilares ao mesmo tempo: tira a disponibilidade dos dados, compromete a integridade dos sistemas e, com o vazamento, quebra a confidencialidade.
 
 \subsection{Botnets}
 
@@ -493,18 +491,18 @@ O Stuxnet, descoberto em 2010, é o exemplo clássico de malware sofisticado que
 
 \section{Engenharia social e phishing}
 
-Boa parte dos ataques não começa com uma falha técnica, e sim com alguém sendo enganado. A engenharia social explora a confiança, a pressa e a curiosidade das pessoas para obter informações ou fazer a vítima executar uma ação \cite{certbr-cartilha}. O phishing é a forma mais comum: uma mensagem que se passa por um banco, um serviço de streaming, uma loja ou um órgão público e leva a vítima a uma página falsa para digitar senha ou dados de cartão, ou a baixar um anexo malicioso. Os golpes usam e-mail, SMS, aplicativos de mensagem e redes sociais. A Figura~\ref{fig:phishing} é um exemplo didático desse tipo de mensagem.
+Boa parte dos ataques não começa com uma falha técnica, e sim com alguém sendo enganado. A engenharia social explora a confiança, a pressa e a curiosidade das pessoas para obter informações ou fazer a vítima executar uma ação \cite{certbr-cartilha}. O phishing é a forma mais comum: uma mensagem que se passa por um banco, um serviço de streaming, uma loja ou um órgão público e leva a vítima a uma página falsa para digitar senha ou dados de cartão, ou a baixar um anexo malicioso. Os golpes usam e-mail, SMS, aplicativos de mensagem e redes sociais. A Figura~\ref{fig:phishing} é um exemplo desse tipo de mensagem.
 
 \begin{figure}[H]
  \centering
- \caption{Exemplo de e-mail de phishing que se passa por um banco fictício (``TrustedBank'') e pede que o cliente ``confirme'' seus dados num link. Repare no erro de ortografia (\textit{recieved}) e na urgência criada pela suposta transação no exterior.}
+ \caption{Exemplo de e-mail de phishing que se passa por um banco fictício (``TrustedBank'') e pede que o cliente ``confirme'' seus dados num link. Há um erro de ortografia (\textit{recieved}) e um senso de urgência criado pela suposta transação no exterior.}
  \label{fig:phishing}
  \includegraphics[width=0.65\linewidth]{figuras/phishing.png}
  \par\vspace{0.3em}
  {\small Fonte: Andrew Levine, Wikimedia Commons, domínio público. Disponível em: \url{https://commons.wikimedia.org/wiki/File:PhishingTrustedBank.png}.\par}
 \end{figure}
 
-Os números mostram o peso do fator humano. O \textit{Data Breach Investigations Report} de 2025, da Verizon, encontrou envolvimento do elemento humano (erros, engenharia social, uso de credenciais roubadas) em cerca de 60\% das violações de dados analisadas \cite{dbir2025}. É por isso que costuma se dizer que as pessoas são o elo mais fraco. Discordamos um pouco dessa frase: elas também são a primeira linha de detecção. Um funcionário que desconfia de um e-mail estranho e avisa a equipe de segurança pode interromper um ataque que nenhuma ferramenta tinha bloqueado. Por isso a segurança costuma ser descrita como a soma de pessoas, processos e tecnologia: ferramentas bem configuradas, procedimentos claros e pessoas treinadas para seguir esses procedimentos.
+Os números mostram o peso do fator humano. O \textit{Data Breach Investigations Report} de 2025, da Verizon, encontrou envolvimento do elemento humano (erros, engenharia social, uso de credenciais roubadas) em cerca de 60\% das violações de dados analisadas \cite{dbir2025}. É por isso que se costuma dizer que as pessoas são o elo mais fraco. Elas também são a primeira linha de detecção em uma violação. Um funcionário que desconfia de um e-mail estranho e avisa a equipe de segurança pode interromper um ataque que nenhuma ferramenta tinha bloqueado. Por isso a segurança costuma ser descrita como a soma de pessoas, processos e tecnologia: ferramentas bem configuradas, procedimentos claros e pessoas treinadas para seguir esses procedimentos.
 
 \section{Ataques a aplicações web e à disponibilidade: o papel das CDNs}
 
