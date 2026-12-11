@@ -40,7 +40,7 @@ As regras de escrita, de citação (ABNT) e de uso de imagens estão em [DIRETRI
 
 ## Integrantes
 
-- Bernardo Brandão Pozzato Carvalho Costa (DRE 123289593)
+- Bernardo Brandão Pozzato Carvalho Costa (DRE: 123289593)
 - Alice Duarte Faria Ribeiro (DRE: 122058907)
 - Leonardo Mira Marins (DRE: 121139823)
 - Rafaella Lenzi Romano (DRE: 122042184)
