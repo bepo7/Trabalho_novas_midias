@@ -400,7 +400,7 @@ Gancho: 'E onde ficam fisicamente esses servidores?'">
 <section class="slide" data-min="1.75" data-title="Provedores e posicionamento"
   data-notes="Fala: a internet é uma hierarquia de provedores: nível 1, regionais e de acesso (última milha).
 Fala: a CDN encurta o caminho entrando no provedor de acesso ou ficando nos IXPs, os pontos de troca de tráfego.
-Fala: a foto é o painel óptico do AMS-IX, em Amsterdã.
+Fala: na figura, à esquerda, Enter Deep com servidores espalhados; à direita, Bring Home com um cluster grande no IXP.
 Pergunta: 'Qual filosofia é melhor?' → depende; a Netflix usa as duas.
 Gancho: 'E como o usuário chega ao PoP certo?'">
   <p class="eb"><b>03</b> / Funcionamento: onde ficam</p>
@@ -410,10 +410,10 @@ Gancho: 'E como o usuário chega ao PoP certo?'">
       <div class="card" data-anim="up"><span class="chip">Enter Deep · ex.: Akamai</span><h3>Muitos clusters pequenos</h3><p>Dentro das redes dos provedores de acesso. Mais perto do usuário, mas são milhares de locais para manter.</p></div>
       <div class="card" data-anim="up"><span class="chip">Bring Home · ex.: Limelight</span><h3>Poucos clusters grandes</h3><p>Nos IXPs, onde as redes trocam tráfego. Manutenção mais simples, latência um pouco maior.</p></div>
     </div>
-    <figure class="fig" data-anim="fade" style="flex:.9;padding:0"><img src="img/amsix.jpg" alt="Painel de conexões ópticas do AMS-IX, com dezenas de cabos de fibra coloridos." style="width:100%;height:100%;object-fit:cover;max-width:none;max-height:none" /></figure>
+    <figure class="fig" data-anim="fade" style="flex:.9;padding:0"><img src="img/enter_deep_bring_home.jpg" alt="Dois mapas do mesmo país: à esquerda, muitos servidores pequenos espalhados junto aos provedores (Enter Deep); à direita, um único cluster grande num ponto de troca (Bring Home)." style="width:100%;height:100%;object-fit:contain;max-width:none;max-height:none;background:#fff" /></figure>
   </div>
   <p class="closer" data-anim="up" style="font-size:26px;line-height:32px;max-width:none;margin-top:0">Na prática as redes misturam as duas: a <span class="hl">Netflix</span> está nos IXPs e dentro dos provedores.</p>
-  <p class="src" style="margin-top:0">Foto: painel óptico do AMS-IX, Amsterdã. Fabienne Serriere, Wikimedia Commons, CC BY-SA 3.0.</p>
+  <p class="src" style="margin-top:0">Figura: à esquerda, Enter Deep (muitos servidores perto dos usuários); à direita, Bring Home (um cluster grande no ponto de troca).</p>
 </section>
 
 <!-- 8 · ROTEAMENTO -->
