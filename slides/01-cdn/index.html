@@ -1,0 +1,879 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="light">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Redes de Distribuição de Conteúdo (CDN)</title>
+<!-- Fontes: troque pela fonte da marca. Para apresentar offline, rode scripts/embed_assets.py (embute tudo como base64). -->
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+/* ===================== TOKENS (paleta áurea do deck) ===================== */
+:root{
+  /* paleta áurea (design-e-cores): main #2477B2 · forte #DAF230 · light #91B6D1 · dark #0E2D44 */
+  --ink:#F9FCFE; --surface:#E6F0F7; --surface-2:#C1D6E6; --text:#081B29; --text-muted:#4D5B66;
+  --accent:#155B8C;      /* acento como TEXTO (contraste ≥4,5:1) */
+  --brand:#2477B2;       /* main: forma (barras, setas, filetes) */
+  --on-brand:#FFFFFF;
+  --deep:#0E2D44; --on-deep:#F9FCFE;  /* dark: bloco de destaque */
+  --pop:#DAF230;         /* a cor forte (2 + 1): só forma ou sobre fundo escuro */
+  --light:#91B6D1;
+  --alert:#B3261E; --info:#1C5E8C;
+  --serie-1:#2477B2; --serie-2:#081B29; --serie-3:#91B6D1; --serie-4:#8A9399;
+  --radius-sm:6px; --radius-md:12px; --radius-lg:24px; --radius-pill:999px;
+  --font-display:'Space Grotesk','Inter',system-ui,sans-serif; --font-body:'Inter',system-ui,sans-serif; --font-mono:'JetBrains Mono',ui-monospace,monospace;
+  --hud:#06141F; --on-hud:#F9FCFE; --hud-muted:#9CACB8; --hud-track:#213442;
+  --ease:cubic-bezier(.22,.8,.24,1); --dur:.6s;
+}
+:root[data-theme="dark"], .slide.inverse{
+  --ink:#09161F; --surface:#12222E; --surface-2:#223745; --text:#F0F4F7; --text-muted:#9CACB8;
+  --accent:#91CAF2; --brand:#2477B2; --deep:#134161; --on-deep:#F0F4F7; --alert:#FF8A7A; --info:#91CAF2;
+  --serie-1:#2477B2; --serie-2:#F0F4F7; --serie-3:#91B6D1; --serie-4:#597080; --hud:#060E14;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme]){
+    --ink:#09161F; --surface:#12222E; --surface-2:#223745; --text:#F0F4F7; --text-muted:#9CACB8;
+    --accent:#91CAF2; --deep:#134161; --on-deep:#F0F4F7; --alert:#FF8A7A; --info:#91CAF2; --hud:#060E14;
+  }
+}
+
+/* ===================== PALCO (1280×720, escala para a tela) ===================== */
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--ink);color:var(--text);font-family:var(--font-body)}
+/* o fundo da página segue o do slide ativo (o engine copia a cor): sem faixas nas laterais */
+body{overflow:hidden;transition:background-color .5s var(--ease)}
+#viewport{position:fixed;inset:0 0 46px 0;display:flex;align-items:center;justify-content:center;overflow:hidden}
+#stage{width:1280px;height:720px;flex:none;position:relative;transform-origin:center}
+.slide{position:absolute;inset:0;display:flex;flex-direction:column;padding:52px 72px 64px;gap:20px;overflow:hidden;background:var(--ink);color:var(--text);
+  visibility:hidden;opacity:0;pointer-events:none}
+.slide.bleed{overflow:visible}   /* posto pelo engine em slides com .bg-canvas ou .curvas: desenham além do palco */
+.slide.active{visibility:visible;opacity:1;pointer-events:auto;z-index:2}
+.slide>*{position:relative}
+
+/* ---- transições entre slides (direção em #stage[data-dir]) ---- */
+.slide.active{animation:slideIn var(--dur) var(--ease) both}
+.slide.leaving{visibility:visible;z-index:1;animation:slideOut calc(var(--dur)*.8) var(--ease) both}
+#stage[data-dir="back"] .slide.active{animation-name:slideInBack}
+#stage[data-dir="back"] .slide.leaving{animation-name:slideOutBack}
+@keyframes slideIn{from{opacity:0;transform:translateX(48px) scale(.985)}to{opacity:1;transform:none}}
+@keyframes slideOut{from{opacity:1;transform:none}to{opacity:0;transform:translateX(-48px) scale(.985)}}
+@keyframes slideInBack{from{opacity:0;transform:translateX(-48px) scale(.985)}to{opacity:1;transform:none}}
+@keyframes slideOutBack{from{opacity:1;transform:none}to{opacity:0;transform:translateX(48px) scale(.985)}}
+.slide.divider.active{animation-name:dividerIn}
+@keyframes dividerIn{from{opacity:0;clip-path:inset(0 0 0 100%)}to{opacity:1;clip-path:inset(0 0 0 0)}}
+
+/* ---- revelação em cascata: data-anim="up|fade|scale|left|wipe" (o engine põe --i) ---- */
+.slide [data-anim]{opacity:0}
+.slide.active [data-anim]{animation:var(--anim,up) .7s var(--ease) both;animation-delay:calc(.12s + var(--i,0)*.09s)}
+[data-anim="up"]{--anim:aUp} [data-anim="fade"]{--anim:aFade} [data-anim="scale"]{--anim:aScale} [data-anim="left"]{--anim:aLeft} [data-anim="wipe"]{--anim:aWipe}
+@keyframes aUp{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+@keyframes aFade{from{opacity:0}to{opacity:1}}
+@keyframes aScale{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:none}}
+@keyframes aLeft{from{opacity:0;transform:translateX(-26px)}to{opacity:1;transform:none}}
+@keyframes aWipe{from{opacity:1;clip-path:inset(0 100% 0 0)}to{opacity:1;clip-path:inset(0 0 0 0)}}
+.slide.active .bar i{animation:grow 1.1s var(--ease) both;animation-delay:.35s}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.bar i{transform-origin:left center}
+.slide.active .pipe .ar i{animation:nudge .8s var(--ease) both;animation-delay:calc(.5s + var(--i,0)*.15s)}
+@keyframes nudge{0%{opacity:0;transform:rotate(90deg) translateY(10px)}100%{opacity:1;transform:rotate(90deg)}}
+.slide.active .curvas{animation:rise 1.2s var(--ease) both}
+@keyframes rise{from{transform:translateY(60px);opacity:0}to{transform:none;opacity:1}}
+/* movimento reduzido (sistema) ou ?still (capturas): tudo já no estado final */
+@media (prefers-reduced-motion: reduce){ *,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;transition:none!important} }
+body.still *,body.still *::before,body.still *::after{animation-duration:.01ms!important;animation-delay:0s!important;transition:none!important}
+
+/* ===================== TIPOGRAFIA ===================== */
+.eb{font:800 15px/20px var(--font-display);text-transform:uppercase;letter-spacing:.04em;color:var(--text);margin:0}
+.eb b{color:var(--accent);font-weight:800}
+.eb::after{content:"";display:block;width:56px;height:4px;background:var(--brand);margin-top:10px;border-radius:2px}
+.t{font:800 40px/1.08 var(--font-display);letter-spacing:-.015em;margin:0;max-width:24ch}
+.big{font:800 88px/1.0 var(--font-display);letter-spacing:-.02em;margin:0}
+.kicker{font:700 15px/1 var(--font-display);letter-spacing:.5em;text-transform:uppercase;color:var(--accent);margin:0}
+.lead{font:400 21px/31px var(--font-body);color:var(--text-muted);margin:0;max-width:52ch}
+.closer{font:800 30px/38px var(--font-display);letter-spacing:-.01em;margin:auto 0 0;max-width:24ch}  /* a frase que fica do slide */
+p,li{font-size:19px;line-height:29px}
+ul.pts{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:12px}
+ul.pts li{padding-left:28px;position:relative}
+ul.pts li::before{content:"";position:absolute;left:0;top:7px;width:14px;height:14px;background:var(--brand);border-radius:4px;transform:rotate(45deg) scale(.7)}
+.muted{color:var(--text-muted)} .ac{color:var(--accent)} .bad{color:var(--alert)}
+.src{font:400 13px/18px var(--font-mono);color:var(--text-muted);margin-top:auto}
+
+/* ===================== LAYOUT E COMPONENTES ===================== */
+.row{display:flex;gap:24px;align-items:stretch} .col{display:flex;flex-direction:column;gap:16px}
+.g2,.g3,.g4{display:grid;gap:20px} .g2{grid-template-columns:1fr 1fr} .g3{grid-template-columns:repeat(3,1fr)} .g4{grid-template-columns:repeat(4,1fr)}
+.fill{flex:1;min-height:0}
+.card{background:var(--surface);border-radius:var(--radius-md);padding:24px;display:flex;flex-direction:column;gap:10px}
+.card h3{font:700 21px/26px var(--font-display);margin:0}
+.card p{font-size:16px;line-height:24px;margin:0}
+.card.hi{background:var(--deep);color:var(--on-deep)}
+.card.hi p,.card.hi .muted,.card.hi .ro{color:var(--on-deep)}
+.card.hi .ro b,.card.hi .ac,.card.hi b{color:var(--brand)}
+.ro{font:500 15px/22px var(--font-mono);color:var(--text)} .ro b{font-weight:500;color:var(--accent)}
+.ro.main{font:800 56px/1 var(--font-display);color:var(--accent)}
+.pill{display:inline-flex;align-self:flex-start;background:var(--surface);padding:6px 12px;border-radius:var(--radius-pill)}
+.sim-tag{display:inline-flex;align-items:center;gap:7px;align-self:flex-start;padding:6px 13px;border-radius:var(--radius-pill);font:700 11px/14px var(--font-body);letter-spacing:.08em;text-transform:uppercase;background:var(--deep);color:var(--on-deep)}
+.sim-tag::before{content:"";width:7px;height:7px;border-radius:99px;background:var(--brand);animation:pulse 1.8s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.35}}
+.msg{font:600 15px/22px var(--font-body);padding:10px 14px;border-radius:var(--radius-sm);background:var(--surface);box-shadow:inset 3px 0 0 var(--alert);color:var(--alert);margin:0;animation:aUp .4s var(--ease)}
+.msg[hidden]{display:none}
+.pipe{display:flex;align-items:stretch}
+.pipe .st{flex:1;padding:22px 20px;display:flex;flex-direction:column;gap:8px;background:var(--surface);border-radius:var(--radius-md)}
+.pipe .st.on{background:var(--deep);color:var(--on-deep)}
+.pipe .st .k{font:800 13px/16px var(--font-display);letter-spacing:.04em;text-transform:uppercase;color:var(--accent)}
+.pipe .st.on .k{color:var(--brand)}
+.pipe .st h3{font:800 22px/26px var(--font-display);margin:0} .pipe .st p{font-size:15px;line-height:22px;margin:0}
+.pipe .st .v{font:800 56px/1 var(--font-display);color:var(--accent);letter-spacing:-.02em} .pipe .st.on .v{color:var(--brand)}
+.pipe .ar{flex:none;width:36px;display:flex;align-items:center;justify-content:center}
+.pipe .ar i{width:16px;height:18px;background:var(--brand);transform:rotate(90deg);clip-path:polygon(50% 0,100% 42%,72% 42%,72% 100%,28% 100%,28% 42%,0 42%)}
+.metric .v{font:800 64px/1 var(--font-display);color:var(--accent)} .metric.hi .v{color:var(--brand)}
+.metric .bar{height:10px;background:var(--surface-2);position:relative;border-radius:99px}
+.metric .bar i{position:absolute;inset:0 auto 0 0;background:var(--brand);border-radius:99px}
+.metric .bar u{position:absolute;top:-5px;bottom:-5px;width:3px;background:var(--text);border-radius:2px}
+.metric.hi .bar{background:rgba(255,255,255,.18)} .metric.hi .bar u{background:var(--on-deep)}
+.metric .lg{font:400 13px/18px var(--font-mono);color:var(--text-muted)} .metric.hi .lg{color:var(--on-deep)}
+table.cmp{border-collapse:separate;border-spacing:0;width:100%;font-size:16px;background:var(--surface);border-radius:var(--radius-md);overflow:hidden}
+table.cmp th,table.cmp td{padding:12px 16px;border-bottom:1px solid var(--surface-2);text-align:left}
+table.cmp tr:last-child td{border-bottom:0}
+table.cmp th{font:700 13px/18px var(--font-body);color:var(--text-muted);letter-spacing:.04em;text-transform:uppercase}
+table.cmp tr.us td{background:var(--deep);color:var(--on-deep);font-weight:600} table.cmp tr.us td.ac{color:var(--brand)}
+.ctl{display:grid;grid-template-columns:1fr auto;gap:4px 12px;font:600 14px/20px var(--font-body)}
+.ctl output{font:500 14px/20px var(--font-mono);color:var(--accent)}
+.ctl input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--accent)}
+.btn{font:700 15px/20px var(--font-body);padding:11px 20px;cursor:pointer;border:0;border-radius:var(--radius-md);background:transparent;color:var(--text)}
+.btn.pri{background:var(--brand);color:var(--on-brand)} .btn.ghost{color:var(--accent);box-shadow:inset 0 0 0 2px var(--surface-2)}
+:where(button,input,a,[tabindex]):focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* pessoas: pílulas com foto (img) ou iniciais (i) */
+.people{display:flex;gap:8px;flex-wrap:wrap;max-width:760px}
+.people span{display:inline-flex;align-items:center;gap:9px;font:700 14px/20px var(--font-body);background:var(--surface);color:var(--text);padding:4px 14px 4px 4px;border-radius:var(--radius-pill)}
+.people img,.people i{width:28px;height:28px;border-radius:50%;object-fit:cover;flex:none}
+.people i{display:inline-flex;align-items:center;justify-content:center;background:var(--brand);color:var(--on-brand);font:800 11px/1 var(--font-display);font-style:normal}
+
+/* logo: [data-logo] recebe a versão clara/escura do <template id="logo-<nome>-claro|escuro"> */
+[data-logo] svg{width:100%;height:auto;display:block}
+.logo{width:220px}
+
+/* formas de apoio: SVG com viewBox além de 1280 → invade a lateral em telas largas */
+.curvas{position:absolute!important;inset:0;width:1280px;height:720px;overflow:visible;pointer-events:none}
+.curvas .c1{fill:var(--deep)} .curvas .c2{fill:var(--brand)}
+
+/* cenas em canvas: 2560×720 (640 px de sangria de cada lado), atrás do conteúdo */
+.bg-canvas{position:absolute!important;top:0;left:-640px;width:2560px;height:720px;z-index:0;pointer-events:none}
+.over{position:relative;z-index:1;display:flex;flex-direction:column;gap:16px;height:100%}
+
+/* vídeo: toca ao entrar, pausa ao sair, V/clique alterna, arrastar arquivo carrega */
+.vid{position:relative;background:var(--deep);border-radius:var(--radius-lg);overflow:hidden;cursor:pointer;flex:1;min-height:0;aspect-ratio:16/9;align-self:center}
+.vid video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
+.vid-ph{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:var(--on-deep);text-align:center;padding:24px;background:var(--deep)}
+.vid-ph p{font-size:18px;line-height:27px;margin:0;max-width:36ch} .vid-ph b{color:var(--brand)}
+.vid-ph .play{width:84px;height:84px;border-radius:99px;background:var(--brand);position:relative}
+.vid-ph .play::after{content:"";position:absolute;left:33px;top:24px;border-left:26px solid var(--on-brand);border-top:18px solid transparent;border-bottom:18px solid transparent}
+.vid.ready .vid-ph{display:none}
+.vid.drag{box-shadow:inset 0 0 0 4px var(--brand)}
+
+/* capa, divisor, encerramento */
+.cover{padding:56px 72px} .cover .big{margin-top:auto;font-size:84px;max-width:10em}
+.cover .q{font:700 30px/38px var(--font-display);color:var(--text);margin:10px 0 0;max-width:24ch}
+.cover .meta{font:500 14px/22px var(--font-mono);color:var(--text-muted);margin-top:14px}
+.slide.divider{background:var(--deep);color:var(--on-deep);justify-content:flex-end;padding:72px}
+.divider .eb{color:var(--on-deep)} .divider .eb b{color:var(--brand)}
+.divider .big{color:var(--on-deep);font-size:96px;max-width:11ch}
+.divider .steps{position:absolute!important;right:88px;top:72px;display:flex;flex-direction:column-reverse;gap:14px}
+.divider .steps i{display:block;width:46px;height:5px;border-radius:3px;background:var(--on-deep);opacity:.25}
+.divider .steps i.on{opacity:.9} .divider .steps i.here{background:var(--brand);opacity:1;width:70px}
+
+/* rodapé injetado (não aparece em capa, divisores, último slide nem em data-foot="off") */
+.foot{position:absolute!important;left:72px;right:72px;bottom:22px;display:flex;justify-content:space-between;align-items:center;font:400 12px/16px var(--font-mono);letter-spacing:.04em;color:var(--text-muted);border-top:1px solid var(--surface-2);padding-top:8px;z-index:1}
+.foot>span:first-child{display:flex;align-items:center;gap:10px}
+.foot b{font:800 12px/16px var(--font-display);text-transform:uppercase;color:var(--text)}
+.foot .fico{width:26px;display:inline-block} .foot .fico:empty{display:none}
+
+/* ===================== HUD ===================== */
+#hud{position:fixed;left:0;right:0;bottom:0;height:46px;background:var(--hud);color:var(--on-hud);display:flex;align-items:center;gap:14px;padding:0 14px;font:500 13px/1 var(--font-mono);z-index:10}
+#hud button{font:600 13px/1 var(--font-body);background:transparent;color:var(--on-hud);border:1px solid #3c5b50;border-radius:8px;padding:6px 10px;cursor:pointer}
+#hud button:hover{border-color:var(--on-hud)}
+#prog{flex:1;display:flex;gap:2px;height:12px}
+#prog span{background:var(--hud-track);cursor:pointer;min-width:3px;border-radius:2px;transition:background .3s}
+#prog span.done{background:#5f8a73} #prog span.cur{background:var(--brand)}
+#clock{min-width:120px}
+#pace{min-width:130px;color:var(--hud-muted);padding:4px 8px;border-radius:6px;transition:background .3s,color .3s}
+#pace.ok{color:#8FE3B8} #pace.late{color:#FFB3A8;background:rgba(255,138,122,.14)} #pace.early{color:#B9D6FA;background:rgba(140,188,245,.14)}
+#bud{width:90px;height:6px;background:var(--hud-track);position:relative;border-radius:99px;overflow:hidden}
+#bud i{position:absolute;inset:0 auto 0 0;background:#A9BDB3;transition:width .25s linear} #bud.over i{background:#FF8A7A}
+#count{min-width:56px;text-align:right;color:var(--hud-muted)}
+
+/* ===================== PAINÉIS: cards de roteiro, atalhos ===================== */
+.panel{position:fixed;z-index:20;background:var(--surface);color:var(--text);border-radius:var(--radius-lg);box-shadow:0 18px 50px rgba(0,0,0,.18),0 0 0 1px var(--surface-2);padding:20px 22px;
+  opacity:0;transform:translateY(12px);pointer-events:none;transition:opacity .25s var(--ease),transform .25s var(--ease)}
+.panel.open{opacity:1;transform:none;pointer-events:auto}
+#notes{right:16px;bottom:62px;width:460px;max-height:72vh;overflow:auto}
+#notes .meta{font:400 12px/18px var(--font-mono);color:var(--text-muted);display:flex;justify-content:space-between;gap:8px}
+#notes .tbd{margin-top:8px;font:600 13px/18px var(--font-mono);color:var(--alert)}
+#notes h4{font:800 20px/26px var(--font-display);margin:6px 0 12px}
+.ncards{display:flex;flex-direction:column;gap:10px}
+.ncard{background:var(--ink);border-radius:var(--radius-md);padding:12px 14px;font-size:15px;line-height:22px;animation:aUp .35s var(--ease) both;animation-delay:calc(var(--i,0)*.05s)}
+.ncard .lb{display:inline-block;font:700 10px/14px var(--font-body);letter-spacing:.1em;text-transform:uppercase;padding:3px 8px;border-radius:99px;margin-bottom:6px;background:var(--surface-2);color:var(--text)}
+.ncard.say .lb{background:var(--deep);color:var(--on-deep)}
+.ncard.do .lb{background:var(--brand);color:var(--on-brand)}
+.ncard.hook .lb{background:var(--info);color:#fff}
+.ncard.dir{background:transparent;box-shadow:inset 0 0 0 1px var(--surface-2);font-style:italic;color:var(--text-muted)}
+.ncard.dir .lb{font-style:normal}
+.ncard.warn{box-shadow:inset 3px 0 0 var(--alert)} .ncard.warn .lb{background:var(--alert);color:#fff}
+.ncard.ok .lb{background:var(--serie-1);color:#fff}
+#notes .next{margin-top:12px;font:400 13px/18px var(--font-mono);color:var(--text-muted)}
+#keys{left:50%;top:50%;transform:translate(-50%,-46%);width:460px}
+#keys.open{transform:translate(-50%,-50%)}
+#keys dl{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:12px 0 0;font-size:15px}
+#keys dt{font:500 13px/22px var(--font-mono);color:var(--accent)} #keys dd{margin:0}
+#keys .tbd{margin:14px 0 0;font:600 13px/18px var(--font-mono);color:var(--alert)}
+#flash{position:fixed;top:16px;left:50%;transform:translateX(-50%);background:var(--hud);color:var(--on-hud);font:600 14px/1 var(--font-body);padding:10px 16px;border-radius:12px;z-index:30;display:none}
+
+/* ===================== MODO APRESENTADOR (?presenter / tecla S) ===================== */
+body.presenter #viewport{inset:0 480px 46px 0}
+body.presenter #notes{opacity:1;transform:none;pointer-events:auto;top:16px;right:16px;bottom:62px;width:448px;max-height:none}
+body.presenter #notes .ncard{font-size:18px;line-height:27px}
+body.presenter #bNotes{display:none}
+
+/* ===================== PDF ===================== */
+#print-root{display:none}
+@page{size:1280px 720px;margin:0}
+@media print{
+  body.printing>:not(#print-root){display:none!important}
+  body.printing #print-root{display:block}
+  body{overflow:visible;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  *{animation:none!important;transition:none!important}
+  .print-page{width:1280px;height:720px;position:relative;overflow:hidden;break-after:page;background:var(--ink)}
+  .print-page .slide{visibility:visible!important;opacity:1!important;position:absolute;inset:0}
+  .print-page [data-anim]{opacity:1!important}
+  .print-tag{position:absolute!important;top:18px;right:72px;z-index:3}
+}
+
+/* ===================== EXTRAS DO DECK (2 calmas + 1 forte) ===================== */
+.hl{background:linear-gradient(transparent 58%,var(--pop) 58%,var(--pop) 92%,transparent 92%);padding:0 .06em;color:inherit}
+:root[data-theme="dark"] .hl,.inverse .hl,.divider .hl,.card.hi .hl{background:none;color:var(--pop)}
+.curvas .c2{fill:var(--pop)}
+.card.hi .ro b,.card.hi .ac,.card.hi b,.card.hi .v{color:var(--pop)}
+.divider .steps i.here{background:var(--pop)}
+.fig{background:#fff;border-radius:var(--radius-md);padding:12px;display:flex;align-items:center;justify-content:center;overflow:hidden;margin:0;min-height:0}
+.fig img{max-width:100%;max-height:100%;object-fit:contain;display:block}
+.g5{display:grid;gap:16px;grid-template-columns:repeat(5,1fr)}
+.cv{display:block}
+.card .v{font:700 52px/1 var(--font-display);color:var(--accent);letter-spacing:-.02em}
+.card h3{font-family:var(--font-display)}
+code{font:500 .88em var(--font-mono);background:var(--surface-2);padding:1px 6px;border-radius:4px}
+.card.hi code{background:rgba(255,255,255,.14);color:var(--on-deep)}
+.big,.t,.closer,.cover .q{font-family:var(--font-display);font-weight:700}
+.chip{display:inline-flex;font:700 12px/16px var(--font-body);letter-spacing:.06em;text-transform:uppercase;padding:5px 11px;border-radius:var(--radius-pill);background:var(--surface-2);color:var(--text)}
+table.cmp tr.us td.ac,.pipe .st.on .k,.pipe .st.on .v{color:var(--pop)}
+.chip{align-self:flex-start}
+.mid{margin-top:auto!important;margin-bottom:auto!important}
+.mid .card p{font-size:17px;line-height:25px}
+#prog span.done{background:var(--hud-muted)} #hud button{border-color:var(--hud-track)}
+</style>
+</head>
+<body data-author="Grupo Novas Mídias" data-event="UFRJ · Novas Mídias 2026.2" data-topic="Cap. 1 · CDN">
+<div id="viewport"><div id="stage">
+
+<!-- 1 · CAPA -->
+<section class="slide cover" data-min="0.5" data-title="Capa"
+  data-notes="Pausa: olhar a sala antes de começar.
+Fala: fazer a pergunta da capa e esperar 2 segundos.
+Fala: 'Final de Copa, último capítulo de novela: milhões de pessoas pedem o mesmo vídeo no mesmo segundo.'
+Gancho: 'Para responder, primeiro: por que a distância importa?'">
+  <svg class="curvas" viewBox="0 0 1280 720" aria-hidden="true"><path class="c1" d="M760 720C850 380 1060 150 1280 60L1920 -160V720Z"/><path class="c2" d="M690 720C900 540 1100 500 1280 492L1920 470V590C1300 600 1020 640 860 720Z"/></svg>
+  <p class="eb" data-anim="fade" style="margin-top:auto"><b>Capítulo 1</b> / Novas Mídias</p>
+  <h1 class="big" data-anim="up" style="margin-top:8px;font-size:68px;line-height:1.02;max-width:640px">Redes de Distribuição de Conteúdo</h1>
+  <p class="q" data-anim="up" style="max-width:620px">Como entregar o mesmo vídeo a milhões de pessoas ao mesmo tempo sem derrubar nada?</p>
+  <div class="people" data-anim="fade" style="margin-top:14px;max-width:640px" aria-label="Integrantes">
+    <span><i>BC</i>Bernardo Costa</span><span><i>AR</i>Alice Ribeiro</span><span><i>LM</i>Leonardo Marins</span><span><i>RR</i>Rafaella Romano</span><span><i>BA</i>Bruna Araújo</span>
+  </div>
+  <p class="meta" data-anim="fade">UFRJ · Escola Politécnica · Novas Mídias 2026.2 · Dezembro de 2026</p>
+</section>
+
+<!-- 2 · AGENDA -->
+<section class="slide" data-min="0.5" data-title="Agenda"
+  data-notes="Não ler a lista. Dizer em uma frase: 'Vamos do problema físico até os prós e contras de uma CDN.'
+Gancho: 'Começando pelo problema.'">
+  <p class="eb"><b>00</b> / Agenda</p>
+  <h2 class="t" data-anim="up">Do problema físico aos prós e contras</h2>
+  <div class="g4" style="margin-top:12px">
+    <div class="card" data-anim="up"><span class="ro"><b>01</b></span><h3>O problema</h3><p>Distância e latência.</p></div>
+    <div class="card" data-anim="up"><span class="ro"><b>02</b></span><h3>Por dentro</h3><p>Cache e camadas.</p></div>
+    <div class="card hi" data-anim="up"><span class="ro"><b>03</b></span><h3>Funcionamento</h3><p>Provedores, roteamento e o caminho de uma requisição.</p></div>
+    <div class="card" data-anim="up"><span class="ro"><b>04</b></span><h3>Balanço</h3><p>Benefícios e problemas.</p></div>
+  </div>
+</section>
+
+<!-- 3 · O PROBLEMA -->
+<section class="slide" data-min="1.5" data-title="O problema: distância"
+  data-notes="Falar o número devagar: mais da metade das visitas vai embora depois de 3 segundos.
+Fala: a 'nuvem' é física: fibra, roteadores, cabos submarinos. Cada salto (hop) soma atraso.
+Fala: exemplo do servidor nos EUA e do usuário no Brasil.
+Fonte: levantamento do Google com dados de 2016, citado na introdução do capítulo.
+Gancho: 'A saída da indústria foi aproximar o conteúdo de quem assiste.'">
+  <p class="eb"><b>01</b> / O problema</p>
+  <div class="row fill" style="align-items:center;gap:64px">
+    <div class="col" style="flex:none;gap:8px;max-width:420px" data-anim="scale">
+      <span class="big ac" style="font-size:160px;line-height:.9"><span data-count="53" data-decimals="0">53</span>%</span>
+      <span class="ro">das visitas em sites móveis são abandonadas quando a página leva mais de <b>3 s</b> para carregar</span>
+    </div>
+    <div class="col" style="flex:1;gap:18px">
+      <h2 class="t" data-anim="up" style="font-size:36px">A internet não é uma nuvem: é cabo, roteador e distância</h2>
+      <ul class="pts">
+        <li data-anim="left">Cada salto (<i>hop</i>) entre redes soma atraso de processamento e de fila.</li>
+        <li data-anim="left">Servidor nos EUA, usuário no Brasil: milhares de km a cada requisição.</li>
+        <li data-anim="left">Enlace congestionado é <b class="bad">pior</b> ainda em vídeo ao vivo.</li>
+      </ul>
+    </div>
+  </div>
+  <p class="src">Fonte: Google, dados de 2016 (ref. do Cap. 1); Kurose e Ross.</p>
+</section>
+
+<!-- 4 · O QUE É UMA CDN -->
+<section class="slide" data-min="1.75" data-title="O que é uma CDN"
+  data-notes="Apontar a figura: à esquerda tudo sai de um servidor só; à direita, de vários servidores perto do usuário.
+Fala: PoP é o local físico (data center) onde ficam os servidores de borda.
+Fala: a origem continua existindo; a borda guarda cópias.
+Gancho: 'O que faz isso funcionar é o cache.'">
+  <p class="eb"><b>01</b> / A resposta</p>
+  <h2 class="t" data-anim="up">Cópias do conteúdo perto de quem assiste</h2>
+  <div class="row fill" style="gap:32px;align-items:stretch">
+    <figure class="fig" data-anim="fade" style="flex:1.25"><img src="img/cdn_vs_servidor.png" alt="À esquerda, um servidor único atende todos os computadores; à direita, vários servidores distribuídos atendem cada um os computadores próximos." /></figure>
+    <div class="col" style="flex:1;justify-content:center;gap:16px">
+      <div class="card" data-anim="up"><h3>Origem</h3><p>O servidor original, que continua sendo a fonte do conteúdo.</p></div>
+      <div class="card hi" data-anim="up"><h3>PoP (Ponto de Presença)</h3><p>Data center com <b>servidores de borda</b> que guardam cópias e entregam do ponto mais próximo.</p></div>
+    </div>
+  </div>
+  <p class="src">Figura: servidor único × CDN. Kanoha, Wikimedia Commons, CC BY-SA 3.0.</p>
+</section>
+
+<!-- 5 · INTERAÇÃO: CACHE HIT / MISS -->
+<section class="slide" data-min="2.5" data-title="Interação · cache HIT e MISS"
+  data-notes="Fala: azul é HIT (a borda já tem a cópia); vermelho é MISS (a borda busca na origem e guarda).
+Ação: arrastar a taxa de acerto de 50% para 90% e depois 99%, mostrando a origem esvaziar.
+Esperado: em 1 milhão de requisições, chegam à origem 500.000 (50%), 100.000 (90%) e 10.000 (99%).
+Conferido: requisições à origem = (1 − taxa de acerto) × 1.000.000; a animação é ilustrativa.
+Gancho: 'Uma borda sozinha não basta: a CDN se organiza em camadas.'">
+  <div class="row" style="justify-content:space-between;align-items:flex-start">
+    <p class="eb"><b>02</b> / Por dentro: cache</p><span class="sim-tag">simulação</span>
+  </div>
+  <h2 class="t" data-anim="up" style="margin-top:-6px">HIT sai da borda; MISS vai até a origem</h2>
+  <div class="row fill" style="gap:28px">
+    <div class="card" style="flex:none;padding:16px;justify-content:center" data-anim="scale">
+      <canvas id="cacheCv" class="cv" aria-label="Requisições saem dos usuários para a borda; HITs voltam direto, MISSes seguem até a origem."></canvas>
+    </div>
+    <div class="col fill" style="gap:16px" data-anim="left">
+      <label class="ctl">Taxa de acerto do cache<output id="hOut">90%</output><input id="hit" type="range" min="0" max="99" step="1" value="90"></label>
+      <div class="card hi" style="gap:6px">
+        <span class="ro">chegam à origem, a cada 1 milhão</span>
+        <span class="v" id="oOut" style="font:700 52px/1 var(--font-display)">100.000</span>
+        <div class="metric hi"><div class="bar"><i id="oBar" style="width:10%"></i></div></div>
+      </div>
+      <p class="ro muted" style="margin:0">taxa = HITs / (HITs + MISSes)</p>
+      <p class="msg" id="hMsg" hidden></p>
+    </div>
+  </div>
+</section>
+
+<!-- 6 · CAMADAS / ORIGIN SHIELD -->
+<section class="slide" data-min="1.5" data-title="Camadas e Origin Shield"
+  data-notes="Fala: sem hierarquia, um conteúdo popular que expira em muitas bordas faz todas buscarem na origem ao mesmo tempo.
+Fala: caches regionais ficam no meio; o Origin Shield é uma camada única antes da origem.
+Fala: pedidos iguais viram uma requisição só (request collapsing).
+Fonte: documentação da Amazon CloudFront, citada no capítulo.
+Gancho: 'E onde ficam fisicamente esses servidores?'">
+  <p class="eb"><b>02</b> / Por dentro: camadas</p>
+  <h2 class="t" data-anim="up">Camadas que protegem a origem</h2>
+  <div class="row fill" style="gap:28px">
+    <figure class="fig" data-anim="fade" style="flex:1.3"><img src="img/originshield2.png" alt="Diagrama da Amazon CloudFront: usuários, locais de borda, caches regionais, Origin Shield e a origem." /></figure>
+    <ul class="pts" style="flex:1;justify-content:center">
+      <li data-anim="left"><b>Caches regionais</b> entre a borda e a origem.</li>
+      <li data-anim="left"><b>Origin Shield</b>: um único ponto antes da origem.</li>
+      <li data-anim="left">Pedidos iguais pelo mesmo arquivo viram <span class="hl">uma requisição só</span>.</li>
+    </ul>
+  </div>
+  <p class="src">Figura: distribuição em níveis com Origin Shield. Amazon Web Services (documentação CloudFront).</p>
+</section>
+
+<!-- 7 · ONDE FICAM OS SERVIDORES -->
+<section class="slide" data-min="1.75" data-title="Provedores e posicionamento"
+  data-notes="Fala: a internet é uma hierarquia de provedores: nível 1, regionais e de acesso (última milha).
+Fala: a CDN encurta o caminho entrando no provedor de acesso ou ficando nos IXPs, os pontos de troca de tráfego.
+Fala: na figura, à esquerda, Enter Deep com servidores espalhados; à direita, Bring Home com um cluster grande no IXP.
+Pergunta: 'Qual filosofia é melhor?' → depende; a Netflix usa as duas.
+Gancho: 'E como o usuário chega ao PoP certo?'">
+  <p class="eb"><b>03</b> / Funcionamento: onde ficam</p>
+  <h2 class="t" data-anim="up">Dentro do provedor ou no ponto de troca</h2>
+  <div class="row fill" style="gap:24px">
+    <div class="col" style="flex:1;gap:16px">
+      <div class="card" data-anim="up"><span class="chip">Enter Deep · ex.: Akamai</span><h3>Muitos clusters pequenos</h3><p>Dentro das redes dos provedores de acesso. Mais perto do usuário, mas são milhares de locais para manter.</p></div>
+      <div class="card" data-anim="up"><span class="chip">Bring Home · ex.: Limelight</span><h3>Poucos clusters grandes</h3><p>Nos IXPs, onde as redes trocam tráfego. Manutenção mais simples, latência um pouco maior.</p></div>
+    </div>
+    <figure class="fig" data-anim="fade" style="flex:.9;padding:0"><img src="img/enter_deep_bring_home.jpg" alt="Dois mapas do mesmo país: à esquerda, muitos servidores pequenos espalhados junto aos provedores (Enter Deep); à direita, um único cluster grande num ponto de troca (Bring Home)." style="width:100%;height:100%;object-fit:contain;max-width:none;max-height:none;background:#fff" /></figure>
+  </div>
+  <p class="closer" data-anim="up" style="font-size:26px;line-height:32px;max-width:none;margin-top:0">Na prática as redes misturam as duas: a <span class="hl">Netflix</span> está nos IXPs e dentro dos provedores.</p>
+  <p class="src" style="margin-top:0">Figura: à esquerda, Enter Deep (muitos servidores perto dos usuários); à direita, Bring Home (um cluster grande no ponto de troca).</p>
+</section>
+
+<!-- 8 · ROTEAMENTO -->
+<section class="slide" data-min="1.5" data-title="Roteamento: DNS × Anycast"
+  data-notes="Fala: o objetivo é mandar cada usuário ao PoP certo, e não devolver o mesmo IP para o mundo inteiro.
+Fala: DNS dá controle fino, mas depende do DNS local do usuário e do TTL.
+Fala: Anycast: vários PoPs anunciam o mesmo IP pelo BGP; se um cai, o tráfego vai para o vizinho. Volta no capítulo de segurança, contra DDoS.
+Pergunta: 'Dentro do PoP, quem escolhe o servidor?' → balanceador com hashing consistente e verificações de saúde.
+Gancho: 'Juntando tudo: o caminho de uma requisição.'">
+  <p class="eb"><b>03</b> / Funcionamento: roteamento</p>
+  <h2 class="t" data-anim="up">Duas formas de achar o PoP certo</h2>
+  <table class="cmp" data-anim="up" style="margin-top:8px">
+    <tr><th></th><th>Como escolhe</th><th>Ponto forte</th><th>Ponto fraco</th></tr>
+    <tr><td><b>DNS</b></td><td>O domínio aponta (CNAME) para o DNS da CDN, que devolve o IP do PoP</td><td>Controle fino da carga</td><td>Depende do DNS local e do TTL</td></tr>
+    <tr class="us"><td>Anycast</td><td>Vários PoPs anunciam o mesmo IP pelo BGP</td><td class="ac">PoP fora do ar: o tráfego vai sozinho para o vizinho</td><td>O BGP não sabe se o servidor está sobrecarregado</td></tr>
+  </table>
+  <p class="lead" data-anim="fade" style="max-width:none">Dentro do PoP, um balanceador com <b>hashing consistente</b> manda a mesma URL sempre para a mesma máquina, e <b>verificações de saúde</b> tiram do ar quem falha.</p>
+</section>
+
+<!-- 9 · FLUXO DE UMA REQUISIÇÃO -->
+<section class="slide" data-min="1.25" data-title="O caminho de uma requisição"
+  data-notes="Percorrer da esquerda para a direita, uma etapa por frase.
+Fala: a etapa 4 é onde entra o HTTP/3 (QUIC): menos idas e voltas para abrir a conexão.
+Fala: destacar a etapa 5, que é o que vimos na simulação de cache e nas camadas.
+Gancho: 'Então, o balanço: o que ganhamos e o que pode dar errado.'">
+  <p class="eb"><b>03</b> / Funcionamento: requisição</p>
+  <h2 class="t" data-anim="up">Do clique ao vídeo, em cinco passos</h2>
+  <div class="pipe" style="margin-top:16px">
+    <div class="st" data-anim="up"><span class="k">1</span><h3>DNS local</h3><p>O navegador pergunta pelo domínio.</p></div>
+    <div class="ar"><i></i></div>
+    <div class="st" data-anim="up"><span class="k">2</span><h3>CNAME</h3><p>O domínio aponta para a CDN.</p></div>
+    <div class="ar"><i></i></div>
+    <div class="st" data-anim="up"><span class="k">3</span><h3>Escolha do PoP</h3><p>Por DNS ou Anycast.</p></div>
+    <div class="ar"><i></i></div>
+    <div class="st" data-anim="up"><span class="k">4</span><h3>Conexão</h3><p>TLS e, se possível, HTTP/3.</p></div>
+    <div class="ar"><i></i></div>
+    <div class="st on" data-anim="up"><span class="k">5</span><h3>Cache</h3><p>HIT entrega na hora. MISS busca, guarda e entrega.</p></div>
+  </div>
+  <p class="closer" data-anim="fade" style="max-width:none;margin:36px 0 auto">Num HIT, a origem <span class="hl">nem fica sabendo</span> do pedido.</p>
+</section>
+
+<!-- 10 · BENEFÍCIOS E PROBLEMAS -->
+<section class="slide" data-min="1.75" data-title="Benefícios e problemas"
+  data-notes="Fala: os três ganhos: latência, custo na origem e capacidade de aguentar picos (Copa, reality, Black Friday).
+Fala: os três problemas: cópia desatualizada, cache stampede e dependência de poucos provedores.
+Fala: para consistência, TTL curto, validação (ETag, 304) e purge, que apaga um arquivo de todos os PoPs na hora.
+Pergunta: 'O que é cache stampede?' → conteúdo popular expira e todas as requisições vão juntas à origem; o Origin Shield e o stale-while-revalidate ajudam.
+Gancho: 'Voltando à pergunta do começo.'">
+  <p class="eb"><b>04</b> / Balanço</p>
+  <h2 class="t" data-anim="up">O mesmo cache que acelera pode atrapalhar</h2>
+  <div class="g2 mid" style="margin-top:4px">
+    <div class="card" data-anim="up" style="gap:14px"><span class="chip" style="align-self:flex-start">Benefícios</span>
+      <ul class="pts">
+        <li><b>Latência menor</b>: o conteúdo sai de um PoP próximo.</li>
+        <li><b>Origem aliviada</b>: cada HIT é um pedido a menos para pagar.</li>
+        <li><b>Aguenta picos</b>: a carga se divide; um PoP fora não derruba tudo.</li>
+      </ul></div>
+    <div class="card" data-anim="up" style="gap:14px"><span class="chip" style="align-self:flex-start">Problemas</span>
+      <ul class="pts">
+        <li><b>Consistência</b>: cópia velha em milhares de PoPs (TTL, validação e <i>purge</i>).</li>
+        <li><b class="bad">Cache stampede</b>: tudo expira e a origem leva a avalanche.</li>
+        <li><b>Dependência</b>: uma falha num grande provedor atinge muitos sites.</li>
+      </ul></div>
+  </div>
+</section>
+
+<!-- 11 · FECHAMENTO EM ECO -->
+<section class="slide inverse" data-min="0.5" data-title="Fechamento"
+  data-notes="Pausa: deixar os pontos chegarem aos PoPs antes de falar.
+Fala: a frase do slide responde à pergunta da capa.
+Fala: 'Obrigado.' Abrir para perguntas.">
+  <canvas id="sceneEcho" class="bg-canvas" aria-label="Pontos espalhados se juntam em vários PoPs, cada um perto de um grupo de usuários."></canvas>
+  <div class="over">
+    <p class="eb" data-anim="fade"><b>Capítulo 1</b> / CDN</p>
+    <h2 class="big" data-anim="up" style="margin-top:auto;font-size:58px;line-height:1.05;max-width:640px">Milhões assistem ao mesmo tempo porque o conteúdo já está <span class="hl">perto de cada um</span>.</h2>
+    <p class="ro muted" data-anim="fade" style="margin:10px 0 0">Obrigado · perguntas</p>
+    <div class="people" data-anim="fade" style="margin-top:14px;max-width:640px"><span><i>BC</i>Bernardo Costa</span><span><i>AR</i>Alice Ribeiro</span><span><i>LM</i>Leonardo Marins</span><span><i>RR</i>Rafaella Romano</span><span><i>BA</i>Bruna Araújo</span></div>
+  </div>
+</section>
+
+</div></div>
+
+<div id="hud">
+  <button id="bPlay" title="Iniciar/pausar (T)">▶</button>
+  <button id="bReset" title="Zerar (R duas vezes)">↺</button>
+  <span id="clock">00:00 / 00:00</span>
+  <span id="pace">parado</span>
+  <span id="bud" title="Orçamento do slide"><i></i></span>
+  <div id="prog"></div>
+  <span id="count">1/1</span>
+  <button id="bNotes" title="Cards de roteiro (N)">Notas</button>
+  <button id="bPresenter" title="Modo apresentador (S)">Apresentador</button>
+  <button id="bTheme" title="Tema (D)">Tema</button>
+  <button id="bPdf" title="Exportar PDF (P)">PDF</button>
+  <button id="bKeys" title="Atalhos (?)">?</button>
+</div>
+<div id="notes" class="panel" role="dialog" aria-label="Notas do apresentador"></div>
+<div id="keys" class="panel" role="dialog" aria-label="Atalhos">
+  <h4 style="font:800 22px/28px var(--font-display);margin:0">Atalhos</h4>
+  <dl>
+    <dt>← → Espaço</dt><dd>navegar (PageUp/PageDown, Home/End)</dd>
+    <dt>T</dt><dd>iniciar/pausar cronômetro</dd>
+    <dt>R R</dt><dd>zerar cronômetro</dd>
+    <dt>N</dt><dd>cards de roteiro do slide</dd>
+    <dt>S</dt><dd>janela do apresentador (sincronizada)</dd>
+    <dt>V</dt><dd>tocar/pausar o vídeo do slide</dd>
+    <dt>D</dt><dd>tema claro/escuro</dd>
+    <dt>F</dt><dd>tela cheia</dd>
+    <dt>P</dt><dd>exportar PDF com keyframes</dd>
+    <dt>?</dt><dd>esta tela · Esc fecha</dd>
+  </dl>
+  <p class="tbd" id="tbdAll" hidden></p>
+</div>
+<div id="flash"></div>
+<div id="print-root"></div>
+
+<script>
+(() => {
+/* ===================== CONFIGURAÇÃO ===================== */
+const LABELS = { stopped:'parado', onTime:'no ritmo', late:'atrasado', early:'adiantado', noNotes:'(sem notas)', next:'próximo', tbd:'a confirmar' };
+/* Prefixos das linhas de data-notes que viram cards com rótulo; o resto vira "Fala". */
+const NOTE_KINDS = [
+  { re:/^(fala|say):\s*/i,                          cls:'say',  label:'Fala' },
+  { re:/^(ação|acao|action):\s*/i,                  cls:'do',   label:'Ação' },
+  { re:/^(gancho|hook|transição|transicao):\s*/i,   cls:'hook', label:'Gancho' },
+  { re:/^(pausa|cena|direção|direcao):\s*/i,        cls:'dir',  label:'Direção' },
+  { re:/^(esperado|expected):\s*/i,                 cls:'expect', label:'Esperado' },
+  { re:/^(pergunta|pergunta provável|q):\s*/i,      cls:'q',    label:'Pergunta provável' },
+  { re:/^(a confirmar|confirmar|todo):\s*/i,        cls:'warn', label:'A confirmar' },
+  { re:/^(atenção|atencao):\s*/i,                   cls:'warn', label:'Atenção' },
+  { re:/^(conferido|fonte):\s*/i,                   cls:'ok',   label:'Conferido' },
+];
+const fmtNum=(x,d=1)=>x.toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
+const TBD_RE=/\[[^\[\]\n]{1,40}\]/g;   // [97%] = número ainda não confirmado
+
+/* ===================== ENGINE ===================== */
+const slides=[...document.querySelectorAll('.slide')], N=slides.length;
+const mins=slides.map(s=>parseFloat(s.dataset.min||'1'));
+const start=mins.map((_,i)=>mins.slice(0,i).reduce((a,b)=>a+b,0)), total=mins.reduce((a,b)=>a+b,0);
+const TOL=Math.max(5,total*60*0.05);            // tolerância do ritmo: 5% do total, mínimo 5 s
+const $=s=>document.querySelector(s);
+const stage=$('#stage'), vp=$('#viewport');
+const params=(()=>{try{return new URLSearchParams(location.search)}catch(_){return new URLSearchParams()}})();
+const PRESENTER=params.has('presenter');
+const STILL=params.has('still')||matchMedia('(prefers-reduced-motion: reduce)').matches;  // capturas e movimento reduzido
+if(PRESENTER) document.body.classList.add('presenter');
+if(STILL) document.body.classList.add('still');
+let cur=0;
+
+/* ganchos por slide: vários por slide (cena + vídeo + demo) */
+const hooks={};
+const addHook=(i,h)=>{ if(i>=0) (hooks[i]=hooks[i]||[]).push(h) };
+const runHook=(i,name)=>(hooks[i]||[]).forEach(h=>{ try{ h[name]?.() }catch(e){ console.error(e) } });
+const keyframesOf=i=>(hooks[i]||[]).flatMap(h=>h.keyframes||[]);
+const idx=sel=>slides.indexOf(document.querySelector(sel).closest('.slide'));
+
+/* escala + sangria: quanto da lateral a tela mostra além do palco (em px de palco) */
+const BX=640; let bleed=0;
+const fit=()=>{ const s=Math.min(vp.clientWidth/1280,vp.clientHeight/720); stage.style.transform=`scale(${s})`;
+  bleed=Math.min(BX,Math.max(0,(vp.clientWidth/s-1280)/2)); runHook(cur,'redraw') };
+addEventListener('resize',fit);
+const fmt=s=>{s=Math.max(0,Math.round(s));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
+const flash=(t,ms=1600)=>{const f=$('#flash');f.textContent=t;f.style.display='block';clearTimeout(flash._t);flash._t=setTimeout(()=>f.style.display='none',ms)};
+const isDark=()=>{const t=document.documentElement.dataset.theme;return t==='dark'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches)};
+const tok=(el,n)=>getComputedStyle(el).getPropertyValue(n).trim();   // lê o token no escopo do elemento (.inverse incluso)
+
+/* fundo da página = fundo do slide ativo (divisores e slides escuros ocupam a tela toda) */
+const paintBleed=()=>{ document.body.style.backgroundColor=getComputedStyle(slides[cur]).backgroundColor };
+
+/* logos claro/escuro conforme o fundo efetivo */
+function paintLogos(){ const d=isDark();
+  document.querySelectorAll('[data-logo]').forEach(el=>{ const name=el.dataset.logo||'main', onDark=d||el.closest('.inverse,.divider');
+    const t=$(`#logo-${name}-${onDark?'escuro':'claro'}`)||$(`#logo-${name}-claro`); el.innerHTML=t?t.innerHTML:''; }); }
+const onTheme=()=>{ paintLogos(); paintBleed(); runHook(cur,'redraw') };
+new MutationObserver(onTheme).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+try{ matchMedia('(prefers-color-scheme: dark)').addEventListener('change',onTheme) }catch(_){}
+
+/* índices de cascata, sangria, divisores e rodapé */
+slides.forEach(s=>{ s.querySelectorAll('[data-anim]').forEach((el,i)=>el.style.setProperty('--i',i));
+  s.querySelectorAll('.pipe .ar i').forEach((el,i)=>el.style.setProperty('--i',i));
+  if(s.querySelector('.bg-canvas,.curvas')) s.classList.add('bleed'); });
+const B=document.body.dataset, dividers=slides.filter(s=>s.classList.contains('divider'));
+slides.forEach((s,i)=>{
+  if(s.classList.contains('divider')){ const k=dividers.indexOf(s);
+    s.insertAdjacentHTML('beforeend',`<div class="steps" aria-hidden="true">${dividers.map((_,j)=>`<i class="${j<k?'on':j===k?'here':''}"></i>`).join('')}</div>`); }
+  else if(i>0&&i<N-1&&!s.classList.contains('cover')&&s.dataset.foot!=='off')
+    s.insertAdjacentHTML('beforeend',`<div class="foot"><span><span class="fico" data-logo="icon"></span><b>${B.author||''}</b> · ${B.event||''} · ${B.topic||''}</span><span>${i+1} / ${N}</span></div>`);
+});
+paintLogos();
+
+/* números a confirmar: [xx] no texto visível do slide */
+const tbd=slides.map(s=>{ const c=s.cloneNode(true); c.querySelectorAll('.foot,script,style,template').forEach(x=>x.remove()); return c.textContent.match(TBD_RE)||[] });
+const tbdTotal=tbd.reduce((a,b)=>a+b.length,0);
+if(tbdTotal){ const p=$('#tbdAll'); p.hidden=false; p.textContent=`${tbdTotal} ${LABELS.tbd} em ${tbd.filter(x=>x.length).length} slides (valores entre colchetes)`;
+  console.warn('Placeholders a confirmar:',tbd.map((x,i)=>x.length?`${i+1}: ${x.join(' ')}`:null).filter(Boolean)); }
+
+/* contadores: [data-count] anima de 0 até o valor ao entrar */
+function countUp(slide){ slide.querySelectorAll('[data-count]').forEach(el=>{
+  const to=parseFloat(el.dataset.count), d=parseInt(el.dataset.decimals||'0',10), dur=1100, t0=Date.now();
+  clearInterval(el._cu);
+  if(STILL||document.body.classList.contains('printing')){el.textContent=fmtNum(to,d);return}
+  /* timer (não rAF): funciona em abas de fundo e em navegadores headless */
+  el._cu=setInterval(()=>{const p=Math.min(1,(Date.now()-t0)/dur), e=1-Math.pow(1-p,3);
+    el.textContent=fmtNum(to*e,d); if(p>=1||!slide.classList.contains('active')){el.textContent=fmtNum(to,d);clearInterval(el._cu)}},30); }); }
+
+/* progresso */
+const prog=$('#prog');
+slides.forEach((s,i)=>{const sp=document.createElement('span');sp.style.flex=Math.max(mins[i],0.05);sp.title=`${i+1}. ${s.dataset.title||''}`;sp.onclick=()=>go(i);prog.appendChild(sp)});
+
+/* cronômetro por relógio de parede: permite sincronizar janelas */
+let running=false, acc=0, since=0, slideStart=0;
+const elapsed=()=>acc+(running?(Date.now()-since)/1000:0);
+function toggleTimer(silent){ if(running){acc=elapsed();running=false}else{since=Date.now();running=true} $('#bPlay').textContent=running?'⏸':'▶'; if(!silent)broadcast() }
+function resetTimer(){ acc=0;since=Date.now();slideStart=0;flash('Cronômetro zerado');broadcast() }
+let resetArm=0; const armReset=msg=>{const n=performance.now();if(n-resetArm<800){resetTimer();resetArm=0}else{resetArm=n;flash(msg,800)}};
+
+function enter(){ const s=slides[cur]; s.classList.remove('leaving'); void s.offsetWidth; s.classList.add('active');
+  runHook(cur,'enter'); countUp(s); slideStart=elapsed(); paintBleed();
+  $('#count').textContent=`${cur+1}/${N}`;
+  [...prog.children].forEach((sp,k)=>{sp.className=k<cur?'done':k===cur?'cur':''});
+  renderNotes(); try{ history.replaceState(null,'',location.search+'#'+(cur+1)); }catch(_){} }
+function go(i,silent){ i=Math.max(0,Math.min(N-1,i)); if(i===cur&&slides[cur].classList.contains('active')){if(!silent)broadcast();return}
+  stage.dataset.dir=i<cur?'back':'fwd';
+  const prev=slides[cur]; runHook(cur,'leave'); prev.classList.remove('active'); prev.classList.add('leaving');
+  setTimeout(()=>prev.classList.remove('leaving'),700);
+  cur=i; enter(); if(!silent)broadcast(); }
+
+/* notas como cards de roteiro */
+function renderNotes(){ const s=slides[cur], nx=slides[cur+1];
+  const lines=(s.dataset.notes||'').split('\n').map(l=>l.trim()).filter(Boolean);
+  const box=$('#notes'); box.innerHTML=`<div class="meta"><span>${cur+1}/${N} · ${fmtNum(mins[cur],2)} min</span><span>início previsto ${fmt(start[cur]*60)}</span></div>
+    <div class="tbd"></div><h4></h4><div class="ncards"></div><div class="next"></div>`;
+  box.querySelector('.tbd').textContent=tbd[cur].length?`⚠ ${LABELS.tbd}: ${tbd[cur].join(' ')}`:'';
+  box.querySelector('h4').textContent=s.dataset.title||'';
+  const list=box.querySelector('.ncards');
+  if(!lines.length) lines.push(LABELS.noNotes);
+  lines.forEach((l,i)=>{ const k=NOTE_KINDS.find(k=>k.re.test(l)); const c=document.createElement('div');
+    c.className='ncard '+(k?k.cls:'say'); c.style.setProperty('--i',i);
+    c.innerHTML=`<span class="lb"></span><div></div>`; c.querySelector('.lb').textContent=k?k.label:'Fala';
+    c.querySelector('div').textContent=k?l.replace(k.re,''):l; list.appendChild(c); });
+  box.querySelector('.next').textContent=`${LABELS.next}: ${nx?nx.dataset.title:'—'}`; }
+
+/* HUD: relógio, ritmo e orçamento do slide */
+setInterval(()=>{ const e=elapsed(), on=e-slideStart, bud=mins[cur]*60;
+  $('#clock').textContent=`${fmt(e)} / ${fmt(total*60)}`;
+  const d=e-(start[cur]*60+Math.min(on,bud)), p=$('#pace');   // >0 atrasado, <0 adiantado
+  if(!running&&e===0){p.textContent=LABELS.stopped;p.className=''}
+  else if(Math.abs(d)<TOL){p.textContent=LABELS.onTime;p.className='ok'}
+  else if(d>0){p.textContent=`${fmt(d)} ${LABELS.late}`;p.className='late'}
+  else {p.textContent=`${fmt(-d)} ${LABELS.early}`;p.className='early'}
+  const b=$('#bud'); b.querySelector('i').style.width=(bud?Math.min(100,on/bud*100):100)+'%'; b.classList.toggle('over',bud>0&&on>bud);
+},250);
+
+/* sincronização entre a janela do público e a do apresentador */
+let chan=null; try{ chan=new BroadcastChannel('deck:'+location.pathname); }catch(_){}
+function broadcast(){ try{ chan?.postMessage({cur,acc:elapsed(),running,at:Date.now(),slideStart}); }catch(_){} }
+if(chan) chan.onmessage=({data:m})=>{ if(!m) return; if(m.hello){broadcast();return}
+  acc=m.acc+(m.running?(Date.now()-m.at)/1000:0); running=m.running; since=Date.now(); $('#bPlay').textContent=running?'⏸':'▶';
+  go(m.cur,true); slideStart=m.slideStart; };
+try{ chan?.postMessage({hello:true}); }catch(_){}
+function openPresenter(){ try{ const u=new URL(location.href); u.searchParams.set('presenter','1');
+  const w=window.open(u.toString(),'deck-presenter','width=1280,height=760'); if(!w) flash('Pop-up bloqueado: libere para abrir o apresentador'); }
+  catch(_){ flash('Janela do apresentador indisponível aqui') } }
+
+/* ===================== CENAS EM CANVAS ===================== */
+/* scene('#id',{draw(c,s), duration, loop, still, label}): roda só com o slide ativo, para ao sair,
+   redesenha ao trocar tema/tamanho e vira keyframe no PDF. s = {t:0..1, time, step, bleed, el}.
+   O canvas cobre x de -640 a 1920 (coordenadas do palco); desenhe a sangria só até s.bleed. */
+function scene(sel,{draw,duration=0,loop=false,still=null,label='estado final'}){
+  const cv=$(sel), i=slides.indexOf(cv.closest('.slide')); let c=null, raf=0, on=false, t0=0, st={t:0,time:0};
+  const ctx=()=>{ if(c) return c; const dpr=Math.min(2,devicePixelRatio||1); cv.width=(1280+2*BX)*dpr; cv.height=720*dpr;
+    c=cv.getContext('2d'); c.setTransform(dpr,0,0,dpr,BX*dpr,0); return c };
+  const paint=step=>draw(ctx(),{...st,step,bleed,el:cv});
+  const tick=now=>{ if(!on) return; st.time=(now-t0)/1000; st.t=duration?Math.min(1,st.time/duration):0; paint(true);
+    if(loop||st.t<1) raf=requestAnimationFrame(tick); else on=false };
+  const final=()=>{ on=false; cancelAnimationFrame(raf); st={t:1,time:duration}; still?still(ctx(),{...st,step:false,bleed,el:cv}):paint(false) };
+  addHook(i,{ enter:()=>{ cancelAnimationFrame(raf); if(STILL||document.body.classList.contains('printing')){final();return}
+      on=true; t0=performance.now(); st={t:0,time:0}; raf=requestAnimationFrame(tick) },
+    leave:()=>{ on=false; cancelAnimationFrame(raf) },
+    redraw:()=>{ if(c&&!on) paint(false) },
+    keyframes:[{label,apply:final}] });
+}
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const ease=t=>t<0?0:t>1?1:1-Math.pow(1-t,3);
+
+const clear=(c,s,color)=>{ c.fillStyle=color; c.fillRect(-BX,0,1280+2*BX,720) };
+const visible=(x,s)=>x>=-s.bleed-20&&x<=1280+s.bleed+20;
+
+/* ===================== VÍDEO ===================== */
+/* Todo .vid: toca ao entrar (o clique/tecla do apresentador conta como gesto: sai com som),
+   pausa ao sair, V/clique alterna, arrastar arquivo carrega, data-pdf-at="s" escolhe o quadro do PDF. */
+const vids={};
+document.querySelectorAll('.vid').forEach(box=>{ const v=box.querySelector('video'), i=slides.indexOf(box.closest('.slide'));
+  const isReady=()=>box.classList.contains('ready');
+  const ready=()=>{ box.classList.add('ready'); if(cur===i&&v.paused&&!STILL&&!document.body.classList.contains('printing')) v.play().catch(()=>{}) };
+  v.addEventListener('loadeddata',ready); v.addEventListener('error',()=>box.classList.remove('ready')); if(v.readyState>=2) ready();
+  const toggle=()=>{ if(!isReady()) return; v.paused?v.play().catch(()=>{}):v.pause() };
+  box.addEventListener('click',toggle); vids[i]=toggle;
+  box.addEventListener('dragover',e=>{e.preventDefault();box.classList.add('drag')});
+  box.addEventListener('dragleave',()=>box.classList.remove('drag'));
+  box.addEventListener('drop',e=>{ e.preventDefault(); box.classList.remove('drag');
+    const f=[...(e.dataTransfer?.files||[])].find(x=>x.type.startsWith('video/')); if(!f){flash('Arraste um arquivo de vídeo');return}
+    v.src=URL.createObjectURL(f); v.load(); flash('Vídeo carregado: '+f.name) });
+  const at=parseFloat(box.dataset.pdfAt);
+  addHook(i,{ enter:()=>{ if(isReady()&&!STILL&&!document.body.classList.contains('printing')) v.play().catch(()=>{}) }, leave:()=>v.pause(),
+    keyframes:isFinite(at)?[{label:'quadro do vídeo',apply:async()=>{ if(!isReady()) return; v.pause();
+      const seeked=new Promise(r=>v.addEventListener('seeked',r,{once:true})); v.currentTime=at;
+      await Promise.race([seeked,new Promise(r=>setTimeout(r,2500))]);
+      /* depois do seek o quadro pode ainda não estar decodificado (readyState < 2) */
+      for(let k=0;k<20&&v.readyState<2;k++) await new Promise(r=>setTimeout(r,50));
+      if(v.readyState<2){ const m=v.muted; v.muted=true;   /* força a decodificação: toca mudo um instante */
+        try{ await Promise.race([v.play(),new Promise(r=>setTimeout(r,800))]); }catch(_){}
+        for(let k=0;k<20&&v.readyState<2;k++) await new Promise(r=>setTimeout(r,50)); v.pause(); v.muted=m; } }}]:[] });
+});
+addEventListener('dragover',e=>e.preventDefault()); addEventListener('drop',e=>e.preventDefault());   // soltar fora não sai do deck
+
+/* painéis, tema, tela cheia, teclado */
+const panel=id=>{const p=$(id);const o=!p.classList.contains('open');document.querySelectorAll('.panel').forEach(x=>x.classList.remove('open'));p.classList.toggle('open',o)};
+const theme=()=>{document.documentElement.dataset.theme=isDark()?'light':'dark'};
+const full=()=>{ try{ const r=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen(); r?.catch?.(()=>flash('Tela cheia bloqueada aqui')); }catch(_){ flash('Tela cheia bloqueada aqui') } };
+addEventListener('keydown',e=>{
+  if(e.target.closest?.('input,textarea,select')&&e.target.type!=='range') return;
+  if(e.metaKey||e.ctrlKey||e.altKey) return;
+  const k=e.key;
+  if(['ArrowRight','PageDown',' '].includes(k)){e.preventDefault();go(cur+1)}
+  else if(['ArrowLeft','PageUp'].includes(k)){e.preventDefault();go(cur-1)}
+  else if(k==='Home')go(0); else if(k==='End')go(N-1);
+  else if(k==='t'||k==='T')toggleTimer();
+  else if(k==='r'||k==='R')armReset('R de novo para zerar');
+  else if(k==='n'||k==='N')panel('#notes');
+  else if(k==='s'||k==='S')openPresenter();
+  else if(k==='v'||k==='V')vids[cur]?.();
+  else if(k==='f'||k==='F')full();
+  else if(k==='d'||k==='D')theme();
+  else if(k==='p'||k==='P')exportPDF();
+  else if(k==='?')panel('#keys');
+  else if(k==='Escape')document.querySelectorAll('.panel').forEach(x=>x.classList.remove('open'));
+});
+addEventListener('pointerup',e=>{ if(e.target.type==='range') setTimeout(()=>e.target.blur(),0) });
+$('#bPlay').onclick=()=>toggleTimer(); $('#bReset').onclick=()=>armReset('Clique de novo para zerar');
+$('#bNotes').onclick=()=>panel('#notes'); $('#bKeys').onclick=()=>panel('#keys'); $('#bTheme').onclick=theme;
+$('#bPdf').onclick=()=>exportPDF(); $('#bPresenter').onclick=openPresenter;
+document.querySelectorAll('#hud button').forEach(b=>b.addEventListener('click',()=>b.blur()));
+
+
+/* ===================== CENAS EM CANVAS DO DECK ===================== */
+const isStill=()=>STILL||document.body.classList.contains('printing');
+function cardScene(sel,{W,H,draw,stillT=6,keyframes=[]}){
+  const cv=$(sel), i=slides.indexOf(cv.closest('.slide')); let c=null,raf=0,on=false,t0=0;
+  cv.style.width=W+'px'; cv.style.height=H+'px';
+  const ctx=()=>{ if(c) return c; const d=Math.min(2,devicePixelRatio||1); cv.width=W*d; cv.height=H*d; c=cv.getContext('2d'); c.setTransform(d,0,0,d,0,0); return c };
+  const tick=now=>{ if(!on) return; draw(ctx(),(now-t0)/1000,cv); raf=requestAnimationFrame(tick) };
+  const paintStill=()=>draw(ctx(),stillT,cv);
+  addHook(i,{ enter:()=>{ cancelAnimationFrame(raf); if(isStill()){ on=false; paintStill(); return } on=true; t0=performance.now(); raf=requestAnimationFrame(tick) },
+    leave:()=>{ on=false; cancelAnimationFrame(raf) },
+    redraw:()=>{ if(!on) paintStill() },
+    keyframes:keyframes.map(k=>({label:k.label,wait:k.wait,apply:()=>{ on=false; cancelAnimationFrame(raf); k.apply(); paintStill() }})) });
+  return { paintStill, get on(){return on} };
+}
+const hash01=k=>mulberry32(k*2654435761>>>0)();
+
+/* ===================== CDN · INTERAÇÃO: cache HIT/MISS ===================== */
+/* Valor calculado: requisições à origem = (1 − taxa) × 1.000.000. A animação é ilustrativa:
+   cada bolinha é uma requisição; a decisão HIT/MISS usa um sorteio fixo por bolinha (semente). */
+const cache={h:90};
+const CW=600, CH=330, U=[{x:52,y:70},{x:52,y:165},{x:52,y:260}], E={x:300,y:165}, O={x:548,y:165};
+const RATE=9, SPEED=250;
+const seg=(a,b)=>Math.hypot(b.x-a.x,b.y-a.y);
+function along(path,d){ for(let k=0;k<path.length-1;k++){ const L=seg(path[k],path[k+1]); if(d<=L){ const f=d/L; return {x:path[k].x+(path[k+1].x-path[k].x)*f,y:path[k].y+(path[k+1].y-path[k].y)*f} } d-=L } return null }
+function drawCache(c,t,cv){
+  const tk=n=>tok(cv,n); c.clearRect(0,0,CW,CH);
+  c.lineWidth=2; c.strokeStyle=tk('--surface-2'); c.beginPath();
+  U.forEach(u=>{c.moveTo(u.x,u.y);c.lineTo(E.x,E.y)}); c.moveTo(E.x,E.y); c.lineTo(O.x,O.y); c.stroke();
+  /* origem: fica mais vermelha quanto mais MISS chega */
+  const miss=1-cache.h/100;
+  c.fillStyle=tk('--surface-2'); c.beginPath(); c.roundRect(O.x-36,O.y-36,72,72,10); c.fill();
+  c.globalAlpha=Math.min(1,miss*1.6); c.fillStyle=tk('--alert'); c.beginPath(); c.roundRect(O.x-36,O.y-36,72,72,10); c.fill(); c.globalAlpha=1;
+  c.fillStyle=tk('--deep'); c.beginPath(); c.roundRect(E.x-40,E.y-40,80,80,12); c.fill();
+  c.fillStyle=tk('--text-muted'); U.forEach(u=>{c.beginPath();c.arc(u.x,u.y,15,0,Math.PI*2);c.fill()});
+  c.font='600 14px Inter,system-ui,sans-serif'; c.textAlign='center'; c.fillStyle=tk('--text');
+  c.fillText('usuários',U[2].x,U[2].y+40); c.fillText('borda (PoP)',E.x,E.y+64); c.fillText('origem',O.x,O.y+60);
+  /* requisições: função pura de t (mesmo quadro no PDF e nas capturas) */
+  const maxLife=2*(seg(U[0],E)+seg(E,O))/SPEED+.2, k0=Math.max(0,Math.floor((t-maxLife)*RATE)), k1=Math.floor(t*RATE);
+  const hitC=tk('--brand'), missC=tk('--alert');
+  for(let k=k0;k<=k1;k++){ const age=t-k/RATE; if(age<0) continue;
+    const u=U[k%3], isMiss=hash01(k+1)<miss, path=isMiss?[u,E,O,E,u]:[u,E,u];
+    const p=along(path,age*SPEED); if(!p) continue;
+    c.fillStyle=isMiss?missC:hitC; c.beginPath(); c.arc(p.x,p.y,4.5,0,Math.PI*2); c.fill(); }
+  c.font='700 12px Inter,system-ui,sans-serif'; c.textAlign='left';
+  c.fillStyle=hitC; c.fillText('● HIT',E.x-40,24); c.fillStyle=missC; c.fillText('● MISS',E.x+18,24);
+}
+const cacheScene=cardScene('#cacheCv',{W:CW,H:CH,draw:drawCache,stillT:5.2,keyframes:[
+  {label:'taxa 50%: 500.000 na origem',apply:()=>setHit(50)},
+  {label:'taxa 90%: 100.000 na origem',apply:()=>setHit(90)},
+  {label:'taxa 99%: 10.000 na origem',apply:()=>setHit(99)} ]});
+function setHit(v){ cache.h=+v; $('#hit').value=v; $('#hOut').textContent=v+'%';
+  const o=Math.round((100-cache.h)/100*1e6); $('#oOut').textContent=o.toLocaleString('pt-BR'); $('#oBar').style.width=(100-cache.h)+'%';
+  const m=$('#hMsg'); if(cache.h<=50){m.hidden=false;m.textContent='Com metade de MISS, a origem ainda recebe meio milhão de pedidos: a CDN vira só mais um salto.'} else m.hidden=true;
+  if(!cacheScene.on) cacheScene.paintStill(); }
+$('#hit').addEventListener('input',e=>setHit(e.target.value));
+addHook(idx('#cacheCv'),{enter:()=>setHit(90)});
+setHit(90);
+
+/* ===================== CDN · FECHAMENTO: os pontos chegam aos PoPs ===================== */
+const POPS=[{x:820,y:170},{x:1010,y:320},{x:1190,y:150},{x:880,y:500},{x:1130,y:560},{x:1400,y:340},{x:1580,y:130},{x:1640,y:560},{x:-260,y:180},{x:-420,y:520}];
+const NE=1800, EP={ox:new Float32Array(NE),oy:new Float32Array(NE),tx:new Float32Array(NE),ty:new Float32Array(NE),d:new Float32Array(NE)};
+(()=>{ const r=mulberry32(7); for(let i=0;i<NE;i++){ const x=r()*(1280+2*BX)-BX, y=r()*720; EP.ox[i]=x; EP.oy[i]=y; EP.d[i]=r()*.4;
+  let best=0,bd=1e9; POPS.forEach((p,j)=>{const d=Math.hypot(p.x-x,p.y-y); if(d<bd){bd=d;best=j}});
+  const a=r()*Math.PI*2, rad=Math.sqrt(r())*30; EP.tx[i]=POPS[best].x+Math.cos(a)*rad; EP.ty[i]=POPS[best].y+Math.sin(a)*rad } })();
+scene('#sceneEcho',{duration:3,label:'cada usuário servido pelo PoP mais próximo',draw:(c,s)=>{
+  clear(c,s,tok(s.el,'--ink')); const e0=ease(s.t);
+  c.strokeStyle=tok(s.el,'--pop'); c.lineWidth=2; c.globalAlpha=e0;
+  POPS.forEach(p=>{ if(!visible(p.x,s)) return; c.beginPath(); c.arc(p.x,p.y,38,0,Math.PI*2); c.stroke() }); c.globalAlpha=1;
+  c.fillStyle=tok(s.el,'--brand');
+  for(let i=0;i<NE;i++){ const e=ease((s.t-EP.d[i])/.6), x=EP.ox[i]+(EP.tx[i]-EP.ox[i])*e, y=EP.oy[i]+(EP.ty[i]-EP.oy[i])*e;
+    if(!visible(x,s)) continue; c.globalAlpha=(x<680?.25:.5)+.5*e; c.fillRect(x,y,2,2) } c.globalAlpha=1 }});
+
+/* ===================== PDF COM KEYFRAMES ===================== */
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+/* esperas com teto: rAF e img.decode() podem não resolver em aba de fundo, headless ou Playwright */
+const capped=(p,ms)=>Promise.race([p,sleep(ms)]);
+const frames=(n=2)=>capped(new Promise(r=>{const f=k=>k?requestAnimationFrame(()=>f(k-1)):r();f(n)}),120);
+function snapshot(slide,tag){ const page=document.createElement('div');page.className='print-page';
+  const clone=slide.cloneNode(true);clone.classList.add('active');clone.classList.remove('leaving');
+  slide.querySelectorAll('[data-count]').forEach((el,k)=>{clone.querySelectorAll('[data-count]')[k].textContent=fmtNum(parseFloat(el.dataset.count),parseInt(el.dataset.decimals||'0',10))});
+  const src=slide.querySelectorAll('canvas'),dst=clone.querySelectorAll('canvas');
+  src.forEach((c,k)=>{const img=new Image();img.src=c.toDataURL('image/png');img.className=c.className;img.style.cssText=c.style.cssText;dst[k].replaceWith(img)});
+  /* vídeo: quadro atual; sem quadro decodificado (ou bloqueado por origem), usa o poster */
+  slide.querySelectorAll('video').forEach((v,k)=>{ const img=new Image(); img.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000';
+    try{ if(v.readyState<2) throw 0; const cv=document.createElement('canvas'); cv.width=v.videoWidth; cv.height=v.videoHeight;
+      cv.getContext('2d').drawImage(v,0,0); img.src=cv.toDataURL('image/jpeg',.9) }catch(_){ if(!v.poster) return; img.src=v.poster }
+    clone.querySelectorAll('video')[k].replaceWith(img) });
+  const si=slide.querySelectorAll('input'),di=clone.querySelectorAll('input');
+  si.forEach((el,k)=>{di[k].setAttribute('value',el.value);if(el.checked)di[k].setAttribute('checked','')});
+  clone.querySelectorAll('[id]').forEach(el=>el.removeAttribute('id'));
+  if(tag)clone.insertAdjacentHTML('beforeend',`<span class="sim-tag print-tag">${tag}</span>`);
+  page.appendChild(clone);return page; }
+async function exportPDF(){ const saved=cur,wasRunning=running,th=document.documentElement.dataset.theme;if(running)toggleTimer(true);
+  document.documentElement.dataset.theme='light'; document.body.classList.add('printing');
+  const root=$('#print-root');root.replaceChildren();flash('Gerando PDF…',4000);
+  try{
+    for(let i=0;i<N;i++){ go(i,true);await frames();await sleep(120);
+      const kfs=keyframesOf(i);
+      if(!kfs.length){root.appendChild(snapshot(slides[i]));continue}
+      for(const [k,kf] of kfs.entries()){await kf.apply();await sleep(kf.wait??250);await frames();
+        root.appendChild(snapshot(slides[i],kfs.length>1?`estado ${k+1} de ${kfs.length} · ${kf.label}`:''))} }
+    go(saved,true);if(wasRunning)toggleTimer(true);
+    await capped(document.fonts.ready,3000); await capped(Promise.all([...root.querySelectorAll('img')].map(im=>im.decode().catch(()=>{}))),4000);
+    exportPDF._theme=th; window.print();
+  }catch(_){ document.body.classList.remove('printing'); flash('Impressão bloqueada aqui: abra o deck no navegador'); } }
+addEventListener('afterprint',()=>{document.body.classList.remove('printing');$('#print-root').replaceChildren();
+  if(exportPDF._theme)document.documentElement.dataset.theme=exportPDF._theme; else delete document.documentElement.dataset.theme;
+  onTheme(); runHook(cur,'enter')});
+window.__deckExport=exportPDF;
+
+/* início */
+let h=NaN; try{ h=parseInt(location.hash.slice(1),10); }catch(_){}
+cur=Math.max(0,Math.min(N-1,isFinite(h)?h-1:0)); fit(); enter();
+if(PRESENTER) flash('Modo apresentador: sincronizado com a janela principal',2200);
+})();
+</script>
+</body>
+</html>
