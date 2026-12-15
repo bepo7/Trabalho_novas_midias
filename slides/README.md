@@ -118,7 +118,7 @@ Fontes: Space Grotesk (títulos), Inter (texto) e JetBrains Mono (rótulos).
 
 ## Figuras
 
-As mesmas do relatório, reduzidas para a web, com crédito no rodapé de cada slide: servidor único × CDN (Kanoha, CC BY-SA 3.0), painel do AMS-IX (Fabienne Serriere, CC BY-SA 3.0), Origin Shield (AWS), mapa do WannaCry (Wikimedia Commons) e e-mail de phishing.
+As mesmas do relatório, reduzidas para a web, com crédito no rodapé de cada slide: servidor único × CDN (Kanoha, CC BY-SA 3.0), Enter Deep × Bring Home (mapas comparando as duas filosofias), Origin Shield (AWS), mapa do WannaCry (Wikimedia Commons) e e-mail de phishing.
 
 ## Para editar
 

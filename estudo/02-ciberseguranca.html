@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guia de estudo Cibersegurança</title>
+<meta name="claude:search" content="Guia de estudo e roteiro de ensaio sobre cibersegurança: tríade CID, vocabulário do NIST, malware, WannaCry, phishing, DDoS com Anycast, WAF, NIST CSF, Zero Trust e LGPD. Traz resumo, analogias, números com fonte, perguntas de fixação com resposta curta e um roteiro slide a slide para cinco apresentadores. Parecido com uma apostila de revisão para apresentação oral.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fffaf3,#1a1626);--ink:light-dark(#2a2140,#f3eefc);--mut:light-dark(#6b6280,#b7aecb);--pan:light-dark(#fff,#241f33);--line:light-dark(#eadfd2,#3a3350);
+--blue:light-dark(#3b6cff,#86a2ff);--blues:light-dark(#e6ecff,#262f52);--ora:light-dark(#e85d10,#ff9a5c);--oras:light-dark(#ffeadb,#3e2a1f);--tea:light-dark(#0b8f77,#46d9b8);--teas:light-dark(#d9f6ee,#16382f);--pink:light-dark(#e0306f,#ff7fab);--pinks:light-dark(#ffe3ee,#3d1f2e);--mus:light-dark(#b07800,#ffd666);--muss:light-dark(#fff3cc,#3a321a);--vio:light-dark(#6a3df0,#b29bff);--vios:light-dark(#efe8ff,#2e2550);--yel:light-dark(#ffc93c,#ffd666);
+--ok:light-dark(#0a7f52,#5ee0a0);--oks:light-dark(#d8f5e6,#173a2a);--c:var(--pink);--cs:var(--pinks)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:70px;scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 "Nunito",system-ui,sans-serif;overflow-x:clip}
+#resumo{--c:var(--blue);--cs:var(--blues)}#conceitos{--c:var(--ora);--cs:var(--oras)}#numeros{--c:var(--tea);--cs:var(--teas)}#perguntas{--c:var(--pink);--cs:var(--pinks)}#roteiro{--c:var(--vio);--cs:var(--vios)}#fora{--c:var(--mus);--cs:var(--muss)}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+h1,h2,h3,h4{font-family:"Fredoka","Nunito",sans-serif;line-height:1.1;letter-spacing:-.01em;text-wrap:balance;margin:0;font-weight:600}
+h1{font-size:clamp(34px,5vw,52px);font-weight:700}
+h2{font-size:clamp(28px,3.6vw,40px);margin-bottom:10px}
+h3{font-size:24px;margin:40px 0 12px;color:var(--c)}
+h4{font-size:19px;margin:22px 0 6px}
+p{margin:0 0 12px;max-width:72ch}
+ul,ol{margin:0 0 12px;padding-left:22px;max-width:74ch}
+li{margin-bottom:4px}
+li::marker{color:var(--c);font-weight:800}
+a{color:var(--c)}
+b,strong{font-weight:800}
+code{font-size:.9em;overflow-wrap:anywhere}
+.lead{font-size:19px;color:var(--mut);max-width:62ch;margin-top:14px}
+.src{font-size:15px;color:var(--mut)}
+/* topo */
+.hero{--c:var(--vio);--cs:var(--vios);background:radial-gradient(circle at 8% 12%,var(--blues) 0 16%,transparent 16.2%),radial-gradient(circle at 92% 8%,var(--muss) 0 13%,transparent 13.2%),radial-gradient(circle at 80% 96%,var(--teas) 0 16%,transparent 16.2%),radial-gradient(circle at 26% 104%,var(--pinks) 0 14%,transparent 14.2%),radial-gradient(circle at 55% 26%,var(--oras) 0 6%,transparent 6.2%),var(--bg)}
+.eb{font:600 15px "Fredoka",sans-serif;color:var(--mut);margin-bottom:10px}
+.top{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px 48px;align-items:end}
+.qq{font:600 clamp(20px,2.2vw,25px)/1.3 "Fredoka",sans-serif;margin:18px 0 10px}
+.ans{background:var(--pan);border-radius:18px;padding:12px 16px;box-shadow:0 3px 0 var(--line);max-width:62ch}
+.ans::before{content:"Resposta do grupo";display:table;font:600 13px "Fredoka",sans-serif;color:var(--pan);background:var(--pink);border-radius:999px;padding:2px 10px;margin-bottom:6px}
+.k{color:var(--c);font-weight:800;background:linear-gradient(transparent 55%,var(--cs) 55%);padding:0 2px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.facts div{background:var(--pan);border-radius:18px;padding:12px 14px;box-shadow:0 3px 0 var(--line)}
+.facts div:nth-child(1){--c:var(--blue)}.facts div:nth-child(2){--c:var(--ora)}.facts div:nth-child(3){--c:var(--pink)}
+.facts b{display:block;font:700 34px/1.1 "Fredoka",sans-serif;color:var(--c)}
+.facts span{font-size:14px;color:var(--mut);line-height:1.35;display:block}
+.fig{margin:28px 0 0;overflow-x:auto;background:var(--pan);border-radius:22px;padding:14px 10px;box-shadow:0 4px 0 var(--line)}
+.fig svg{display:block;width:100%;min-width:480px;max-height:380px;height:auto}
+.fig svg text{font-family:"Nunito",system-ui,sans-serif}
+.cap{font-size:14px;color:var(--mut);margin:10px 8px 0;max-width:none}
+/* navegação */
+nav.chap{position:sticky;top:0;z-index:5;background:var(--ink);color:var(--bg)}
+nav.chap .in{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;padding:8px max(5vw,16px);max-width:1280px;margin:0 auto}
+nav.chap a{flex:none;color:var(--bg);text-decoration:none;font-weight:800;white-space:nowrap;padding:5px 12px;font-size:15px;border-radius:999px;border:2px solid transparent}
+nav.chap a:nth-child(1){border-color:var(--blue)}nav.chap a:nth-child(2){border-color:var(--ora)}nav.chap a:nth-child(3){border-color:var(--tea)}nav.chap a:nth-child(4){border-color:var(--pink)}nav.chap a:nth-child(5){border-color:var(--vio);background:var(--vio);color:var(--pan)}nav.chap a:nth-child(6){border-color:var(--mus)}
+nav.chap a:hover{background:color-mix(in srgb,var(--bg) 14%,transparent)}
+nav.chap .modes{margin-left:auto;display:flex;gap:4px;flex:none}
+nav.chap button{font:800 14px "Nunito",sans-serif;background:transparent;color:var(--bg);border:2px solid color-mix(in srgb,var(--bg) 40%,transparent);border-radius:999px;padding:6px 12px;min-height:38px;cursor:pointer}
+nav.chap button[aria-pressed=true]{background:var(--pink);border-color:var(--pink);color:var(--pan)}
+nav.chap button:focus-visible,.qa button:focus-visible,nav.chap a:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+@media(max-width:900px){nav.chap{position:static}}
+/* cabeçalho de capítulo */
+.chhead{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 20px;align-items:center;background:var(--c);color:var(--pan);border-radius:26px;padding:22px 26px;margin-bottom:8px;box-shadow:0 6px 0 color-mix(in srgb,var(--c) 55%,#000)}
+.chhead h2{color:var(--pan);margin:0}
+.chnum{grid-row:span 2;width:84px;height:84px;border-radius:50%;background:var(--pan);color:var(--c);display:grid;place-items:center;font:700 52px/1 "Fredoka",sans-serif}
+.chhead .src{color:var(--pan);opacity:.92;font-weight:700}
+/* em uma página */
+ol.key{counter-reset:k;list-style:none;padding:0;max-width:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:12px;margin-top:20px}
+ol.key li{counter-increment:k;background:var(--pan);border-radius:16px;padding:12px 16px 12px 58px;position:relative;border:2px solid var(--line);margin:0;box-shadow:0 3px 0 var(--line)}
+ol.key li::before{content:counter(k);position:absolute;left:14px;top:11px;width:32px;height:32px;border-radius:50%;background:var(--c);color:var(--pan);display:grid;place-items:center;font:700 17px "Fredoka",sans-serif}
+ol.key li b:first-child{color:var(--c)}
+/* conceitos */
+.cc{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:0 36px;align-items:start}
+.cc h3{grid-column:1/-1}
+.cc .sl{font:600 14px "Fredoka",sans-serif;color:var(--pan);background:var(--c);border-radius:999px;padding:3px 10px;margin-left:8px;vertical-align:4px;white-space:nowrap}
+.ana{background:var(--muss);padding:14px 18px;margin:4px 0 16px;border-radius:18px}
+.ana b:first-child{display:block;font-family:"Fredoka",sans-serif;font-weight:600;font-size:18px;margin-bottom:2px}
+.liga{grid-column:1/-1;background:var(--cs);border-radius:14px;padding:10px 16px;font-size:16px;max-width:none}
+@media(max-width:760px){.cc{grid-template-columns:minmax(0,1fr)}}
+/* tabelas */
+.scroll{overflow-x:auto;margin:12px 0 16px;border-radius:14px}
+table{border-collapse:separate;border-spacing:0;background:var(--pan);font-size:15px;width:100%;border-radius:14px;overflow:hidden;border:2px solid var(--cs)}
+th,td{border-bottom:1px solid var(--line);padding:8px 12px;text-align:left;vertical-align:top}
+thead th{background:var(--cs);font-weight:800;border-bottom:0}
+tbody tr:last-child td{border-bottom:0}
+td.big{font:700 20px "Fredoka",sans-serif;color:var(--c);white-space:nowrap}
+td.n{white-space:nowrap;font-weight:800}
+.glos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:10px;margin-top:14px}
+.glos div{background:var(--pan);border-radius:14px;padding:10px 14px;border:2px solid var(--cs);font-size:15.5px;line-height:1.45}
+.glos b{display:block;font:600 17px "Fredoka",sans-serif;color:var(--c)}
+/* perguntas */
+.howto{background:var(--cs);border-radius:22px;padding:18px 24px;margin:14px 0 6px}
+.howto p{margin:0;color:var(--mut)}
+.qa{background:var(--pan);border:2px solid var(--line);border-radius:20px;margin:16px 0;padding:20px 22px;box-shadow:0 4px 0 var(--line)}
+.qa .q{font-weight:800;font-size:17.5px;margin:0 0 12px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:start}
+.qa .q i{font:600 15px/1 "Fredoka",sans-serif;font-style:normal;color:var(--pan);background:var(--c);white-space:nowrap;border-radius:999px;padding:6px 11px}
+.qa .q small{display:inline-block;font:600 13px "Fredoka",sans-serif;color:var(--c);border:2px solid var(--c);border-radius:999px;padding:0 9px;margin-left:8px;vertical-align:2px}
+.tag{display:inline-block;font:600 13px "Fredoka",sans-serif;color:var(--mus);border:2px dashed var(--mus);border-radius:999px;padding:0 9px;margin-left:8px;vertical-align:2px}
+.short{background:var(--cs);border-radius:14px;padding:12px 16px;margin:0}
+.short::before{content:"Resposta curta";display:table;font:600 13px "Fredoka",sans-serif;color:var(--pan);background:var(--c);border-radius:999px;padding:2px 10px;margin-bottom:6px}
+.full{margin-top:14px}
+.full::before{content:"Se pedirem mais";display:table;font:600 13px "Fredoka",sans-serif;color:var(--c);border:2px solid var(--c);border-radius:999px;padding:1px 10px;margin-bottom:8px}
+.qa button{display:none;font:800 15px "Nunito",sans-serif;background:var(--c);color:var(--pan);border:0;border-radius:999px;padding:10px 18px;min-height:44px;cursor:pointer}
+body.m-quiz .qa .short,body.m-quiz .qa .full{display:none}
+body.m-quiz .qa button{display:inline-block}
+body.m-quiz .qa.open .short,body.m-quiz .qa.open .full{display:block}
+body.m-quiz .qa.open button{margin-bottom:12px}
+/* roteiro */
+.tl{display:flex;height:50px;border-radius:16px;overflow:hidden;margin-top:18px;gap:3px;box-shadow:0 4px 0 var(--line)}
+.seg{display:flex;align-items:center;justify-content:center;color:#fff;text-decoration:none;font:700 15px "Fredoka",sans-serif}
+.tlm{position:relative;height:24px;font-size:13px;color:var(--mut);margin-top:6px}
+.tlm span{position:absolute;transform:translateX(-50%)}
+.tlm span:first-child{transform:none}.tlm span:last-child{transform:translateX(-100%)}
+.p1{background:#3b6cff}.p2{background:#d4550e}.p3{background:#0b8f77}.p4{background:#d32a66}.p5{background:#6a3df0}
+.pp{display:inline-block;color:#fff;border-radius:999px;padding:2px 11px;font:600 14px "Fredoka",sans-serif}
+.legend{display:flex;gap:8px;flex-wrap:wrap}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:0 36px}
+ul.check{list-style:none;padding:0;display:grid;gap:8px;max-width:none}
+ul.check li{background:var(--pan);border-radius:14px;padding:10px 14px 10px 44px;position:relative;border:2px solid var(--oks);margin:0;font-size:15.5px;line-height:1.45}
+ul.check li::before{content:"✓";position:absolute;left:12px;top:9px;width:24px;height:24px;border-radius:50%;background:var(--ok);color:var(--pan);display:grid;place-items:center;font-weight:800;font-size:14px}
+ul.warn li{border-color:var(--muss)}ul.warn li::before{content:"!";background:var(--mus)}
+ol.steps{counter-reset:s;list-style:none;padding:0;max-width:none;display:grid;gap:8px}
+ol.steps li{counter-increment:s;background:var(--pan);border-radius:14px;padding:10px 14px 10px 50px;position:relative;border:2px solid var(--line);margin:0;font-size:15.5px;line-height:1.45}
+ol.steps li::before{content:counter(s);position:absolute;left:12px;top:9px;width:26px;height:26px;border-radius:50%;background:var(--c);color:var(--pan);display:grid;place-items:center;font:700 14px "Fredoka",sans-serif}
+.cards{display:grid;gap:14px}
+.sc{background:var(--pan);border:2px solid var(--line);border-radius:20px;padding:18px 22px;box-shadow:0 4px 0 var(--line)}
+.sc header{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.sc h4{margin:0;font-size:21px}
+.sc .num{flex:none;width:40px;height:40px;border-radius:50%;background:var(--c);color:var(--pan);display:grid;place-items:center;font:700 20px "Fredoka",sans-serif}
+.who{margin-left:auto}
+.sc .meta{color:var(--mut);font-size:14.5px;margin:6px 0 8px}
+.sc dl{display:grid;grid-template-columns:minmax(0,170px) minmax(0,1fr);gap:8px 18px;margin:0}
+.sc dt{font:600 15.5px "Fredoka",sans-serif;color:var(--c)}
+.sc dd{margin:0}
+.sc ul{margin:0;padding-left:18px}
+.sc .gancho{background:var(--cs);border-radius:12px;padding:6px 12px;font-weight:700}
+@media(max-width:640px){.sc dl{grid-template-columns:minmax(0,1fr)}.sc dd{margin-bottom:6px}}
+/* fora dos slides */
+.aps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:12px;margin-top:14px}
+.apb{background:var(--pan);border:2px dashed var(--mus);border-radius:18px;padding:12px 16px;font-size:15.5px;line-height:1.5}
+.apb h4{margin:0 0 4px;color:var(--c)}.apb p{margin:0;color:var(--mut)}
+footer{font-size:14px;color:var(--mut)}
+@media(max-width:760px){.top{grid-template-columns:minmax(0,1fr)}.facts b{font-size:26px}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 6px}.qa{padding:16px}.chhead{padding:18px}.chnum{width:60px;height:60px;font-size:36px}
+.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 10px;padding-inline-start:calc(7.5em + 10px);text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;white-space:normal;color:var(--mut);font-size:13px}.stack td:empty{display:none}}
+@media print{nav.chap{display:none}.qa .short,.qa .full{display:block!important}.qa button{display:none!important}.sc,.qa{break-inside:avoid}}
+
+</style>
+</head>
+<body>
+<header class="hero band">
+<div class="wrap">
+<div class="top">
+<div>
+<p class="eb">Novas Mídias 2026.2 · Capítulo 2 · guia de estudo e roteiro</p>
+<h1>Cibersegurança</h1>
+<p class="qq">Se as empresas investem tanto em segurança, por que ataques simples ainda funcionam?</p>
+<p class="ans">Os ataques funcionam porque exploram o básico: correção atrasada, senha de fábrica e pessoas com pressa.</p>
+</div>
+<div class="facts">
+<div><b>15</b><span>minutos de apresentação, com P1 a P5</span></div>
+<div><b>13</b><span>slides, cada um com roteiro de fala</span></div>
+<div><b>28</b><span>perguntas respondidas sobre o que é apresentado</span></div>
+</div>
+</div>
+<figure class="fig" aria-label="Tríade confidencialidade, integridade e disponibilidade"><svg viewBox="0 0 520 330" role="img" aria-label="Tríade CID com exemplos de ataque em cada pilar">
+<style>.t{font:700 15px Fredoka,Nunito,sans-serif;fill:var(--ink)}.s{font:12.5px Nunito,sans-serif;fill:var(--mut)}.k{font:700 30px Fredoka,sans-serif;fill:var(--vio)}.e{stroke:var(--vio);stroke-width:2.5;fill:var(--vios)}</style>
+<polygon class="e" points="260,28 470,280 50,280"/>
+<polygon points="260,118 360,238 160,238" fill="var(--pan)" stroke="var(--pink)" stroke-width="2"/>
+<text class="k" x="260" y="205" text-anchor="middle">CID</text>
+<text class="s" x="260" y="224" text-anchor="middle">+ autenticidade</text>
+<circle cx="260" cy="28" r="7" fill="var(--pink)"/><circle cx="470" cy="280" r="7" fill="var(--pink)"/><circle cx="50" cy="280" r="7" fill="var(--pink)"/>
+<text class="t" x="285" y="24">Confidencialidade</text><text class="s" x="285" y="42">fere: vazamento de assinantes</text>
+<text class="t" x="420" y="306" text-anchor="middle">Disponibilidade</text><text class="s" x="420" y="323" text-anchor="middle">fere: transmissão derrubada</text>
+<text class="t" x="100" y="306" text-anchor="middle">Integridade</text><text class="s" x="100" y="323" text-anchor="middle">fere: placar adulterado</text>
+<text class="s" x="372" y="150">ransomware</text><text class="s" x="372" y="166">atinge os três</text>
+<path d="M368 160 Q330 170 318 190" stroke="var(--pink)" stroke-width="1.5" fill="none"/>
+</svg><figcaption class="cap">A tríade CID com um exemplo de ataque que fere cada pilar. O ransomware fere os três ao mesmo tempo: tira a disponibilidade, compromete a integridade e, com o vazamento, quebra a confidencialidade.</figcaption></figure>
+</div>
+</header>
+<nav class="chap" aria-label="Partes do guia">
+<div class="in">
+<a href="#resumo">1 · Em uma página</a>
+<a href="#conceitos">2 · Conceitos</a>
+<a href="#numeros">3 · Números</a>
+<a href="#perguntas">4 · Perguntas</a>
+<a href="#roteiro">5 · Roteiro de ensaio</a>
+<a href="#fora">Fora dos slides</a>
+<span class="modes" role="group" aria-label="Modo de leitura">
+<button type="button" id="m-all" data-m="all" aria-pressed="true">Tudo</button>
+<button type="button" id="m-quiz" data-m="quiz" aria-pressed="false">Simulado</button>
+</span>
+</div>
+</nav>
+<main>
+<section class="band" id="resumo"><div class="wrap">
+<div class='chhead'><span class='chnum'>1</span><h2>Em uma página</h2><span class='src'>o fio do capítulo, na ordem dos slides</span></div>
+<p class="lead">Se você só tiver dez minutos, leia esta lista. Ela segue a ordem dos slides.</p>
+<ol class="key"><li><b>Mídia é alvo:</b> dados de assinantes, conteúdo inédito e transmissão ao vivo. Em 2022, afiliadas da Globo em Goiás (R$ 1 milhão de resgate) e a Record (documentos vazados) sofreram o mesmo modelo de ataque.</li><li><b>Informação × cibernética:</b> a segurança da informação cobre qualquer formato; a cibernética é a parte digital (Decreto nº 9.637/2018).</li><li><b>Tríade CID:</b> confidencialidade, integridade e disponibilidade (mais autenticidade). O ransomware fere os três.</li><li><b>Vocabulário NIST:</b> vulnerabilidade (fraqueza), exploit (técnica), ameaça (potencial), risco (probabilidade × impacto); evento × incidente.</li><li><b>Malware:</b> vírus (precisa de clique), worm (sozinho), trojan, ransomware (dupla extorsão), botnet, spyware, rootkit (Stuxnet).</li><li><b>O básico derruba:</b> WannaCry (2017) usou falha já corrigida havia dois meses; Mirai (2016) usou senha de fábrica; phishing engana pessoas (~60% das violações têm elemento humano, DBIR 2025).</li><li><b>A CDN é escudo:</b> Anycast espalha o DDoS entre PoPs; WAF filtra SQL injection e XSS; gestão de bots separa o útil do malicioso.</li><li><b>Defesa é processo:</b> NIST CSF 2.0 (governar, identificar, proteger, detectar, responder, recuperar), Zero Trust, SOC/CSIRT e LGPD (arts. 46 e 48).</li></ol>
+</div></section>
+<section class="band" id="conceitos"><div class="wrap">
+<div class='chhead'><span class='chnum'>2</span><h2>Conceitos em palavras simples</h2><span class='src'>só o que aparece nos slides e nas falas</span></div>
+<p class="lead">Cada bloco diz o que é, de qual slide vem e dá uma analogia no post-it amarelo. O que o relatório traz além disso está resumido em <a href="#fora">Fora dos slides</a>.</p>
+
+<div class="cc"><h3>Por que o tema importa para uma empresa de mídia <span class="sl">slide 3</span></h3>
+<div><p>Uma empresa como a Globo guarda dados pessoais de assinantes (Globoplay), conteúdo protegido por direito autoral que vale muito antes de ir ao ar e sistemas de transmissão que não podem parar durante uma Copa ou uma eleição. Tudo isso é alvo.</p>
+<ul><li><b>Setembro de 2022:</b> o Grupo Jaime Câmara, que controla afiliadas da Globo em Goiás, teve arquivos sequestrados e um pedido de R$ 1 milhão para devolvê-los (Jornal Opção).</li>
+<li><b>Outubro de 2022:</b> a Record TV foi invadida e teve documentos internos vazados, entre eles o passaporte de uma apresentadora (Tecnoblog).</li>
+<li>Mesmo setor, mesmo ano, mesmo modelo: sequestrar dados e cobrar para devolver.</li></ul></div>
+<div class="ana"><b>Analogia</b>É como um sequestro em que o refém são os arquivos da empresa. Na versão mais nova (dupla extorsão), o criminoso ainda tira cópia das fotos de família e ameaça publicá-las.</div>
+</div>
+
+<div class="cc"><h3>Segurança da informação × segurança cibernética <span class="sl">slide 4</span></h3>
+<div><ul><li><b>Segurança da informação</b> é o conceito amplo: protege a informação em qualquer formato (arquivo no servidor, papel na gaveta, conversa no corredor). O glossário do NIST define como proteger informação e sistemas contra acesso, uso, divulgação, interrupção, modificação ou destruição não autorizados, garantindo confidencialidade, integridade e disponibilidade. Inclui políticas, processos, acesso físico e gestão de riscos.</li>
+<li><b>Segurança cibernética</b> é a parte digital: redes, sistemas, dispositivos e os dados que circulam neles.</li>
+<li>O <b>Decreto nº 9.637/2018</b> (Política Nacional de Segurança da Informação) diz que a segurança da informação abrange a segurança cibernética, a defesa cibernética, a segurança física e a proteção de dados organizacionais.</li>
+<li>Exemplo: tranca no arquivo de papel é segurança da informação; firewall, antivírus e criptografia são segurança cibernética.</li></ul></div>
+<div class="ana"><b>Analogia</b>Segurança da informação é a segurança da casa inteira (porta, cofre, quem tem a chave, o que se conta às visitas). A cibernética é a parte que cuida do alarme e das câmeras conectadas.</div>
+</div>
+
+<div class="cc"><h3>Os pilares: tríade CID <span class="sl">slide 5</span></h3>
+<div><ul><li><b>Confidencialidade:</b> só quem tem permissão lê. Servem: senha, criptografia, controle de acesso. Fere: vazamento de dados de assinantes.</li>
+<li><b>Integridade:</b> a informação não é alterada nem destruída sem autorização, nem por acidente; o que chega é o que foi enviado. Servem: funções de hash e assinaturas digitais. Fere: placar adulterado num site de esportes.</li>
+<li><b>Disponibilidade:</b> o sistema funciona quando quem tem autorização precisa. Servem: backup, redundância de servidores, proteção contra negação de serviço. Fere: transmissão ao vivo derrubada.</li>
+<li><b>Autenticidade</b> é o quarto pilar mais citado: garantia de que quem acessa ou envia é quem diz ser. O Decreto nº 9.637/2018 inclui.</li>
+<li>O <b>ransomware</b> atinge os três: tira a disponibilidade dos dados, compromete a integridade dos sistemas e, com o vazamento, quebra a confidencialidade.</li></ul></div>
+<div class="ana"><b>Analogia</b>Uma carta: confidencialidade é o envelope fechado; integridade é o lacre que mostra se alguém mexeu; disponibilidade é o correio funcionando; autenticidade é a assinatura de quem mandou.</div>
+</div>
+
+<div class="cc"><h3>Vocabulário: da fraqueza ao risco <span class="sl">slide 6</span></h3>
+<div><p>Definições do glossário do NIST:</p>
+<ul><li><b>Vulnerabilidade:</b> fraqueza num sistema, procedimento, controle interno ou implementação que pode ser explorada. Ex.: erro de programação, senha padrão nunca trocada, servidor sem atualização.</li>
+<li><b>Exploit:</b> a técnica ou o código que se aproveita da vulnerabilidade para violar a política de segurança (ex.: obter acesso ou aumentar privilégios).</li>
+<li><b>Ameaça:</b> qualquer circunstância ou evento com potencial de causar impacto negativo. Pode vir de criminosos, grupos políticos, concorrentes, Estados ou funcionários insatisfeitos.</li>
+<li><b>Risco:</b> quanto uma ameaça pode afetar a organização, combinando a probabilidade de explorar uma vulnerabilidade e o impacto se acontecer. Nenhum sistema é totalmente seguro: o trabalho real é gerenciar riscos.</li>
+<li><b>Evento × incidente:</b> evento é qualquer ocorrência observável; incidente é o que compromete ou ameaça comprometer C, I ou D, ou viola política. Uma senha errada é evento; mil tentativas por minuto na mesma conta provavelmente são incidente.</li></ul></div>
+<div class="ana"><b>Analogia</b>A janela destrancada é a vulnerabilidade; o ladrão do bairro é a ameaça; o pé de cabra é o exploit; a chance de ele entrar multiplicada pelo prejuízo é o risco.</div>
+</div>
+
+<div class="cc"><h3>Malware: sete tipos <span class="sl">slide 7</span></h3>
+<div><p>Malware (<i>malicious software</i>) é o nome genérico para programas feitos para causar dano. Todo vírus é malware, mas nem todo malware é vírus (Cartilha do CERT.br).</p>
+<ul><li><b>Vírus:</b> se insere em outros arquivos e depende de um hospedeiro e, em geral, de alguém executar (anexo, macro do Office).</li>
+<li><b>Worm:</b> se espalha sozinho explorando falhas da rede, sem arquivo hospedeiro e sem clique. Espalha rápido e consome banda.</li>
+<li><b>Cavalo de Troia (trojan):</b> parece legítimo (jogo, utilitário, crack), mas faz algo escondido. Não se replica; costuma abrir uma porta dos fundos (backdoor).</li>
+<li><b>Ransomware:</b> cifra os dados e cobra resgate (quase sempre em criptomoeda). Na <b>dupla extorsão</b>, também copia e ameaça publicar, então backup deixou de bastar.</li>
+<li><b>Botnet:</b> rede de milhares ou milhões de aparelhos "zumbis" sob um servidor de comando e controle. Usos: spam, fraude de clique, mineração e, principalmente, DDoS.</li>
+<li><b>Spyware:</b> espia o usuário e envia dados a terceiros. Variações: <b>keylogger</b> (registra teclas) e <b>adware</b> (propaganda e coleta de navegação).</li>
+<li><b>Rootkit:</b> esconde e mantém o invasor num sistema já comprometido, às vezes no núcleo (kernel). Exemplo: o <b>Stuxnet</b> (2010), worm que alterava a rotação de centrífugas de enriquecimento de urânio no Irã e usava rootkit no controlador industrial para esconder isso. Um dos primeiros casos públicos de malware feito para dano físico.</li></ul></div>
+<div class="ana"><b>Analogia</b>Vírus é um gripe que só pega se você encosta; worm é uma praga que pula de casa em casa sozinha; trojan é o presente que esconde um soldado dentro; rootkit é o invasor que troca as câmeras de segurança para ninguém vê-lo.</div>
+</div>
+
+<div class="cc"><h3>WannaCry, maio de 2017 <span class="sl">slide 8</span></h3>
+<div><ul><li>Ransomware com comportamento de worm: explorava uma falha do protocolo <b>SMBv1</b> do Windows e se espalhava sozinho pelas redes.</li>
+<li>A Microsoft tinha publicado a correção dois meses antes, no boletim <b>MS17-010</b> (14 de março de 2017).</li>
+<li>Segundo o diretor da Europol na época, mais de <b>200 mil vítimas</b> em pelo menos <b>150 países</b> em poucos dias (Al Jazeera).</li>
+<li>Lição: as máquinas atingidas eram, em grande parte, máquinas que não tinham sido atualizadas.</li></ul></div>
+<div class="ana"><b>Analogia</b>A prefeitura avisou e distribuiu fechaduras novas de graça; quem não trocou a fechadura foi quem teve a casa invadida.</div>
+</div>
+
+<div class="cc"><h3>Engenharia social e phishing <span class="sl">slide 9</span></h3>
+<div><ul><li><b>Engenharia social</b> explora confiança, pressa e curiosidade para obter informação ou fazer a vítima agir.</li>
+<li><b>Phishing</b> é a forma mais comum: mensagem que se passa por banco, streaming, loja ou órgão público e leva a uma página falsa ou a um anexo malicioso. Usa e-mail, SMS, aplicativos de mensagem e redes sociais.</li>
+<li>No exemplo do slide ("TrustedBank"): erro de ortografia (<i>recieved</i>) e urgência criada por uma transação no exterior.</li>
+<li>O DBIR 2025 da Verizon encontrou o <b>elemento humano</b> (erro, engenharia social, credencial roubada) em cerca de <b>60%</b> das violações analisadas.</li>
+<li>As pessoas são o elo mais fraco e também a primeira linha de detecção: quem desconfia e avisa pode parar um ataque que nenhuma ferramenta bloqueou. Segurança = pessoas + processos + tecnologia.</li></ul></div>
+<div class="ana"><b>Analogia</b>Em vez de arrombar a porta, o golpista toca a campainha vestido de entregador e pede para você abrir.</div>
+</div>
+
+<div class="cc"><h3>DDoS e o papel da CDN <span class="sl">slide 10, demonstração</span></h3>
+<div><p>A CDN deixou de ser só aceleradora: como todo tráfego passa primeiro pela borda (proxy reverso), ela filtra antes da origem e esconde o endereço da origem.</p>
+<ul><li><b>DoS:</b> derrubar um serviço esgotando banda, processamento ou conexões. <b>DDoS:</b> o mesmo vindo de muitas origens ao mesmo tempo, geralmente uma botnet.</li>
+<li><b>Anycast</b> divide o ataque: cada bot cai no PoP mais próximo, em vez de todos irem a um alvo só.</li>
+<li><b>Mirai (2016):</b> botnet de câmeras IP, gravadores e roteadores com senha de fábrica; cerca de 600 mil dispositivos. O ataque contra a <b>Dyn</b> (DNS de grandes sites) tirou Twitter, Netflix e Reddit do ar para parte dos usuários, sem invadir nenhum deles.</li></ul></div>
+<div class="ana"><b>Analogia</b>Mil pessoas mandadas para entupir a porta de uma loja. Se a loja tem 64 portas espalhadas pela cidade e cada pessoa vai à mais próxima, nenhuma porta entope.</div>
+<p class="liga">Na demonstração, a divisão não é por igual (600/8 seria 75 Gbps, mas o maior PoP recebe 114): o Anycast divide pela proximidade, então o PoP perto de muitos bots recebe mais. As premissas (600 Gbps de ataque, 100 Gbps por PoP) são ilustrativas e estão escritas no slide.</p>
+</div>
+
+<div class="cc"><h3>WAF e gestão de bots <span class="sl">slide 11</span></h3>
+<div><ul><li>O firewall tradicional olha endereço e porta. O <b>WAF</b> (<i>Web Application Firewall</i>) trabalha na camada de aplicação: lê URL, cabeçalhos e corpo do HTTP/HTTPS e bloqueia padrões de ataque, com regras por assinatura, IP, país ou cabeçalho.</li>
+<li>Ataques combatidos (OWASP Top 10): <b>injeção de SQL</b> (ex.: <code>' OR 1=1 --</code>), <b>XSS</b> (JavaScript injetado que roda no navegador de outros usuários e pode roubar cookies de sessão) e <b>path traversal</b> (tentar ler <code>/etc/passwd</code>).</li>
+<li>O WAF <b>não corrige o código</b>: bloqueia a exploração enquanto a correção não chega. É uma camada a mais.</li>
+<li><b>Gestão de bots:</b> nem todo bot é ruim (indexador de busca é bot). Os maliciosos fazem <b>credential stuffing</b> (testar em massa senhas vazadas de outros serviços), <b>scraping</b> (copiar preço e conteúdo) e reserva de estoque. Defesas: <i>fingerprinting</i>, análise de comportamento e desafios em JavaScript.</li></ul></div>
+<div class="ana"><b>Analogia</b>O firewall é o porteiro que confere o crachá; o WAF é o segurança que abre a mochila e vê o que tem dentro.</div>
+</div>
+
+<div class="cc"><h3>Como as organizações se defendem <span class="sl">slide 12</span></h3>
+<div><ul><li><b>NIST Cybersecurity Framework 2.0 (2024):</b> seis funções, nesta ordem: <b>governar, identificar, proteger, detectar, responder, recuperar</b>. A ordem importa: antes de comprar ferramenta, saber que ativos e riscos existem e estar preparado para quando a proteção falhar.</li>
+<li><b>Zero Trust</b> (NIST SP 800-207): nenhum usuário ou dispositivo ganha confiança por estar na rede interna; cada acesso é autenticado e autorizado. Com trabalho remoto e nuvem, o "dentro da rede" quase deixou de existir.</li>
+<li><b>SOC</b> monitora eventos o tempo todo; <b>CSIRT</b> responde quando um evento vira incidente. No Brasil, o <b>CERT.br</b> (mantido pelo NIC.br) é o grupo de resposta para a internet brasileira e coordena a comunicação entre grupos.</li>
+<li><b>LGPD</b> (Lei nº 13.709/2018): <b>art. 46</b>, medidas técnicas e administrativas de segurança para dados pessoais; <b>art. 48</b>, o controlador comunica à ANPD e aos titulares incidentes que possam causar risco ou dano relevante.</li></ul></div>
+<div class="ana"><b>Analogia</b>Zero Trust é o prédio onde o crachá é conferido em cada porta, não só na portaria. Estar dentro do prédio não abre sala nenhuma.</div>
+<p class="liga">Conclusão do capítulo: segurança é gestão de risco, não um estado. Os casos estudados exploraram o básico (correção atrasada, senha de fábrica, pessoas com pressa). Para mídia, transmissão que cai não volta: desempenho e segurança são decididos na mesma infraestrutura, a CDN.</p>
+</div>
+
+</div></section>
+<section class="band" id="numeros"><div class="wrap">
+<div class='chhead'><span class='chnum'>3</span><h2>Números, fontes e glossário</h2><span class='src'>de onde vem cada número dos slides</span></div>
+<p class="lead">Se o professor perguntar de onde veio um número, a resposta está na coluna da fonte.</p>
+<div class="scroll"><table class="stack"><thead><tr><th>Número</th><th>O que significa</th><th>Fonte</th><th>Onde aparece</th></tr></thead><tbody><tr><td class='big'>R$ 1 milhão</td><td>resgate pedido ao Grupo Jaime Câmara (afiliadas da Globo em Goiás), setembro de 2022</td><td>Jornal Opção (2022)</td><td>slide 3</td></tr><tr><td class='big'>Out. 2022</td><td>invasão da Record TV com vazamento de documentos internos</td><td>Tecnoblog, 17 out. 2022</td><td>slide 3</td></tr><tr><td class='big'>200 mil · 150</td><td>vítimas e países atingidos pelo WannaCry em poucos dias</td><td>Al Jazeera, citando a Europol (14 maio 2017)</td><td>slide 8</td></tr><tr><td class='big'>2 meses</td><td>tempo entre a correção (MS17-010, 14 mar. 2017) e o WannaCry (maio de 2017)</td><td>Microsoft, boletim MS17-010</td><td>slide 8</td></tr><tr><td class='big'>~60%</td><td>violações de dados com elemento humano (erro, engenharia social, credencial roubada)</td><td>Verizon, DBIR 2025</td><td>slide 9</td></tr><tr><td class='big'>~600 mil</td><td>dispositivos na botnet Mirai em 2016; ataque à Dyn em outubro</td><td>Antonakakis et al., USENIX Security 2017</td><td>slide 10</td></tr><tr><td class='big'>600 → 114 → 26 Gbps</td><td>maior carga num PoP com 1, 8 e 64 PoPs na simulação (premissas ilustrativas: 600 Gbps de ataque, 100 Gbps por PoP)</td><td>cálculo da demonstração (atribuição ao PoP mais próximo)</td><td>slide 10 (demo)</td></tr><tr><td class='big'>6 funções</td><td>governar, identificar, proteger, detectar, responder, recuperar</td><td>NIST CSF 2.0 (2024)</td><td>slide 12</td></tr><tr><td class='big'>Arts. 46 e 48</td><td>medidas de segurança; comunicar incidente à ANPD e aos titulares</td><td>LGPD, Lei nº 13.709/2018</td><td>slide 12</td></tr><tr><td class='big'>2010</td><td>descoberta do Stuxnet</td><td>Falliere et al., W32.Stuxnet Dossier (Symantec, 2011)</td><td>slide 7</td></tr></tbody></table></div>
+<h3>Glossário rápido</h3>
+<div class="glos"><div><b>CID</b>confidencialidade, integridade, disponibilidade (em inglês, CIA).</div><div><b>Autenticidade</b>garantia de que quem acessa ou envia é quem diz ser.</div><div><b>Vulnerabilidade</b>fraqueza que pode ser explorada.</div><div><b>Exploit</b>técnica ou código que explora a vulnerabilidade.</div><div><b>Ameaça</b>potencial de causar dano (pessoa, grupo ou evento).</div><div><b>Risco</b>probabilidade de explorar × impacto se acontecer.</div><div><b>Evento / incidente</b>qualquer ocorrência / ocorrência que compromete C, I ou D.</div><div><b>Malware</b>nome genérico de software malicioso.</div><div><b>Dupla extorsão</b>cifrar os dados e ameaçar vazar a cópia.</div><div><b>Botnet / C&amp;C</b>rede de aparelhos infectados / servidor que os comanda.</div><div><b>Phishing</b>mensagem falsa que leva a página falsa ou anexo malicioso.</div><div><b>DoS / DDoS</b>negação de serviço / vinda de muitas origens ao mesmo tempo.</div><div><b>SYN flood</b>abrir conexões TCP sem completar, até esgotar a tabela.</div><div><b>Amplificação de DNS</b>consultas pequenas com IP falsificado geram respostas grandes contra a vítima.</div><div><b>Rate limiting</b>limite de pedidos por IP ou cliente num intervalo.</div><div><b>WAF</b>firewall de aplicação: lê o conteúdo HTTP e bloqueia padrões de ataque.</div><div><b>SQL injection</b>comandos de banco enviados por campo de formulário ou URL.</div><div><b>XSS</b>JavaScript injetado que roda no navegador de outros usuários.</div><div><b>Credential stuffing</b>testar em massa pares de usuário e senha vazados.</div><div><b>NIST CSF</b>Cybersecurity Framework do NIST (versão 2.0, 2024).</div><div><b>Zero Trust</b>nenhuma confiança implícita por estar dentro da rede.</div><div><b>SOC / CSIRT</b>monitora eventos / responde a incidentes.</div><div><b>ANPD</b>Autoridade Nacional de Proteção de Dados.</div></div>
+</div></section>
+<section class="band" id="perguntas"><div class="wrap">
+<div class='chhead'><span class='chnum'>4</span><h2>Perguntas para a arguição</h2><span class='src'>28 perguntas, cada uma ligada ao slide de onde vem</span></div>
+<div class="howto"><p>Use o botão <b>Simulado</b>, na barra de cima, para esconder as respostas e responder em voz alta antes de conferir. As perguntas marcadas como <span class="tag">além do relatório</span> vão um passo além do texto entregue: na resposta, deixem claro que não é algo que o relatório afirma.</p></div>
+<h3>Conceitos</h3><div class='qa'><p class='q'><i>1</i><span>Qual é a diferença entre segurança da informação e segurança cibernética?<small>slide 4</small></span></p><div class='short'>A segurança da informação protege a informação em qualquer formato (papel, conversa, arquivo) e inclui políticas e acesso físico. A cibernética é a parte dela voltada ao ambiente digital: redes, sistemas, dispositivos e dados que circulam neles. O Decreto nº 9.637/2018 diz que a primeira abrange a segunda.</div></div><div class='qa'><p class='q'><i>2</i><span>Explique a tríade CID com um exemplo de cada.<small>slide 5</small></span></p><div class='short'>Confidencialidade: só quem tem permissão lê (fere: vazamento de dados de assinantes). Integridade: o dado não é alterado sem autorização (fere: placar adulterado num site). Disponibilidade: o sistema funciona quando é preciso (fere: transmissão ao vivo derrubada).</div></div><div class='qa'><p class='q'><i>3</i><span>Por que o ransomware fere os três pilares?<small>slide 5</small></span></p><div class='short'>Tira a disponibilidade (dados cifrados), compromete a integridade dos sistemas e, com a dupla extorsão, quebra a confidencialidade ao vazar os dados.</div></div><div class='qa'><p class='q'><i>4</i><span>Qual é a diferença entre vulnerabilidade, ameaça e risco?<small>slide 6</small></span></p><div class='short'>Vulnerabilidade é a fraqueza; ameaça é quem ou o que pode causar dano; risco combina a probabilidade de a ameaça explorar a fraqueza com o impacto que isso teria. Como nenhum sistema é totalmente seguro, o trabalho é gerenciar risco.</div></div><div class='qa'><p class='q'><i>5</i><span>Quando um evento vira incidente?<small>slide 6</small></span></p><div class='short'>Quando compromete, ou ameaça comprometer, confidencialidade, integridade ou disponibilidade, ou viola uma política. Uma senha errada é evento; mil tentativas por minuto na mesma conta provavelmente são incidente.</div></div><h3>Ameaças</h3><div class='qa'><p class='q'><i>6</i><span>Qual é a diferença entre vírus e worm?<small>slide 7</small></span></p><div class='short'>O vírus depende de um arquivo hospedeiro e, em geral, de alguém executá-lo. O worm se espalha sozinho explorando falhas da rede, sem clique e sem hospedeiro, por isso se espalha muito mais rápido.</div></div><div class='qa'><p class='q'><i>7</i><span>O que é um cavalo de Troia?<small>slide 7</small></span></p><div class='short'>Um programa que parece legítimo (jogo, utilitário, crack) mas executa funções maliciosas escondidas. Não se replica; depende de o usuário instalar. É comum abrir uma porta dos fundos.</div></div><div class='qa'><p class='q'><i>8</i><span>Por que ter backup não basta mais contra ransomware?<small>slide 7</small></span></p><div class='short'>Por causa da dupla extorsão: além de cifrar, o criminoso copia os dados e ameaça publicar. A empresa recupera os arquivos pelo backup, mas continua exposta ao vazamento, como no caso da Record.</div></div><div class='qa'><p class='q'><i>9</i><span>O que o WannaCry ensina?<small>slide 8</small></span></p><div class='short'>Que o básico importa: ele explorou uma falha do SMBv1 que a Microsoft já tinha corrigido dois meses antes (MS17-010). As máquinas atingidas eram, em grande parte, máquinas não atualizadas. Mais de 200 mil vítimas em pelo menos 150 países.</div></div><div class='qa'><p class='q'><i>10</i><span>O que foi a Mirai e por que ela importa?<small>slide 10</small></span></p><div class='short'>Uma botnet de câmeras, gravadores e roteadores com senha de fábrica, com cerca de 600 mil dispositivos em 2016. Derrubou a Dyn, que fazia DNS para grandes sites, e Twitter, Netflix e Reddit saíram do ar para parte dos usuários sem serem invadidos: bastou derrubar uma peça de infraestrutura comum.</div></div><div class='qa'><p class='q'><i>11</i><span>Por que o Stuxnet é um caso especial?<small>slide 7</small></span></p><div class='short'>Foi um dos primeiros casos públicos de malware feito para dano físico: alterava a rotação de centrífugas de enriquecimento de urânio no Irã e usava um rootkit no controlador industrial para esconder isso dos operadores.</div></div><div class='qa'><p class='q'><i>12</i><span>Por que se diz que as pessoas são o elo mais fraco, e por que isso é só metade da história?<small>slide 9</small></span></p><div class='short'>Porque cerca de 60% das violações analisadas no DBIR 2025 tiveram elemento humano. Mas as pessoas também são a primeira linha de detecção: quem desconfia de um e-mail e avisa pode parar um ataque que nenhuma ferramenta bloqueou.</div></div><div class='qa'><p class='q'><i>13</i><span>Como reconhecer um phishing pelo exemplo do slide?<small>slide 9</small></span></p><div class='short'>Remetente que se passa por um banco, erro de ortografia (recieved), urgência artificial (transação no exterior) e um link pedindo para "confirmar" dados.</div></div><h3>A CDN como escudo</h3><div class='qa'><p class='q'><i>14</i><span>Por que uma CDN ajuda na segurança, se ela foi feita para desempenho?<small>slide 10</small></span></p><div class='short'>Porque todo tráfego passa primeiro pela borda, que é um proxy reverso: ela pode filtrar antes da origem e esconde o endereço da origem. Em cima disso entram Anycast, rate limiting, WAF e gestão de bots.</div></div><div class='qa'><p class='q'><i>15</i><span>Como o Anycast reduz o impacto de um DDoS?<small>slide 10</small></span></p><div class='short'>Vários PoPs anunciam o mesmo IP, e cada bot é levado ao PoP mais próximo dele. O ataque se divide entre os data centers em vez de se concentrar num alvo. Na demo, com 1 PoP a carga é 600 Gbps; com 64 PoPs, a maior carga cai para 26 Gbps.</div></div><div class='qa'><p class='q'><i>16</i><span>Na demo, por que com 8 PoPs a maior carga é 114 Gbps e não 75 (600/8)?<small>slide 10</small></span></p><div class='short'>Porque o Anycast divide pela proximidade, não por igual: o PoP perto de muitos bots recebe mais. Por isso com 8 PoPs ainda há 2 acima da capacidade de 100 Gbps, e só a partir de 16 PoPs nenhum passa.</div></div><div class='qa'><p class='q'><i>17</i><span>Os números da demo são reais?<small>slide 10</small></span></p><div class='short'>As premissas são ilustrativas e estão no slide: ataque de 600 Gbps (cada ponto vale 2 Gbps) e capacidade de 100 Gbps por PoP. As cargas são calculadas atribuindo cada ponto ao PoP mais próximo. A animação é só ilustrativa.</div></div><div class='qa'><p class='q'><i>18</i><span>Qual é a diferença entre firewall e WAF?<small>slide 11</small></span></p><div class='short'>O firewall tradicional olha endereço e porta. O WAF lê o conteúdo da requisição HTTP (URL, cabeçalhos e corpo) e bloqueia padrões como injeção de SQL, XSS e path traversal.</div></div><div class='qa'><p class='q'><i>19</i><span>O WAF resolve a vulnerabilidade?<small>slide 11</small></span></p><div class='short'>Não. Ele bloqueia a exploração enquanto a correção não chega. É uma camada a mais, não substitui programar com segurança.</div></div><div class='qa'><p class='q'><i>20</i><span>Por que não bloquear todos os bots?<small>slide 11</small></span></p><div class='short'>Porque há bots úteis, como os indexadores de busca. O desafio é separar esses dos maliciosos (credential stuffing, scraping, reserva de estoque), usando fingerprinting, comportamento e desafios em JavaScript.</div></div><h3>Defesa e lei</h3><div class='qa'><p class='q'><i>21</i><span>Quais são as seis funções do NIST CSF 2.0 e por que a ordem importa?<small>slide 12</small></span></p><div class='short'>Governar, identificar, proteger, detectar, responder e recuperar. A ordem importa porque antes de comprar ferramenta é preciso saber quais ativos e riscos existem, e é preciso estar preparado para quando a proteção falhar.</div></div><div class='qa'><p class='q'><i>22</i><span>O que é Zero Trust?<small>slide 12</small></span></p><div class='short'>Um modelo (NIST SP 800-207) em que ninguém ganha confiança por estar na rede interna: cada acesso é autenticado e autorizado individualmente. Acompanha a realidade de trabalho remoto e nuvem, em que o perímetro praticamente sumiu.</div></div><div class='qa'><p class='q'><i>23</i><span>Qual é a diferença entre SOC e CSIRT? E o CERT.br?<small>slide 12</small></span></p><div class='short'>O SOC monitora eventos continuamente; o CSIRT entra em ação quando um evento vira incidente. O CERT.br, mantido pelo NIC.br, é o grupo de resposta para a internet brasileira e coordena a comunicação entre grupos.</div></div><div class='qa'><p class='q'><i>24</i><span>O que a LGPD exige em segurança?<small>slide 12</small></span></p><div class='short'>Art. 46: medidas técnicas e administrativas para proteger dados pessoais de acesso não autorizado e de situações acidentais ou ilícitas. Art. 48: o controlador comunica à ANPD e aos titulares incidentes que possam causar risco ou dano relevante.</div></div><div class='qa'><p class='q'><i>25</i><span>Qual é a resposta à pergunta da capa?<small>slide 13</small></span></p><div class='short'>Os ataques simples funcionam porque exploram o básico: correção atrasada (WannaCry), senha de fábrica (Mirai) e pessoas com pressa (phishing). Ameaças avançadas existem (Stuxnet), mas a maior parte do dano vem de falhas básicas não tratadas.</div></div><h3>Se o professor puxar além do relatório</h3><div class='qa'><p class='q'><i>26</i><span>Qual é a diferença entre hash e criptografia?<span class='tag'>além do relatório</span></span></p><div class='short'>A criptografia é reversível com a chave e serve à confidencialidade. O hash é de mão única: gera uma impressão digital do dado, que muda se o dado mudar, e por isso serve à integridade. O relatório cita hash e assinatura digital como ferramentas de integridade.</div></div><div class='qa'><p class='q'><i>27</i><span>O que mais protege contra credential stuffing e phishing de senha?<span class='tag'>além do relatório</span></span></p><div class='short'>A autenticação em dois fatores, porque a senha vazada sozinha não basta. Também ajudam não repetir senha entre serviços e usar um gerenciador de senhas. O relatório não trata disso diretamente, mas se liga ao pilar da autenticidade.</div></div><div class='qa'><p class='q'><i>28</i><span>Pagar o resgate resolve?<span class='tag'>além do relatório</span></span></p><div class='short'>Não há garantia: o criminoso pode não devolver os dados ou vazá-los mesmo assim, como na dupla extorsão. Por isso a defesa é ter backup testado, atualizar sistemas e ter um plano de resposta (as funções responder e recuperar do NIST CSF).</div></div>
+</div></section>
+<section class="band" id="roteiro"><div class="wrap">
+<div class='chhead'><span class='chnum'>5</span><h2>Roteiro de ensaio</h2><span class='src'>15 minutos cravados, cerca de 3 por pessoa neste tema</span></div>
+<p class="lead">A barra mostra os slides em escala de tempo, com a cor de quem fala. Clique num número para ir ao cartão do slide.</p>
+<div class='tl' aria-label='Linha do tempo dos slides, colorida por apresentador'><a href='#s1' class='seg p4' style='width:3.333%' title='Slide 1 · Capa · 0,5 min · P4'>1</a><a href='#s2' class='seg p4' style='width:3.333%' title='Slide 2 · Agenda · 0,5 min · P4'>2</a><a href='#s3' class='seg p4' style='width:10.000%' title='Slide 3 · Casos perto de casa · 1,5 min · P4'>3</a><a href='#s4' class='seg p1' style='width:6.667%' title='Slide 4 · Segurança da informação × cibernética · 1 min · P1'>4</a><a href='#s5' class='seg p1' style='width:10.000%' title='Slide 5 · Os pilares: CID · 1,5 min · P1'>5</a><a href='#s6' class='seg p1' style='width:6.667%' title='Slide 6 · Vocabulário básico · 1 min · P1'>6</a><a href='#s7' class='seg p3' style='width:10.000%' title='Slide 7 · Tipos de malware · 1,5 min · P3'>7</a><a href='#s8' class='seg p3' style='width:6.667%' title='Slide 8 · WannaCry, 2017 · 1 min · P3'>8</a><a href='#s9' class='seg p2' style='width:8.333%' title='Slide 9 · Engenharia social e phishing · 1,25 min · P2'>9</a><a href='#s10' class='seg p2' style='width:13.333%' title='Slide 10 · Interação: DDoS e Anycast · 2 min · P2'>10</a><a href='#s11' class='seg p5' style='width:8.333%' title='Slide 11 · WAF e gestão de bots · 1,25 min · P5'>11</a><a href='#s12' class='seg p5' style='width:10.000%' title='Slide 12 · Como as organizações se defendem · 1,5 min · P5'>12</a><a href='#s13' class='seg p5' style='width:3.333%' title='Slide 13 · Fechamento · 0,5 min · P5'>13</a></div><div class='tlm'><span style='left:0.000%'>00:00</span><span style='left:33.333%'>05:00</span><span style='left:66.667%'>10:00</span><span style='left:100.000%'>15:00</span></div>
+<p class="legend"><span class="pp p1">P1</span><span class="pp p2">P2</span><span class="pp p3">P3</span><span class="pp p4">P4</span><span class="pp p5">P5</span></p>
+<div class='scroll'><table class='stack'><thead><tr><th>Quem</th><th>Slides</th><th>Conteúdo</th><th>Tempo</th></tr></thead><tbody><tr><td><span class='pp p1'>P1</span></td><td>4–6</td><td>Segurança da informação × cibernética; Os pilares: CID; Vocabulário básico</td><td class='n'>3,5 min</td></tr><tr><td><span class='pp p2'>P2</span></td><td>9–10</td><td>Engenharia social e phishing; Interação: DDoS e Anycast</td><td class='n'>3,25 min</td></tr><tr><td><span class='pp p3'>P3</span></td><td>7–8</td><td>Tipos de malware; WannaCry, 2017</td><td class='n'>2,5 min</td></tr><tr><td><span class='pp p4'>P4</span></td><td>1–3</td><td>Capa; Agenda; Casos perto de casa</td><td class='n'>2,5 min</td></tr><tr><td><span class='pp p5'>P5</span></td><td>11–13</td><td>WAF e gestão de bots; Como as organizações se defendem; Fechamento</td><td class='n'>3,25 min</td></tr></tbody></table></div>
+<div class="cols">
+<div><h3>Antes de começar</h3><ul class="check"><li>Abrir <code>slides/02-ciberseguranca/index.offline.html</code> no computador da apresentação.</li><li>Projetor em tela cheia (<code>F</code>); no notebook, modo apresentador (<code>S</code>).</li><li>Ir ao slide 10 e testar o controle de PoPs uma vez; voltar ao slide 1.</li><li>Combinar quem passa os slides.</li><li>Dar <code>T</code> na primeira palavra para ligar o cronômetro.</li></ul></div>
+<div><h3>Como ensaiar</h3><ol class="steps"><li>Primeira passada: cada um lê o próprio trecho com o guia aberto, sem cronômetro.</li><li>Segunda passada: com cronômetro (<code>T</code>), sem ler. O HUD mostra se está no ritmo, atrasado ou adiantado.</li><li>Terceira passada: corrida completa dos três temas, com as trocas de quem fala e uma pessoa fazendo perguntas desta página.</li><li>Treinar as passagens: a última frase de cada trecho é a frase de passagem.</li></ol></div>
+</div>
+<h3>Se algo der errado</h3>
+<ul class="check warn"><li>Demo do DDoS travou: dizer os números de cabeça (600, 114 e 26 Gbps com 1, 8 e 64 PoPs) e seguir. O PDF tem esses três estados.</li><li>Atrasado mais de 30 s: no slide 7, falar só vírus × worm; no slide 12, pular o detalhe de SOC e CSIRT. Não cortar a demo.</li><li>Adiantado: usar a pergunta provável do slide como gancho extra.</li><li>Computador falhou: usar <code>slides/02-ciberseguranca/slides.pdf</code>.</li></ul>
+<h3>Slide a slide</h3>
+<div class="cards"><article class='sc' id='s1'>
+<header><span class='num'>1</span><h4>Capa</h4><span class='pp who p4'>P4</span></header>
+<p class='meta'>0,5 min · de 00:00 a 00:30</p>
+<dl><dt>Na tela</dt><dd>Título, a pergunta da capa e os cinco nomes.</dd><dt>O que falar</dt><dd><ul><li>Fazer a pergunta da capa e esperar 2 segundos.</li><li>"Spoiler: os ataques que mais causam estrago quase nunca são geniais."</li></ul></dd><dt>Passagem</dt><dd><span class='gancho'>"E isso já aconteceu bem perto de nós."</span></dd></dl>
+</article><article class='sc' id='s2'>
+<header><span class='num'>2</span><h4>Agenda</h4><span class='pp who p4'>P4</span></header>
+<p class='meta'>0,5 min · de 00:30 a 01:00</p>
+<dl><dt>Na tela</dt><dd>Quatro blocos: conceitos, ameaças, a CDN como escudo e defesa.</dd><dt>O que falar</dt><dd><ul><li>Não ler a lista: "Conceitos, ameaças, o papel da CDN e como as empresas se organizam."</li></ul></dd><dt>Passagem</dt><dd><span class='gancho'>"Antes dos conceitos, dois casos reais."</span></dd></dl>
+</article><article class='sc' id='s3'>
+<header><span class='num'>3</span><h4>Casos perto de casa</h4><span class='pp who p4'>P4</span></header>
+<p class='meta'>1,5 min · de 01:00 a 02:30</p>
+<dl><dt>Na tela</dt><dd>R$ 1 mi em destaque; dois cards (Goiás, set. 2022; Record, out. 2022).</dd><dt>O que falar</dt><dd><ul><li>Setembro de 2022: afiliadas da Globo em Goiás (Grupo Jaime Câmara), arquivos sequestrados e pedido de R$ 1 milhão.</li><li>Outubro de 2022: Record TV invadida, documentos vazados, inclusive o passaporte de uma apresentadora.</li><li>Ler a frase de baixo: mesmo setor, mesmo ano, mesmo modelo.</li></ul></dd><dt>Passagem</dt><dd><span class='gancho'>"Para falar disso com precisão, precisamos de alguns conceitos." Passar para P1.</span></dd></dl>
+</article><article class='sc' id='s4'>
+<header><span class='num'>4</span><h4>Segurança da informação × cibernética</h4><span class='pp who p1'>P1</span></header>
+<p class='meta'>1 min · de 02:30 a 03:30</p>
+<dl><dt>Na tela</dt><dd>Dois cards, um dentro do outro, com exemplos.</dd><dt>O que falar</dt><dd><ul><li>No dia a dia viram sinônimos, mas têm alcances diferentes.</li><li>Informação: qualquer formato. Cibernética: a parte digital.</li><li>Exemplo: tranca no arquivo é informação; firewall e criptografia são cibernética. Fonte: NIST e Decreto nº 9.637/2018.</li></ul></dd><dt>Passagem</dt><dd><span class='gancho'>"E o que exatamente estamos protegendo?"</span></dd></dl>
+</article><article class='sc' id='s5'>
+<header><span class='num'>5</span><h4>Os pilares: CID</h4><span class='pp who p1'>P1</span></header>
+<p class='meta'>1,5 min · de 03:30 a 05:00</p>
+<dl><dt>Na tela</dt><dd>Três cards C, I e D com o que fere cada um; autenticidade embaixo.</dd><dt>O que falar</dt><dd><ul><li>Três propriedades classificam qualquer incidente. Um exemplo por card.</li><li>Muitos autores, e o próprio decreto, somam a autenticidade.</li><li>Terminar com a frase: o ransomware atinge os três de uma vez.</li></ul></dd><dt>Passagem</dt><dd><span class='gancho'>"Para falar de ataques, falta o vocabulário."</span></dd></dl>
+</article><article class='sc' id='s6'>
+<header><span class='num'>6</span><h4>Vocabulário básico</h4><span class='pp who p1'>P1</span></header>
+<p class='meta'>1 min · de 05:00 a 06:00</p>
+<dl><dt>Na tela</dt><dd>Fluxo vulnerabilidade → exploit → ameaça → risco; evento × incidente.</dd><dt>O que falar</dt><dd><ul><li>Percorrer da esquerda para a direita; risco é probabilidade combinada com impacto.</li><li>Nenhum sistema é totalmente seguro: o trabalho é gerenciar riscos.</li><li>Evento é qualquer ocorrência; incidente é o que compromete C, I ou D.</li></ul></dd><dt>Passagem</dt><dd><span class='gancho'>"Agora, as ameaças." Passar para P3.</span></dd></dl>
+</article><article class='sc' id='s7'>
+<header><span class='num'>7</span><h4>Tipos de malware</h4><span class='pp who p3'>P3</span></header>
+<p class='meta'>1,5 min · de 06:00 a 07:30</p>
+<dl><dt>Na tela</dt><dd>Sete cards, só com o nome e dois ou três termos-chave: vírus, worm, cavalo de Troia, ransomware, botnet, spyware, rootkit.</dd><dt>O que falar</dt><dd><ul><li>Malware é o nome genérico; vírus é só um tipo.</li><li>Não ler os sete. Destacar vírus (precisa de clique) × worm (se espalha sozinho).</li><li>Stuxnet, 2010: rootkit em controlador industrial, um dos primeiros casos de malware para dano físico.</li></ul></dd><dt>Pergunta provável</dt><dd>"Por que backup não basta?" Dupla extorsão: além de cifrar, ameaçam vazar.</dd><dt>Passagem</dt><dd><span class='gancho'>"O worm mais famoso mostra o problema inteiro."</span></dd></dl>
+</article><article class='sc' id='s8'>
+<header><span class='num'>8</span><h4>WannaCry, 2017</h4><span class='pp who p3'>P3</span></header>
+<p class='meta'>1 min · de 07:30 a 08:30</p>
+<dl><dt>Na tela</dt><dd>Mapa dos países afetados; 200 mil vítimas em 150 países.</dd><dt>O que falar</dt><dd><ul><li>Ransomware com comportamento de worm, explorando o SMBv1 do Windows.</li><li>Mais de 200 mil vítimas em pelo menos 150 países em poucos dias (Europol).</li><li>O detalhe: a correção (MS17-010) tinha saído dois meses antes.</li></ul></dd><dt>Passagem</dt><dd><span class='gancho'>"Nem toda falha é técnica. Muitas são humanas." Passar para P2.</span></dd></dl>
+</article><article class='sc' id='s9'>
+<header><span class='num'>9</span><h4>Engenharia social e phishing</h4><span class='pp who p2'>P2</span></header>
+<p class='meta'>1,25 min · de 08:30 a 09:45</p>
+<dl><dt>Na tela</dt><dd>~60% em destaque e o exemplo de e-mail falso.</dd><dt>O que falar</dt><dd><ul><li>A engenharia social explora confiança, pressa e curiosidade.</li><li>As pessoas são o elo mais fraco e também a primeira linha de detecção.</li></ul></dd><dt>Fazer na tela</dt><dd>Apontar no e-mail o erro de ortografia (recieved) e a urgência da transação no exterior.</dd><dt>Passagem</dt><dd><span class='gancho'>"Agora, os ataques contra a disponibilidade, e onde a CDN entra."</span></dd></dl>
+</article><article class='sc' id='s10'>
+<header><span class='num'>10</span><h4>Interação: DDoS e Anycast</h4><span class='pp who p2'>P2</span></header>
+<p class='meta'>2 min · de 09:45 a 11:45</p>
+<dl><dt>Na tela</dt><dd>Simulação: 300 pontos de ataque e PoPs; controle do número de PoPs; maior carga num PoP.</dd><dt>O que falar</dt><dd><ul><li>DDoS é derrubar o serviço com tráfego de muitas origens, quase sempre uma botnet. A Mirai juntou cerca de 600 mil aparelhos em 2016.</li><li>Cada bot manda o tráfego para o PoP mais próximo, como no Anycast.</li><li>A divisão não é por igual (600/8 seria 75): PoPs perto de muitos bots recebem mais.</li></ul></dd><dt>Fazer na tela</dt><dd>Arrastar de 1 PoP para 8 e depois para 64, esperando o número atualizar.</dd><dt>Tem que aparecer</dt><dd>1 PoP: 600 Gbps (1 de 1 acima da capacidade). 8 PoPs: 114 Gbps (2 de 8 acima). 16 PoPs: 94 Gbps (nenhum acima). 64 PoPs: 26 Gbps.</dd><dt>Passagem</dt><dd><span class='gancho'>"Volume se resolve espalhando. Mas há ataques que parecem tráfego normal." Passar para P5.</span></dd></dl>
+</article><article class='sc' id='s11'>
+<header><span class='num'>11</span><h4>WAF e gestão de bots</h4><span class='pp who p5'>P5</span></header>
+<p class='meta'>1,25 min · de 11:45 a 13:00</p>
+<dl><dt>Na tela</dt><dd>Dois cards: WAF (camada 7) e gestão de bots, com exemplos.</dd><dt>O que falar</dt><dd><ul><li>Todo tráfego passa pela CDN antes da origem, então ela filtra na camada de aplicação.</li><li>WAF lê a requisição e bloqueia injeção de SQL e XSS (OWASP Top 10).</li><li>Nem todo bot é ruim: separar o indexador de busca do robô que testa senhas vazadas.</li></ul></dd><dt>Pergunta provável</dt><dd>"O WAF resolve a falha?" Não; bloqueia a exploração enquanto a correção não chega.</dd><dt>Passagem</dt><dd><span class='gancho'>"E como a empresa organiza tudo isso?"</span></dd></dl>
+</article><article class='sc' id='s12'>
+<header><span class='num'>12</span><h4>Como as organizações se defendem</h4><span class='pp who p5'>P5</span></header>
+<p class='meta'>1,5 min · de 13:00 a 14:30</p>
+<dl><dt>Na tela</dt><dd>Seis funções do NIST CSF 2.0; cards Zero Trust, SOC e CSIRT, LGPD.</dd><dt>O que falar</dt><dd><ul><li>NIST CSF 2.0 (2024): seis funções; governar e identificar vêm antes de comprar ferramenta.</li><li>Zero Trust: ninguém ganha confiança só por estar na rede interna.</li><li>SOC monitora, CSIRT responde; no Brasil, o CERT.br coordena.</li><li>LGPD: art. 46 (medidas de segurança) e art. 48 (comunicar ANPD e titulares).</li></ul></dd><dt>Passagem</dt><dd><span class='gancho'>"Voltando à pergunta do começo."</span></dd></dl>
+</article><article class='sc' id='s13'>
+<header><span class='num'>13</span><h4>Fechamento</h4><span class='pp who p5'>P5</span></header>
+<p class='meta'>0,5 min · de 14:30 a 15:00</p>
+<dl><dt>Na tela</dt><dd>Frase final sobre fundo escuro.</dd><dt>O que falar</dt><dd><ul><li>A frase responde à pergunta da capa: WannaCry, Mirai e phishing exploraram o básico.</li><li>Para mídia, transmissão que cai não volta: desempenho e segurança se decidem na mesma infraestrutura, a CDN.</li><li>"Obrigado." Abrir para perguntas.</li></ul></dd><dt>Passagem</dt><dd><span class='gancho'>Perguntas: quem falou do assunto responde; P5 organiza a ordem.</span></dd></dl>
+</article></div>
+<h3>Divisão do grupo nos três temas</h3>
+<div class="scroll"><table class="stack"><thead><tr><th>Quem</th><th>CDN</th><th>Cibersegurança</th><th>Analytics</th><th>Total</th></tr></thead><tbody>
+<tr><td><span class="pp p1">P1</span></td><td>5 (demo do cache) · 2,5 min</td><td>4–6 · 3,5 min</td><td>3–4 · 3 min</td><td class="n">9 min</td></tr>
+<tr><td><span class="pp p2">P2</span></td><td>8–9 · 2,75 min</td><td>9–10 (demo do DDoS) · 3,25 min</td><td>5–6 · 2,75 min</td><td class="n">8,75 min</td></tr>
+<tr><td><span class="pp p3">P3</span></td><td>1–2 e 10–11 · 3,25 min</td><td>7–8 · 2,5 min</td><td>9–10 · 3,5 min</td><td class="n">9,25 min</td></tr>
+<tr><td><span class="pp p4">P4</span></td><td>3–4 · 3,25 min</td><td>1–3 · 2,5 min</td><td>1–2 e 11–12 · 3,25 min</td><td class="n">9 min</td></tr>
+<tr><td><span class="pp p5">P5</span></td><td>6–7 · 3,25 min</td><td>11–13 · 3,25 min</td><td>7–8 · 2,5 min</td><td class="n">9 min</td></tr>
+</tbody></table></div>
+</div></section>
+<section class="band" id="fora"><div class="wrap">
+<div class='chhead'><span class='chnum'>+</span><h2>Fora dos slides: só se perguntarem</h2><span class='src'>prioridade baixa no estudo</span></div>
+<p class="lead">O relatório entregue cobre estes pontos, mas eles não entram na apresentação. Basta saber do que se trata, em uma ou duas frases.</p>
+<div class="aps"><div class='apb'><h4>Três tipos de DDoS</h4><p>Volumétricos (saturar a banda; ex.: amplificação de DNS, em que consultas pequenas com o IP da vítima falsificado geram respostas grandes contra ela), de protocolo (camadas 3 e 4; ex.: SYN flood) e de camada de aplicação (pedidos HTTP que parecem legítimos). Classificação da Cloudflare.</p></div><div class='apb'><h4>Rate limiting e filtragem</h4><p>Além do Anycast, a CDN limita o número de pedidos de um mesmo IP ou cliente num intervalo e descarta pacotes claramente ilegítimos antes da origem.</p></div><div class='apb'><h4>OWASP Top 10:2021</h4><p>A injeção (que inclui XSS) está em terceiro lugar, atrás de falhas de controle de acesso e de falhas criptográficas.</p></div><div class='apb'><h4>Ciclo de uma botnet de spam</h4><p>O operador espalha o malware, as máquinas se conectam ao comando e controle, um cliente (spammer) contrata e o operador manda enviar. É a figura de botnet do relatório.</p></div><div class='apb'><h4>Estrutura de um DDoS (Stacheldraht)</h4><p>Figura do relatório: o atacante controla handlers, que comandam as máquinas comprometidas contra o alvo.</p></div></div>
+<h3>Números que só estão no relatório</h3><ul><li><b>3º lugar</b>: posição da injeção (com XSS) na OWASP Top 10:2021 (OWASP Foundation)</li></ul>
+<h3>Perguntas sobre esses pontos</h3>
+<div class='qa'><p class='q'><i>29</i><span>Quais são os três tipos de DDoS?</span></p><div class='short'>Volumétricos (saturar a banda, ex.: amplificação de DNS), de protocolo (camadas 3 e 4, ex.: SYN flood) e de camada de aplicação (pedidos HTTP que parecem legítimos, mais difíceis de separar).</div></div><div class='qa'><p class='q'><i>30</i><span>Onde a injeção aparece na OWASP Top 10?</span></p><div class='short'>Na edição de 2021, em terceiro lugar (incluindo o XSS), atrás de falhas de controle de acesso e de falhas criptográficas.</div></div>
+</div></section>
+</main>
+<footer class="band"><div class="wrap">
+<p>Material de estudo para a apresentação do Capítulo 2 do Trabalho Final de Novas Mídias (UFRJ, 2026.2), baseado no relatório final (novas_midias.tex) e nos cartões de roteiro do deck <code>slides/02-ciberseguranca/</code>. Os outros dois guias cobrem os demais capítulos.</p>
+</div></footer>
+<script>
+{
+  for (const c of document.querySelectorAll('.stack td:not([data-l])')) {
+    let i = 0, p = c;
+    while ((p = p.previousElementSibling)) i += p.colSpan;
+    c.dataset.l = c.closest('table').rows[0].cells[i]?.textContent || '';
+  }
+  const btns = [...document.querySelectorAll('nav.chap button[data-m]')];
+  const set = m => {
+    document.body.classList.remove('m-all', 'm-quiz');
+    document.body.classList.add('m-' + m);
+    btns.forEach(b => b.setAttribute('aria-pressed', b.dataset.m === m ? 'true' : 'false'));
+    try { localStorage.setItem('guia-nm-modo', m); } catch (e) {}
+  };
+  btns.forEach(b => b.addEventListener('click', () => set(b.dataset.m)));
+  document.querySelectorAll('.qa').forEach((q, i) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.id = 'rev-' + i; b.textContent = 'Mostrar resposta';
+    b.addEventListener('click', () => { const o = q.classList.toggle('open'); b.textContent = o ? 'Esconder resposta' : 'Mostrar resposta'; });
+    q.querySelector('.q').after(b);
+  });
+  let m = 'all';
+  try { m = localStorage.getItem('guia-nm-modo') || 'all'; } catch (e) {}
+  set(m);
+}
+
+</script>
+</body>
+</html>

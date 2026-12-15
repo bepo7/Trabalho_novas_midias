@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guia de estudo CDN</title>
+<meta name="claude:search" content="Guia de estudo e roteiro de ensaio sobre Redes de Distribuição de Conteúdo (CDN): cache, Origin Shield, DNS e Anycast, benefícios e problemas. Traz resumo, analogias, números com fonte, perguntas de fixação com resposta curta e um roteiro slide a slide para cinco apresentadores. Parecido com uma apostila de revisão para apresentação oral.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fffaf3,#1a1626);--ink:light-dark(#2a2140,#f3eefc);--mut:light-dark(#6b6280,#b7aecb);--pan:light-dark(#fff,#241f33);--line:light-dark(#eadfd2,#3a3350);
+--blue:light-dark(#3b6cff,#86a2ff);--blues:light-dark(#e6ecff,#262f52);--ora:light-dark(#e85d10,#ff9a5c);--oras:light-dark(#ffeadb,#3e2a1f);--tea:light-dark(#0b8f77,#46d9b8);--teas:light-dark(#d9f6ee,#16382f);--pink:light-dark(#e0306f,#ff7fab);--pinks:light-dark(#ffe3ee,#3d1f2e);--mus:light-dark(#b07800,#ffd666);--muss:light-dark(#fff3cc,#3a321a);--vio:light-dark(#6a3df0,#b29bff);--vios:light-dark(#efe8ff,#2e2550);--yel:light-dark(#ffc93c,#ffd666);
+--ok:light-dark(#0a7f52,#5ee0a0);--oks:light-dark(#d8f5e6,#173a2a);--c:var(--pink);--cs:var(--pinks)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:70px;scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 "Nunito",system-ui,sans-serif;overflow-x:clip}
+#resumo{--c:var(--blue);--cs:var(--blues)}#conceitos{--c:var(--ora);--cs:var(--oras)}#numeros{--c:var(--tea);--cs:var(--teas)}#perguntas{--c:var(--pink);--cs:var(--pinks)}#roteiro{--c:var(--vio);--cs:var(--vios)}#fora{--c:var(--mus);--cs:var(--muss)}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+h1,h2,h3,h4{font-family:"Fredoka","Nunito",sans-serif;line-height:1.1;letter-spacing:-.01em;text-wrap:balance;margin:0;font-weight:600}
+h1{font-size:clamp(34px,5vw,52px);font-weight:700}
+h2{font-size:clamp(28px,3.6vw,40px);margin-bottom:10px}
+h3{font-size:24px;margin:40px 0 12px;color:var(--c)}
+h4{font-size:19px;margin:22px 0 6px}
+p{margin:0 0 12px;max-width:72ch}
+ul,ol{margin:0 0 12px;padding-left:22px;max-width:74ch}
+li{margin-bottom:4px}
+li::marker{color:var(--c);font-weight:800}
+a{color:var(--c)}
+b,strong{font-weight:800}
+code{font-size:.9em;overflow-wrap:anywhere}
+.lead{font-size:19px;color:var(--mut);max-width:62ch;margin-top:14px}
+.src{font-size:15px;color:var(--mut)}
+/* topo */
+.hero{--c:var(--vio);--cs:var(--vios);background:radial-gradient(circle at 8% 12%,var(--blues) 0 16%,transparent 16.2%),radial-gradient(circle at 92% 8%,var(--muss) 0 13%,transparent 13.2%),radial-gradient(circle at 80% 96%,var(--teas) 0 16%,transparent 16.2%),radial-gradient(circle at 26% 104%,var(--pinks) 0 14%,transparent 14.2%),radial-gradient(circle at 55% 26%,var(--oras) 0 6%,transparent 6.2%),var(--bg)}
+.eb{font:600 15px "Fredoka",sans-serif;color:var(--mut);margin-bottom:10px}
+.top{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px 48px;align-items:end}
+.qq{font:600 clamp(20px,2.2vw,25px)/1.3 "Fredoka",sans-serif;margin:18px 0 10px}
+.ans{background:var(--pan);border-radius:18px;padding:12px 16px;box-shadow:0 3px 0 var(--line);max-width:62ch}
+.ans::before{content:"Resposta do grupo";display:table;font:600 13px "Fredoka",sans-serif;color:var(--pan);background:var(--pink);border-radius:999px;padding:2px 10px;margin-bottom:6px}
+.k{color:var(--c);font-weight:800;background:linear-gradient(transparent 55%,var(--cs) 55%);padding:0 2px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.facts div{background:var(--pan);border-radius:18px;padding:12px 14px;box-shadow:0 3px 0 var(--line)}
+.facts div:nth-child(1){--c:var(--blue)}.facts div:nth-child(2){--c:var(--ora)}.facts div:nth-child(3){--c:var(--pink)}
+.facts b{display:block;font:700 34px/1.1 "Fredoka",sans-serif;color:var(--c)}
+.facts span{font-size:14px;color:var(--mut);line-height:1.35;display:block}
+.fig{margin:28px 0 0;overflow-x:auto;background:var(--pan);border-radius:22px;padding:14px 10px;box-shadow:0 4px 0 var(--line)}
+.fig svg{display:block;width:100%;min-width:480px;max-height:380px;height:auto}
+.fig svg text{font-family:"Nunito",system-ui,sans-serif}
+.cap{font-size:14px;color:var(--mut);margin:10px 8px 0;max-width:none}
+/* navegação */
+nav.chap{position:sticky;top:0;z-index:5;background:var(--ink);color:var(--bg)}
+nav.chap .in{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;padding:8px max(5vw,16px);max-width:1280px;margin:0 auto}
+nav.chap a{flex:none;color:var(--bg);text-decoration:none;font-weight:800;white-space:nowrap;padding:5px 12px;font-size:15px;border-radius:999px;border:2px solid transparent}
+nav.chap a:nth-child(1){border-color:var(--blue)}nav.chap a:nth-child(2){border-color:var(--ora)}nav.chap a:nth-child(3){border-color:var(--tea)}nav.chap a:nth-child(4){border-color:var(--pink)}nav.chap a:nth-child(5){border-color:var(--vio);background:var(--vio);color:var(--pan)}nav.chap a:nth-child(6){border-color:var(--mus)}
+nav.chap a:hover{background:color-mix(in srgb,var(--bg) 14%,transparent)}
+nav.chap .modes{margin-left:auto;display:flex;gap:4px;flex:none}
+nav.chap button{font:800 14px "Nunito",sans-serif;background:transparent;color:var(--bg);border:2px solid color-mix(in srgb,var(--bg) 40%,transparent);border-radius:999px;padding:6px 12px;min-height:38px;cursor:pointer}
+nav.chap button[aria-pressed=true]{background:var(--pink);border-color:var(--pink);color:var(--pan)}
+nav.chap button:focus-visible,.qa button:focus-visible,nav.chap a:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+@media(max-width:900px){nav.chap{position:static}}
+/* cabeçalho de capítulo */
+.chhead{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 20px;align-items:center;background:var(--c);color:var(--pan);border-radius:26px;padding:22px 26px;margin-bottom:8px;box-shadow:0 6px 0 color-mix(in srgb,var(--c) 55%,#000)}
+.chhead h2{color:var(--pan);margin:0}
+.chnum{grid-row:span 2;width:84px;height:84px;border-radius:50%;background:var(--pan);color:var(--c);display:grid;place-items:center;font:700 52px/1 "Fredoka",sans-serif}
+.chhead .src{color:var(--pan);opacity:.92;font-weight:700}
+/* em uma página */
+ol.key{counter-reset:k;list-style:none;padding:0;max-width:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:12px;margin-top:20px}
+ol.key li{counter-increment:k;background:var(--pan);border-radius:16px;padding:12px 16px 12px 58px;position:relative;border:2px solid var(--line);margin:0;box-shadow:0 3px 0 var(--line)}
+ol.key li::before{content:counter(k);position:absolute;left:14px;top:11px;width:32px;height:32px;border-radius:50%;background:var(--c);color:var(--pan);display:grid;place-items:center;font:700 17px "Fredoka",sans-serif}
+ol.key li b:first-child{color:var(--c)}
+/* conceitos */
+.cc{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:0 36px;align-items:start}
+.cc h3{grid-column:1/-1}
+.cc .sl{font:600 14px "Fredoka",sans-serif;color:var(--pan);background:var(--c);border-radius:999px;padding:3px 10px;margin-left:8px;vertical-align:4px;white-space:nowrap}
+.ana{background:var(--muss);padding:14px 18px;margin:4px 0 16px;border-radius:18px}
+.ana b:first-child{display:block;font-family:"Fredoka",sans-serif;font-weight:600;font-size:18px;margin-bottom:2px}
+.liga{grid-column:1/-1;background:var(--cs);border-radius:14px;padding:10px 16px;font-size:16px;max-width:none}
+@media(max-width:760px){.cc{grid-template-columns:minmax(0,1fr)}}
+/* tabelas */
+.scroll{overflow-x:auto;margin:12px 0 16px;border-radius:14px}
+table{border-collapse:separate;border-spacing:0;background:var(--pan);font-size:15px;width:100%;border-radius:14px;overflow:hidden;border:2px solid var(--cs)}
+th,td{border-bottom:1px solid var(--line);padding:8px 12px;text-align:left;vertical-align:top}
+thead th{background:var(--cs);font-weight:800;border-bottom:0}
+tbody tr:last-child td{border-bottom:0}
+td.big{font:700 20px "Fredoka",sans-serif;color:var(--c);white-space:nowrap}
+td.n{white-space:nowrap;font-weight:800}
+.glos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:10px;margin-top:14px}
+.glos div{background:var(--pan);border-radius:14px;padding:10px 14px;border:2px solid var(--cs);font-size:15.5px;line-height:1.45}
+.glos b{display:block;font:600 17px "Fredoka",sans-serif;color:var(--c)}
+/* perguntas */
+.howto{background:var(--cs);border-radius:22px;padding:18px 24px;margin:14px 0 6px}
+.howto p{margin:0;color:var(--mut)}
+.qa{background:var(--pan);border:2px solid var(--line);border-radius:20px;margin:16px 0;padding:20px 22px;box-shadow:0 4px 0 var(--line)}
+.qa .q{font-weight:800;font-size:17.5px;margin:0 0 12px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:start}
+.qa .q i{font:600 15px/1 "Fredoka",sans-serif;font-style:normal;color:var(--pan);background:var(--c);white-space:nowrap;border-radius:999px;padding:6px 11px}
+.qa .q small{display:inline-block;font:600 13px "Fredoka",sans-serif;color:var(--c);border:2px solid var(--c);border-radius:999px;padding:0 9px;margin-left:8px;vertical-align:2px}
+.tag{display:inline-block;font:600 13px "Fredoka",sans-serif;color:var(--mus);border:2px dashed var(--mus);border-radius:999px;padding:0 9px;margin-left:8px;vertical-align:2px}
+.short{background:var(--cs);border-radius:14px;padding:12px 16px;margin:0}
+.short::before{content:"Resposta curta";display:table;font:600 13px "Fredoka",sans-serif;color:var(--pan);background:var(--c);border-radius:999px;padding:2px 10px;margin-bottom:6px}
+.full{margin-top:14px}
+.full::before{content:"Se pedirem mais";display:table;font:600 13px "Fredoka",sans-serif;color:var(--c);border:2px solid var(--c);border-radius:999px;padding:1px 10px;margin-bottom:8px}
+.qa button{display:none;font:800 15px "Nunito",sans-serif;background:var(--c);color:var(--pan);border:0;border-radius:999px;padding:10px 18px;min-height:44px;cursor:pointer}
+body.m-quiz .qa .short,body.m-quiz .qa .full{display:none}
+body.m-quiz .qa button{display:inline-block}
+body.m-quiz .qa.open .short,body.m-quiz .qa.open .full{display:block}
+body.m-quiz .qa.open button{margin-bottom:12px}
+/* roteiro */
+.tl{display:flex;height:50px;border-radius:16px;overflow:hidden;margin-top:18px;gap:3px;box-shadow:0 4px 0 var(--line)}
+.seg{display:flex;align-items:center;justify-content:center;color:#fff;text-decoration:none;font:700 15px "Fredoka",sans-serif}
+.tlm{position:relative;height:24px;font-size:13px;color:var(--mut);margin-top:6px}
+.tlm span{position:absolute;transform:translateX(-50%)}
+.tlm span:first-child{transform:none}.tlm span:last-child{transform:translateX(-100%)}
+.p1{background:#3b6cff}.p2{background:#d4550e}.p3{background:#0b8f77}.p4{background:#d32a66}.p5{background:#6a3df0}
+.pp{display:inline-block;color:#fff;border-radius:999px;padding:2px 11px;font:600 14px "Fredoka",sans-serif}
+.legend{display:flex;gap:8px;flex-wrap:wrap}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:0 36px}
+ul.check{list-style:none;padding:0;display:grid;gap:8px;max-width:none}
+ul.check li{background:var(--pan);border-radius:14px;padding:10px 14px 10px 44px;position:relative;border:2px solid var(--oks);margin:0;font-size:15.5px;line-height:1.45}
+ul.check li::before{content:"✓";position:absolute;left:12px;top:9px;width:24px;height:24px;border-radius:50%;background:var(--ok);color:var(--pan);display:grid;place-items:center;font-weight:800;font-size:14px}
+ul.warn li{border-color:var(--muss)}ul.warn li::before{content:"!";background:var(--mus)}
+ol.steps{counter-reset:s;list-style:none;padding:0;max-width:none;display:grid;gap:8px}
+ol.steps li{counter-increment:s;background:var(--pan);border-radius:14px;padding:10px 14px 10px 50px;position:relative;border:2px solid var(--line);margin:0;font-size:15.5px;line-height:1.45}
+ol.steps li::before{content:counter(s);position:absolute;left:12px;top:9px;width:26px;height:26px;border-radius:50%;background:var(--c);color:var(--pan);display:grid;place-items:center;font:700 14px "Fredoka",sans-serif}
+.cards{display:grid;gap:14px}
+.sc{background:var(--pan);border:2px solid var(--line);border-radius:20px;padding:18px 22px;box-shadow:0 4px 0 var(--line)}
+.sc header{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.sc h4{margin:0;font-size:21px}
+.sc .num{flex:none;width:40px;height:40px;border-radius:50%;background:var(--c);color:var(--pan);display:grid;place-items:center;font:700 20px "Fredoka",sans-serif}
+.who{margin-left:auto}
+.sc .meta{color:var(--mut);font-size:14.5px;margin:6px 0 8px}
+.sc dl{display:grid;grid-template-columns:minmax(0,170px) minmax(0,1fr);gap:8px 18px;margin:0}
+.sc dt{font:600 15.5px "Fredoka",sans-serif;color:var(--c)}
+.sc dd{margin:0}
+.sc ul{margin:0;padding-left:18px}
+.sc .gancho{background:var(--cs);border-radius:12px;padding:6px 12px;font-weight:700}
+@media(max-width:640px){.sc dl{grid-template-columns:minmax(0,1fr)}.sc dd{margin-bottom:6px}}
+/* fora dos slides */
+.aps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:12px;margin-top:14px}
+.apb{background:var(--pan);border:2px dashed var(--mus);border-radius:18px;padding:12px 16px;font-size:15.5px;line-height:1.5}
+.apb h4{margin:0 0 4px;color:var(--c)}.apb p{margin:0;color:var(--mut)}
+footer{font-size:14px;color:var(--mut)}
+@media(max-width:760px){.top{grid-template-columns:minmax(0,1fr)}.facts b{font-size:26px}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 6px}.qa{padding:16px}.chhead{padding:18px}.chnum{width:60px;height:60px;font-size:36px}
+.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 10px;padding-inline-start:calc(7.5em + 10px);text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;white-space:normal;color:var(--mut);font-size:13px}.stack td:empty{display:none}}
+@media print{nav.chap{display:none}.qa .short,.qa .full{display:block!important}.qa button{display:none!important}.sc,.qa{break-inside:avoid}}
+
+</style>
+</head>
+<body>
+<header class="hero band">
+<div class="wrap">
+<div class="top">
+<div>
+<p class="eb">Novas Mídias 2026.2 · Capítulo 1 · guia de estudo e roteiro</p>
+<h1>Redes de Distribuição de Conteúdo (CDN)</h1>
+<p class="qq">Como entregar o mesmo vídeo a milhões de pessoas ao mesmo tempo sem derrubar nada?</p>
+<p class="ans">Milhões assistem ao mesmo tempo porque o conteúdo já está perto de cada um.</p>
+</div>
+<div class="facts">
+<div><b>15</b><span>minutos de apresentação, com P1 a P5</span></div>
+<div><b>11</b><span>slides, cada um com roteiro de fala</span></div>
+<div><b>25</b><span>perguntas respondidas sobre o que é apresentado</span></div>
+</div>
+</div>
+<figure class="fig" aria-label="Diagrama das camadas de uma CDN"><svg viewBox="0 0 520 345" role="img" aria-label="Diagrama: origem, Origin Shield, caches regionais, PoPs e usuários">
+<style>.t{font:700 14px Fredoka,Nunito,sans-serif;fill:var(--ink)}.s{font:12.5px Nunito,sans-serif;fill:var(--mut)}.b{fill:var(--blues);stroke:var(--blue);stroke-width:2.5}.l{stroke:var(--mut);stroke-width:2;fill:none}.h{stroke:var(--pink);stroke-width:3;fill:none}</style>
+<rect class="b" x="190" y="10" width="140" height="44" rx="8"/><text class="t" x="260" y="30" text-anchor="middle">Origem</text><text class="s" x="260" y="46" text-anchor="middle">servidor original</text>
+<rect class="b" x="190" y="84" width="140" height="40" rx="8" style="stroke:var(--pink);fill:var(--pinks)"/><text class="t" x="260" y="109" text-anchor="middle">Origin Shield</text>
+<line class="h" x1="260" y1="84" x2="260" y2="54"/>
+<rect class="b" x="40" y="154" width="130" height="40" rx="8"/><text class="t" x="105" y="179" text-anchor="middle">Cache regional</text>
+<rect class="b" x="350" y="154" width="130" height="40" rx="8"/><text class="t" x="415" y="179" text-anchor="middle">Cache regional</text>
+<path class="l" d="M105 154 L105 140 L240 140 L240 124 M415 154 L415 140 L280 140 L280 124"/>
+<g>
+<circle class="b" cx="35" cy="240" r="18"/><circle class="b" cx="105" cy="240" r="18"/><circle class="b" cx="175" cy="240" r="18"/>
+<circle class="b" cx="345" cy="240" r="18"/><circle class="b" cx="415" cy="240" r="18"/><circle class="b" cx="485" cy="240" r="18"/>
+<path class="l" d="M35 222 L105 194 M105 222 L105 194 M175 222 L105 194 M345 222 L415 194 M415 222 L415 194 M485 222 L415 194"/>
+<text class="t" x="260" y="238" text-anchor="middle">PoPs</text><text class="s" x="260" y="255" text-anchor="middle">servidores de borda</text>
+</g>
+<g fill="var(--ora)"><circle cx="20" cy="300" r="5"/><circle cx="45" cy="306" r="5"/><circle cx="95" cy="300" r="5"/><circle cx="118" cy="308" r="5"/><circle cx="165" cy="302" r="5"/><circle cx="188" cy="308" r="5"/><circle cx="335" cy="302" r="5"/><circle cx="358" cy="308" r="5"/><circle cx="405" cy="300" r="5"/><circle cx="430" cy="308" r="5"/><circle cx="475" cy="302" r="5"/><circle cx="500" cy="306" r="5"/></g>
+<path class="l" style="stroke-dasharray:3 4" d="M32 296 L35 258 M106 296 L105 258 M176 296 L175 258 M346 296 L345 258 M417 296 L415 258 M487 296 L485 258"/>
+<text class="s" x="260" y="338" text-anchor="middle">usuários: cada um fala com o PoP mais perto</text>
+</svg><figcaption class="cap">Do topo para baixo: a origem, o Origin Shield (rosa), os caches regionais, os PoPs com os servidores de borda e os usuários (laranja). Cada usuário fala com o PoP mais perto; só um pedido por arquivo chega à origem.</figcaption></figure>
+</div>
+</header>
+<nav class="chap" aria-label="Partes do guia">
+<div class="in">
+<a href="#resumo">1 · Em uma página</a>
+<a href="#conceitos">2 · Conceitos</a>
+<a href="#numeros">3 · Números</a>
+<a href="#perguntas">4 · Perguntas</a>
+<a href="#roteiro">5 · Roteiro de ensaio</a>
+<a href="#fora">Fora dos slides</a>
+<span class="modes" role="group" aria-label="Modo de leitura">
+<button type="button" id="m-all" data-m="all" aria-pressed="true">Tudo</button>
+<button type="button" id="m-quiz" data-m="quiz" aria-pressed="false">Simulado</button>
+</span>
+</div>
+</nav>
+<main>
+<section class="band" id="resumo"><div class="wrap">
+<div class='chhead'><span class='chnum'>1</span><h2>Em uma página</h2><span class='src'>o fio do capítulo, na ordem dos slides</span></div>
+<p class="lead">Se você só tiver dez minutos, leia esta lista. Ela cobre o fio do capítulo do começo ao fim, na mesma ordem dos slides.</p>
+<ol class="key"><li><b>O problema é físico.</b> A internet é cabo, roteador e distância. Cada salto soma atraso, e 53% das visitas em sites móveis são abandonadas se a página passa de 3 s (Google, dados de 2016).</li><li><b>A CDN aproxima o conteúdo.</b> Servidores espalhados (PoPs, com servidores de borda) guardam cópias e entregam do ponto mais próximo. A origem continua existindo.</li><li><b>O cache é o coração.</b> HIT sai da borda; MISS busca na origem e guarda. Taxa de acerto = HITs / (HITs + MISSes). De 90% para 99%, a origem recebe 10 vezes menos pedidos.</li><li><b>Camadas protegem a origem.</b> Caches regionais e o Origin Shield consolidam pedidos iguais em um só (request collapsing).</li><li><b>Onde ficam os servidores:</b> dentro dos provedores de acesso (Enter Deep, Akamai) ou em poucos pontos grandes nos IXPs (Bring Home, Limelight). A Netflix faz as duas coisas.</li><li><b>Como o usuário chega ao PoP:</b> DNS (CNAME para a CDN; controle fino, mas depende do DNS local e do TTL) ou Anycast (mesmo IP anunciado via BGP; failover automático, mas cego à carga).</li><li><b>Caminho em 5 passos:</b> DNS local → CNAME → escolha do PoP → conexão TLS/HTTP/3 → cache HIT ou MISS.</li><li><b>Balanço:</b> ganha latência, custo e picos; sofre com consistência, cache stampede e dependência de poucos provedores. Controles: TTL, validação (ETag, 304) e purge.</li></ol>
+</div></section>
+<section class="band" id="conceitos"><div class="wrap">
+<div class='chhead'><span class='chnum'>2</span><h2>Conceitos em palavras simples</h2><span class='src'>só o que aparece nos slides e nas falas</span></div>
+<p class="lead">Cada bloco diz o que é, de qual slide vem e dá uma analogia no post-it amarelo. O que o relatório traz além disso está resumido em <a href="#fora">Fora dos slides</a>.</p>
+
+<div class="cc"><h3>O problema: distância e latência <span class="sl">slide 3</span></h3>
+<div><p>A internet não é uma nuvem abstrata: é cabo de fibra, roteador, enlace submarino e data center, organizados como uma rede de redes de provedores diferentes. Todo pacote atravessa esse caminho físico.</p>
+<ul><li><b>Latência</b> é o tempo que o pacote leva da origem ao destino. Mesmo na fibra existe o limite da velocidade de propagação do sinal.</li>
+<li>O pacote não vai em linha reta: passa por vários roteadores, e cada <b>salto (hop)</b> soma atraso de processamento e de fila.</li>
+<li>Enlaces congestionados aumentam o atraso e a perda de pacotes, o que é especialmente ruim para vídeo em alta resolução e ao vivo.</li>
+<li>No começo da web tudo ficava no <b>servidor de origem</b>: servidor nos EUA e usuário no Brasil significa milhares de quilômetros a cada pedido.</li></ul></div>
+<div class="ana"><b>Analogia</b>Uma única padaria no centro da cidade atendendo a cidade inteira: o pão é o mesmo, mas quem mora longe espera mais e a fila só cresce. A saída é abrir filiais nos bairros, com o pão já pronto.</div>
+<p class="liga">Ligação: esse é o motivo de existir uma CDN. O número do slide (53% abandonam depois de 3 s) mostra que a demora custa público.</p>
+</div>
+
+<div class="cc"><h3>O que é uma CDN e o que é um PoP <span class="sl">slide 4</span></h3>
+<div><p>Uma <b>CDN</b> (<i>Content Delivery Network</i>, Rede de Distribuição de Conteúdo) é um conjunto de servidores espalhados geograficamente que guardam cópias do conteúdo e entregam a partir do ponto mais próximo ou mais eficiente para cada usuário.</p>
+<ul><li><b>PoP</b> (Ponto de Presença) é o local físico, normalmente um data center, onde ficam os <b>servidores de borda</b> (<i>edge servers</i>).</li>
+<li>A <b>origem</b> continua existindo e sendo a fonte do conteúdo. A borda guarda cópias e fica entre a origem e o usuário.</li>
+<li>Ganho duplo: menos latência (sai de perto) e menos tráfego de longa distância (o mesmo arquivo para de cruzar o backbone toda hora).</li></ul></div>
+<div class="ana"><b>Analogia</b>A editora (origem) imprime o livro uma vez e manda para livrarias de cada bairro (PoPs). O leitor compra na livraria da esquina, e a editora nem fica sabendo de cada venda.</div>
+</div>
+
+<div class="cc"><h3>Cache: HIT, MISS e taxa de acerto <span class="sl">slide 5, demonstração</span></h3>
+<div><p>Cache é guardar cópia em um lugar de acesso mais rápido. Na CDN, os servidores de borda funcionam como <b>proxy</b>: recebem o pedido e só repassam para a origem quando não têm o conteúdo.</p>
+<ul><li><b>Cache HIT:</b> o conteúdo já está na borda e ainda é válido; é entregue sem consultar a origem.</li>
+<li><b>Cache MISS:</b> não está na borda (nunca foi pedido ali ou expirou). A borda busca na origem, entrega e guarda uma cópia.</li>
+<li><b>Taxa de acerto</b> (<i>cache hit ratio</i>) = HITs / (HITs + MISSes).</li>
+<li>Pedidos que chegam à origem = (1 − taxa de acerto) × total. Com 1 milhão de pedidos: 50% → 500.000; 90% → 100.000; 99% → 10.000.</li>
+<li>A taxa não é o único indicador: de onde o conteúdo é servido também pesa.</li></ul></div>
+<div class="ana"><b>Analogia</b>A geladeira de casa: se o leite está lá (HIT), você pega na hora. Se acabou (MISS), vai ao mercado, traz e guarda para a próxima vez. Quanto mais a geladeira acerta, menos viagens ao mercado.</div>
+<p class="liga">O ponto que a demonstração deixa claro: de 90% para 99% parece pouco, mas a origem passa a receber 10 vezes menos pedidos.</p>
+</div>
+
+<div class="cc"><h3>Camadas e Origin Shield <span class="sl">slide 6</span></h3>
+<div><ul><li><b>Distribuição em níveis</b> (<i>tiered distribution</i>): as bordas não falam direto com a origem, falam com <b>caches regionais</b> (na Amazon CloudFront, <i>regional edge caches</i>).</li>
+<li><b>Origin Shield:</b> mais uma camada de cache entre os regionais e a origem. Pedidos pelo mesmo objeto que não está no Shield são <b>consolidados</b> (<i>request collapsing</i>): só um pedido chega à origem.</li>
+<li>Sem hierarquia, um conteúdo popular que expira em muitas bordas ao mesmo tempo faz todas buscarem na origem juntas (o <i>cache stampede</i>).</li></ul></div>
+<div class="ana"><b>Analogia</b>Lojas de bairro (bordas) pedem ao depósito regional, que pede ao centro de distribuição (Shield), que é o único que liga para a fábrica (origem). Se cem lojas pedem o mesmo produto, a fábrica recebe um pedido só.</div>
+</div>
+
+<div class="cc"><h3>Provedores (ISPs), IXPs e onde colocar os servidores <span class="sl">slide 7</span></h3>
+<div><p>A internet é uma hierarquia de provedores (Kurose e Ross):</p>
+<ul><li><b>Nível 1 (tier 1):</b> backbones globais, como AT&amp;T e NTT. Trocam tráfego entre si por <b>peering</b>, sem pagamento.</li>
+<li><b>Regionais:</b> pagam <b>trânsito</b> aos de nível 1 e fazem peering entre si.</li>
+<li><b>De acesso:</b> a "última milha", que conecta casas e empresas.</li>
+<li><b>IXP</b> (<i>Internet Exchange Point</i>): ponto de troca de tráfego onde redes diferentes se conectam diretamente. A figura do slide compara as duas filosofias em dois mapas: Enter Deep à esquerda, Bring Home à direita.</li></ul>
+<p>Duas filosofias de posicionamento:</p>
+<ul><li><b>Enter Deep</b> (ex.: Akamai): muitos clusters pequenos dentro dos provedores de acesso. Mais perto do usuário, mas são milhares de locais para manter.</li>
+<li><b>Bring Home</b> (ex.: Limelight): poucos clusters grandes, normalmente em IXPs. Manutenção mais simples, latência um pouco maior para parte dos usuários.</li>
+<li>Na prática se mistura: a Netflix está nos IXPs e dentro dos provedores.</li></ul></div>
+<div class="ana"><b>Analogia</b>Enter Deep é ter um quiosque em cada prédio; Bring Home é ter poucas lojas grandes nos cruzamentos principais da cidade.</div>
+</div>
+
+<div class="cc"><h3>Roteamento: DNS × Anycast <span class="sl">slide 8</span></h3>
+<div><ul><li><b>Baseado em DNS:</b> cada PoP tem IPs próprios. O domínio aponta (via registro <b>CNAME</b>) para o DNS da CDN, que escolhe o IP do PoP conforme localização e estado da rede.
+<ul><li>Ponto forte: controle fino da carga; se um data center está cheio, manda os próximos para outro.</li>
+<li>Ponto fraco: a decisão depende do <b>DNS local</b> do usuário, que pode estar longe dele, e as respostas ficam em cache pelo TTL, então redirecionar não é imediato.</li></ul></li>
+<li><b>Anycast:</b> vários PoPs anunciam o <b>mesmo IP</b> pelo <b>BGP</b>, e o roteamento da internet leva cada pacote ao ponto mais próximo em termos de rede.
+<ul><li>Ponto forte: se um PoP cai, para de anunciar a rota e o tráfego vai sozinho para o vizinho, sem depender de DNS. Também ajuda contra DDoS (Capítulo 2).</li>
+<li>Ponto fraco: o BGP escolhe pela topologia, sem saber se o servidor de destino está sobrecarregado.</li></ul></li></ul></div>
+<div class="ana"><b>Analogia</b>DNS é uma telefonista que diz "ligue para a filial X". Anycast é um número único, tipo 0800, que a própria rede telefônica liga à central mais próxima.</div>
+</div>
+
+<div class="cc"><h3>Dentro do PoP: hashing consistente e saúde <span class="sl">rodapé do slide 8</span></h3>
+<div><ul><li>Depois que DNS ou Anycast escolhe o PoP, um balanceador distribui os pedidos entre as máquinas dele.</li>
+<li><b>Hashing consistente</b> (Karger et al., 1997): mapeia cada URL para uma máquina de forma estável. O mesmo arquivo cai sempre na mesma máquina (o cache não se espalha em cópias repetidas) e, quando uma máquina entra ou sai, só uma pequena parte das URLs muda de lugar.</li>
+<li><b>Health checks:</b> testes periódicos tiram do conjunto as máquinas que falham ou estão lentas.</li></ul></div>
+<div class="ana"><b>Analogia</b>Numa biblioteca, cada assunto fica sempre na mesma estante. Se você espalhasse o mesmo livro por todas as estantes, gastaria espaço com cópias e ninguém acharia nada.</div>
+</div>
+
+<div class="cc"><h3>O caminho de uma requisição <span class="sl">slide 9</span></h3>
+<div><ol><li>O navegador consulta o DNS local (normalmente o do provedor).</li>
+<li>O DNS autoritativo do domínio responde com um <b>CNAME</b> que aponta para a CDN.</li>
+<li>A CDN escolhe o PoP (por DNS ou Anycast) e devolve o endereço.</li>
+<li>O navegador abre a conexão com a borda, com TLS e, se possível, <b>HTTP/3</b>. O HTTP/3 roda sobre o QUIC (UDP com TLS 1.3 integrado), então a conexão abre com menos idas e voltas. A CDN pode oferecer HTTP/3 mesmo que a origem não ofereça.</li>
+<li>A borda verifica o cache: HIT entrega na hora; MISS busca na origem (ou na camada intermediária), guarda e entrega.</li></ol></div>
+<div class="ana"><b>Analogia</b>Pedir um livro na biblioteca do bairro: você pergunta no balcão (DNS), te mandam para a filial certa (PoP), você entra (conexão) e o livro está na estante (HIT) ou eles pedem à central e guardam uma cópia (MISS).</div>
+</div>
+
+<div class="cc"><h3>Benefícios e problemas <span class="sl">slide 10</span></h3>
+<div><p><b>Benefícios</b></p><ul><li><b>Latência e desempenho:</b> sai de um PoP próximo; menos tempo de carregamento e menos buffering.</li>
+<li><b>Custo e alívio da origem:</b> cada HIT é um pedido a menos (CPU, conexões, banco de dados, banda).</li>
+<li><b>Escalabilidade e disponibilidade:</b> picos (final de Copa, reality, Black Friday, lançamento de jogo) se dividem entre PoPs; se um PoP falha, DNS ou Anycast mandam para outro.</li></ul>
+<p><b>Problemas</b></p><ul><li><b>Consistência:</b> quando o conteúdo muda, as cópias antigas precisam sair de centenas ou milhares de servidores. Três controles: <b>TTL</b> (por quanto tempo a cópia vale; alto alivia a origem mas atrasa atualizações, baixo faz o contrário), <b>validação</b> (a borda pergunta se a versão com aquela <code>ETag</code> mudou; se não, a origem responde <code>304 Not Modified</code>, sem o corpo) e <b>purge</b> (apaga um arquivo de todos os PoPs na hora, ex.: notícia publicada com erro).</li>
+<li><b>Cache stampede:</b> um conteúdo muito popular expira e todos os pedidos vão juntos à origem; a CDN vira uma avalanche contra quem deveria proteger. Defesas citadas na fala: <i>request collapsing</i> (Origin Shield) e <i>stale-while-revalidate</i> (servir a cópia vencida enquanto busca a nova).</li>
+<li><b>Opacidade e dependência:</b> mais uma camada que a equipe não controla, difícil de depurar (aplicação, regra de cache, PoP, rota BGP?). E se muita gente usa poucos provedores, uma falha num deles derruba muitos sites juntos.</li></ul></div>
+<div class="ana"><b>Analogia</b>Stampede é o fim do intervalo do jogo: todo mundo vai ao banheiro no mesmo minuto. A solução é deixar uma pessoa ir buscar a informação enquanto os outros esperam com a versão de antes.</div>
+<p class="liga">Conclusão do capítulo: não existe TTL certo para todo conteúdo, mas para uma empresa de mídia com eventos ao vivo para milhões não há alternativa prática a uma CDN.</p>
+</div>
+
+</div></section>
+<section class="band" id="numeros"><div class="wrap">
+<div class='chhead'><span class='chnum'>3</span><h2>Números, fontes e glossário</h2><span class='src'>de onde vem cada número dos slides</span></div>
+<p class="lead">Se o professor perguntar de onde veio um número, a resposta está na coluna da fonte.</p>
+<div class="scroll"><table class="stack"><thead><tr><th>Número</th><th>O que significa</th><th>Fonte</th><th>Onde aparece</th></tr></thead><tbody><tr><td class='big'>53%</td><td>visitas em sites móveis abandonadas quando a página leva mais de 3 s para carregar</td><td>Google, The need for mobile speed (dados de 2016)</td><td>slide 3</td></tr><tr><td class='big'>500.000 · 100.000 · 10.000</td><td>pedidos que chegam à origem a cada 1 milhão, com taxa de acerto de 50%, 90% e 99%</td><td>cálculo: (1 − taxa) × 1.000.000; fórmula da taxa no capítulo (Cloudflare)</td><td>slide 5 (demo)</td></tr><tr><td class='big'>304</td><td>código HTTP Not Modified: a versão da borda continua válida e a origem não reenvia o corpo</td><td>RFC 9111 (HTTP Caching)</td><td>fala do slide 10</td></tr><tr><td class='big'>5 passos</td><td>DNS local, CNAME, escolha do PoP, conexão, cache</td><td>Kurose e Ross, Seção 2.6</td><td>slide 9</td></tr></tbody></table></div>
+<h3>Glossário rápido</h3>
+<div class="glos"><div><b>Origem</b>o servidor original do conteúdo.</div><div><b>PoP</b>Ponto de Presença: data center da CDN com servidores de borda.</div><div><b>Borda (edge)</b>o servidor da CDN mais perto do usuário; funciona como proxy.</div><div><b>Cache HIT / MISS</b>achou a cópia válida na borda / não achou e foi à origem.</div><div><b>TTL</b>tempo de validade de uma cópia (ex.: Cache-Control max-age).</div><div><b>ETag</b>identificador de versão usado na validação condicional (resposta 304).</div><div><b>Purge</b>apagar um arquivo de todos os PoPs na hora.</div><div><b>Origin Shield</b>camada única de cache antes da origem que consolida pedidos iguais.</div><div><b>Request collapsing</b>juntar pedidos iguais simultâneos em uma só ida à origem.</div><div><b>Cache stampede</b>avalanche de pedidos à origem quando um conteúdo popular expira.</div><div><b>ISP</b>provedor de internet (nível 1, regional ou de acesso).</div><div><b>Peering / trânsito</b>troca de tráfego sem pagamento / acesso pago a outra rede.</div><div><b>IXP</b>ponto de troca de tráfego onde redes se conectam diretamente (ex.: AMS-IX).</div><div><b>Enter Deep / Bring Home</b>muitos clusters pequenos nos provedores / poucos grandes nos IXPs.</div><div><b>CNAME</b>registro DNS que aponta um nome para outro (o domínio aponta para a CDN).</div><div><b>Anycast</b>vários servidores anunciam o mesmo IP; a rede leva ao mais próximo.</div><div><b>BGP</b>protocolo que as redes usam para anunciar rotas umas às outras.</div><div><b>Hashing consistente</b>regra estável que manda a mesma URL sempre para a mesma máquina.</div><div><b>Health check</b>teste periódico que tira do ar servidores com falha.</div><div><b>QUIC / HTTP/3</b>transporte sobre UDP com TLS 1.3 integrado; menos idas e voltas e sem head-of-line blocking.</div><div><b>Pull / push</b>a borda busca no primeiro pedido / o operador envia antes de pedirem.</div></div>
+</div></section>
+<section class="band" id="perguntas"><div class="wrap">
+<div class='chhead'><span class='chnum'>4</span><h2>Perguntas para a arguição</h2><span class='src'>25 perguntas, cada uma ligada ao slide de onde vem</span></div>
+<div class="howto"><p>Use o botão <b>Simulado</b>, na barra de cima, para esconder as respostas e responder em voz alta antes de conferir. As perguntas marcadas como <span class="tag">além do relatório</span> vão um passo além do texto entregue: na resposta, deixem claro que não é algo que o relatório afirma.</p></div>
+<h3>Conceitos básicos</h3><div class='qa'><p class='q'><i>1</i><span>O que é uma CDN, em uma frase?<small>slide 4</small></span></p><div class='short'>Um conjunto de servidores espalhados geograficamente que guardam cópias do conteúdo e entregam cada pedido a partir do ponto mais próximo ou mais eficiente para o usuário.</div></div><div class='qa'><p class='q'><i>2</i><span>Qual é a diferença entre origem, PoP e servidor de borda?<small>slide 4</small></span></p><div class='short'>A origem é o servidor original e continua sendo a fonte. O PoP é o local físico (data center) da CDN. O servidor de borda é a máquina dentro do PoP que guarda as cópias e atende o usuário.</div></div><div class='qa'><p class='q'><i>3</i><span>Por que a distância importa, se a fibra é tão rápida?<small>slide 3</small></span></p><div class='short'>Porque existe o limite físico de propagação do sinal e o pacote não vai em linha reta: passa por vários roteadores e redes, e cada salto soma atraso de processamento e de fila. Enlaces congestionados ainda somam perda de pacotes.</div></div><div class='qa'><p class='q'><i>4</i><span>Como se calcula a taxa de acerto e por que ela importa?<small>slide 5</small></span></p><div class='short'>HITs / (HITs + MISSes). Cada HIT é um pedido que a origem não precisa atender. Com 1 milhão de pedidos, a 90% chegam 100.000 à origem e a 99% chegam 10.000.</div></div><div class='qa'><p class='q'><i>5</i><span>Se 90% já é alto, por que buscar 99%?<small>slide 5</small></span></p><div class='short'>Porque a carga na origem depende do que sobra: de 10% de MISS para 1% de MISS é uma redução de 10 vezes nos pedidos à origem, mesmo que a taxa só tenha subido 9 pontos.</div></div><div class='qa'><p class='q'><i>6</i><span>A taxa de acerto é o único indicador de uma boa CDN?<small>slide 5</small></span></p><div class='short'>Não. O relatório lembra que a localização de onde o conteúdo é servido também pesa: um HIT num PoP distante ajuda menos.</div></div><h3>Cache, validade e consistência</h3><div class='qa'><p class='q'><i>7</i><span>O que é TTL e qual é o dilema dele?<small>slide 10</small></span></p><div class='short'>É por quanto tempo a cópia pode ser servida sem consultar a origem. TTL alto alivia a origem, mas atrasa atualizações; TTL baixo traz conteúdo novo, mas gera mais MISS e mais tráfego. Não existe TTL certo para todo conteúdo.</div></div><div class='qa'><p class='q'><i>8</i><span>Como a borda sabe se a cópia vencida ainda serve, sem baixar tudo de novo?<small>slide 10</small></span></p><div class='short'>Validação condicional: pergunta à origem se a versão (ETag ou Last-Modified) mudou. Se não mudou, a origem responde 304 Not Modified, sem corpo.</div></div><div class='qa'><p class='q'><i>9</i><span>Uma notícia saiu com erro. Como tirar a versão errada do ar na hora?<small>slide 10</small></span></p><div class='short'>Com a API de purge da CDN, que apaga o recurso de todos os PoPs imediatamente, sem esperar o TTL.</div></div><div class='qa'><p class='q'><i>10</i><span>O que é cache stampede e como se evita?<small>slide 10</small></span></p><div class='short'>Um conteúdo muito popular expira e, até a nova cópia chegar, todos os pedidos vão juntos à origem, com efeito parecido com um DDoS. Defesas: request collapsing (Origin Shield), stale-while-revalidate e renovação probabilística antes de expirar.</div></div><h3>Arquitetura e roteamento</h3><div class='qa'><p class='q'><i>11</i><span>Para que servem os caches regionais e o Origin Shield, se já existe a borda?<small>slide 6</small></span></p><div class='short'>Para que as bordas não falem direto com a origem. Os regionais ficam no meio, e o Origin Shield é uma camada única antes da origem que consolida pedidos iguais: só um chega à origem, mesmo que vários regionais peçam o mesmo arquivo viral.</div></div><div class='qa'><p class='q'><i>12</i><span>Qual é a diferença entre Enter Deep e Bring Home? Qual é melhor?<small>slide 7</small></span></p><div class='short'>Enter Deep põe muitos clusters pequenos dentro dos provedores de acesso (mais perto, mais locais para manter; exemplo da Akamai). Bring Home põe poucos clusters grandes nos IXPs (manutenção mais simples, latência um pouco maior; exemplo da Limelight). Depende do caso; a Netflix usa as duas.</div></div><div class='qa'><p class='q'><i>13</i><span>O que é um IXP?<small>slide 7</small></span></p><div class='short'>Um ponto de troca de tráfego onde redes diferentes se conectam diretamente. Estar nele encurta o caminho até muitos provedores ao mesmo tempo. A foto do slide é o AMS-IX, em Amsterdã.</div></div><div class='qa'><p class='q'><i>14</i><span>Compare roteamento por DNS e por Anycast.<small>slide 8</small></span></p><div class='short'>No DNS, o domínio aponta via CNAME para o DNS da CDN, que devolve o IP do PoP escolhido: dá controle fino, mas depende do DNS local do usuário e do TTL. No Anycast, vários PoPs anunciam o mesmo IP pelo BGP e a rede leva ao mais próximo: se um PoP cai, o tráfego vai sozinho para o vizinho, mas o BGP não sabe se o destino está sobrecarregado.</div></div><div class='qa'><p class='q'><i>15</i><span>Por que o DNS pode mandar o usuário para o PoP errado?<small>slide 8</small></span></p><div class='short'>Porque quem consulta o DNS da CDN é o servidor DNS local do usuário, não o usuário. Se esse DNS estiver longe, a CDN escolhe pelo lugar errado. E a resposta fica em cache pelo TTL, então mudar o destino não é imediato.</div></div><div class='qa'><p class='q'><i>16</i><span>Por que o Anycast ajuda contra DDoS?<small>slide 8</small></span></p><div class='short'>Porque o ataque, vindo de bots espalhados, se divide entre os PoPs mais próximos de cada bot, em vez de se concentrar em um alvo só. É o tema da demonstração do Capítulo 2.</div></div><div class='qa'><p class='q'><i>17</i><span>Para que serve o hashing consistente dentro do PoP?<small>slide 8</small></span></p><div class='short'>Para mandar a mesma URL sempre para a mesma máquina, evitando várias cópias do mesmo arquivo e mantendo o cache eficiente. Quando uma máquina entra ou sai, só uma pequena parte das URLs muda de lugar (Karger et al., 1997).</div></div><div class='qa'><p class='q'><i>18</i><span>O que o HTTP/3 muda para o usuário?<small>slide 9</small></span></p><div class='short'>Roda sobre QUIC (UDP com TLS 1.3 integrado), então a conexão começa com menos idas e voltas, e a perda de um pacote atrasa só o fluxo dele (sem head-of-line blocking no transporte). A CDN pode oferecer HTTP/3 mesmo que a origem não ofereça.</div></div><div class='qa'><p class='q'><i>19</i><span>Descreva o caminho de uma requisição numa CDN.<small>slide 9</small></span></p><div class='short'>1) DNS local; 2) o DNS do domínio responde com CNAME para a CDN; 3) a CDN escolhe o PoP (DNS ou Anycast); 4) o navegador abre conexão TLS, de preferência HTTP/3; 5) a borda verifica o cache: HIT entrega, MISS busca, guarda e entrega.</div></div><h3>Crítica e ligação com os outros capítulos</h3><div class='qa'><p class='q'><i>20</i><span>Quais são os três maiores problemas de uma CDN?<small>slide 10</small></span></p><div class='short'>Consistência do cache (cópias velhas em muitos servidores), cache stampede (avalanche contra a origem quando algo popular expira) e opacidade/dependência (difícil depurar e, se muitos sites usam poucos provedores, uma falha derruba muitos de uma vez).</div></div><div class='qa'><p class='q'><i>21</i><span>Por que uma empresa de mídia não pode viver sem CDN?<small>slide 11</small></span></p><div class='short'>Porque transmite eventos ao vivo para milhões de pessoas ao mesmo tempo. Um servidor central saturaria no pico; a CDN divide a carga entre PoPs, reduz a latência e mantém o serviço no ar se um ponto cai.</div></div><div class='qa'><p class='q'><i>22</i><span>Como o Capítulo 1 se liga ao Capítulo 2?<small>slide 8</small></span></p><div class='short'>A CDN, por ser proxy reverso e ficar na frente da origem, também vira camada de segurança: esconde a origem, absorve DDoS com Anycast e filtra ataques com WAF e gestão de bots.</div></div><div class='qa'><p class='q'><i>23</i><span>Uma CDN serve para vídeo ao vivo, que muda a todo segundo?<span class='tag'>além do relatório</span></span></p><div class='short'>Serve. O relatório cita transmissões ao vivo como caso de uso. Fora do relatório: no streaming por HTTP (HLS e DASH), o vídeo é cortado em segmentos curtos de poucos segundos, e cada segmento é um arquivo que pode ir para o cache. Milhões de pessoas pedem o mesmo segmento quase ao mesmo tempo.</div></div><div class='qa'><p class='q'><i>24</i><span>Uma CDN é a mesma coisa que hospedar o site na nuvem?<span class='tag'>além do relatório</span></span></p><div class='short'>Não. A nuvem hospeda a origem, que é onde a aplicação roda. A CDN fica na frente, distribui cópias perto dos usuários e alivia a origem. As duas costumam ser usadas juntas.</div></div><div class='qa'><p class='q'><i>25</i><span>Como fica o HTTPS se quem responde é a CDN e não o site?<span class='tag'>além do relatório</span></span></p><div class='short'>A CDN termina a conexão TLS com o usuário, como o relatório diz ao falar de HTTP/3. Para isso, ela precisa de um certificado válido para o domínio do site, emitido ou fornecido em nome do cliente. A conexão entre a CDN e a origem é uma segunda conexão, que também pode ser cifrada.</div></div>
+</div></section>
+<section class="band" id="roteiro"><div class="wrap">
+<div class='chhead'><span class='chnum'>5</span><h2>Roteiro de ensaio</h2><span class='src'>15 minutos cravados, cerca de 3 por pessoa neste tema</span></div>
+<p class="lead">A barra mostra os slides em escala de tempo, com a cor de quem fala. Clique num número para ir ao cartão do slide.</p>
+<div class='tl' aria-label='Linha do tempo dos slides, colorida por apresentador'><a href='#s1' class='seg p3' style='width:3.333%' title='Slide 1 · Capa · 0,5 min · P3'>1</a><a href='#s2' class='seg p3' style='width:3.333%' title='Slide 2 · Agenda · 0,5 min · P3'>2</a><a href='#s3' class='seg p4' style='width:10.000%' title='Slide 3 · O problema: distância · 1,5 min · P4'>3</a><a href='#s4' class='seg p4' style='width:11.667%' title='Slide 4 · O que é uma CDN · 1,75 min · P4'>4</a><a href='#s5' class='seg p1' style='width:16.667%' title='Slide 5 · Interação: cache HIT e MISS · 2,5 min · P1'>5</a><a href='#s6' class='seg p5' style='width:10.000%' title='Slide 6 · Camadas e Origin Shield · 1,5 min · P5'>6</a><a href='#s7' class='seg p5' style='width:11.667%' title='Slide 7 · Provedores e posicionamento · 1,75 min · P5'>7</a><a href='#s8' class='seg p2' style='width:10.000%' title='Slide 8 · Roteamento: DNS × Anycast · 1,5 min · P2'>8</a><a href='#s9' class='seg p2' style='width:8.333%' title='Slide 9 · O caminho de uma requisição · 1,25 min · P2'>9</a><a href='#s10' class='seg p3' style='width:11.667%' title='Slide 10 · Benefícios e problemas · 1,75 min · P3'>10</a><a href='#s11' class='seg p3' style='width:3.333%' title='Slide 11 · Fechamento · 0,5 min · P3'>11</a></div><div class='tlm'><span style='left:0.000%'>00:00</span><span style='left:33.333%'>05:00</span><span style='left:66.667%'>10:00</span><span style='left:100.000%'>15:00</span></div>
+<p class="legend"><span class="pp p1">P1</span><span class="pp p2">P2</span><span class="pp p3">P3</span><span class="pp p4">P4</span><span class="pp p5">P5</span></p>
+<div class='scroll'><table class='stack'><thead><tr><th>Quem</th><th>Slides</th><th>Conteúdo</th><th>Tempo</th></tr></thead><tbody><tr><td><span class='pp p1'>P1</span></td><td>5</td><td>Interação: cache HIT e MISS</td><td class='n'>2,5 min</td></tr><tr><td><span class='pp p2'>P2</span></td><td>8–9</td><td>Roteamento: DNS × Anycast; O caminho de uma requisição</td><td class='n'>2,75 min</td></tr><tr><td><span class='pp p3'>P3</span></td><td>1–2 e 10–11</td><td>Capa; Agenda; Benefícios e problemas; Fechamento</td><td class='n'>3,25 min</td></tr><tr><td><span class='pp p4'>P4</span></td><td>3–4</td><td>O problema: distância; O que é uma CDN</td><td class='n'>3,25 min</td></tr><tr><td><span class='pp p5'>P5</span></td><td>6–7</td><td>Camadas e Origin Shield; Provedores e posicionamento</td><td class='n'>3,25 min</td></tr></tbody></table></div>
+<div class="cols">
+<div><h3>Antes de começar</h3><ul class="check"><li>Abrir <code>slides/01-cdn/index.offline.html</code> no computador da apresentação (não depende de internet).</li><li>Projetor em tela cheia (<code>F</code>); no notebook, modo apresentador (<code>S</code>).</li><li>Ir ao slide 5 e testar o controle deslizante uma vez; voltar ao slide 1.</li><li>Combinar quem passa os slides: o próprio apresentador ou uma pessoa só.</li><li>Dar <code>T</code> na primeira palavra para ligar o cronômetro.</li></ul></div>
+<div><h3>Como ensaiar</h3><ol class="steps"><li>Primeira passada: cada um lê o próprio trecho com o guia aberto, sem cronômetro, só para acertar a ordem.</li><li>Segunda passada: com cronômetro (<code>T</code>), sem ler. O HUD mostra se está no ritmo, atrasado ou adiantado.</li><li>Terceira passada: corrida completa dos três temas, com as trocas de quem fala e uma pessoa fazendo perguntas desta página.</li><li>Cada pessoa treina as passagens: a última frase do seu trecho é a frase de passagem, e quem recebe já começa falando.</li></ol></div>
+</div>
+<h3>Se algo der errado</h3>
+<ul class="check warn"><li>Demo do cache travou: dizer os três números de cabeça (500.000, 100.000 e 10.000 a cada 1 milhão) e seguir. O PDF tem esses três estados.</li><li>Atrasado mais de 30 s: cortar a explicação do slide 7 (fica só "Enter Deep e Bring Home; a Netflix usa as duas") e a frase do HTTP/3 no slide 9. Não cortar a demo.</li><li>Adiantado: usar a pergunta provável do slide como gancho extra.</li><li>Computador falhou: usar <code>slides/01-cdn/slides.pdf</code>.</li></ul>
+<h3>Slide a slide</h3>
+<div class="cards"><article class='sc' id='s1'>
+<header><span class='num'>1</span><h4>Capa</h4><span class='pp who p3'>P3</span></header>
+<p class='meta'>0,5 min · de 00:00 a 00:30</p>
+<dl><dt>Na tela</dt><dd>Título, a pergunta da capa e os cinco nomes.</dd><dt>O que falar</dt><dd><ul><li>Fazer a pergunta da capa e esperar 2 segundos.</li><li>"Final de Copa, último capítulo de novela: milhões de pessoas pedem o mesmo vídeo no mesmo segundo."</li></ul></dd><dt>Passagem</dt><dd><span class='gancho'>"Para responder, primeiro: por que a distância importa?"</span></dd></dl>
+</article><article class='sc' id='s2'>
+<header><span class='num'>2</span><h4>Agenda</h4><span class='pp who p3'>P3</span></header>
+<p class='meta'>0,5 min · de 00:30 a 01:00</p>
+<dl><dt>Na tela</dt><dd>Quatro blocos: o problema, por dentro, funcionamento e balanço.</dd><dt>O que falar</dt><dd><ul><li>Não ler a lista. Dizer em uma frase: "Vamos do problema físico até os prós e contras de uma CDN."</li></ul></dd><dt>Passagem</dt><dd><span class='gancho'>"Começando pelo problema." Passar a palavra para P4.</span></dd></dl>
+</article><article class='sc' id='s3'>
+<header><span class='num'>3</span><h4>O problema: distância</h4><span class='pp who p4'>P4</span></header>
+<p class='meta'>1,5 min · de 01:00 a 02:30</p>
+<dl><dt>Na tela</dt><dd>53% em destaque, com três itens sobre cabos, saltos e congestionamento.</dd><dt>O que falar</dt><dd><ul><li>Falar o número devagar: mais da metade das visitas vai embora depois de 3 segundos (Google, dados de 2016).</li><li>A "nuvem" é física: fibra, roteadores, cabos submarinos. Cada salto soma atraso.</li><li>Exemplo: servidor nos EUA, usuário no Brasil, milhares de quilômetros a cada pedido.</li></ul></dd><dt>Passagem</dt><dd><span class='gancho'>"A saída da indústria foi aproximar o conteúdo de quem assiste."</span></dd></dl>
+</article><article class='sc' id='s4'>
+<header><span class='num'>4</span><h4>O que é uma CDN</h4><span class='pp who p4'>P4</span></header>
+<p class='meta'>1,75 min · de 02:30 a 04:15</p>
+<dl><dt>Na tela</dt><dd>Figura servidor único × CDN; cards de origem e PoP.</dd><dt>O que falar</dt><dd><ul><li>Apontar a figura: à esquerda tudo sai de um servidor só; à direita, de vários servidores perto do usuário.</li><li>PoP é o data center onde ficam os servidores de borda.</li><li>A origem continua existindo; a borda guarda cópias.</li></ul></dd><dt>Pergunta provável</dt><dd>"Então a origem some?" Não: continua sendo a fonte; a borda só guarda cópias.</dd><dt>Passagem</dt><dd><span class='gancho'>"O que faz isso funcionar é o cache." Passar para P1.</span></dd></dl>
+</article><article class='sc' id='s5'>
+<header><span class='num'>5</span><h4>Interação: cache HIT e MISS</h4><span class='pp who p1'>P1</span></header>
+<p class='meta'>2,5 min · de 04:15 a 06:45</p>
+<dl><dt>Na tela</dt><dd>Simulação: bolinhas azuis (HIT) param na borda; vermelhas (MISS) vão até a origem. Controle deslizante da taxa de acerto.</dd><dt>O que falar</dt><dd><ul><li>Azul é HIT, a borda já tem a cópia. Vermelho é MISS, a borda busca na origem e guarda.</li><li>Taxa de acerto = HITs / (HITs + MISSes).</li><li>Fechar: de 90% para 99% parece pouco, mas a origem recebe 10 vezes menos pedidos.</li></ul></dd><dt>Fazer na tela</dt><dd>Arrastar a taxa de 50% para 90% e depois para 99%, devagar, esperando o número atualizar.</dd><dt>Tem que aparecer</dt><dd>Chegam à origem, a cada 1 milhão: 500.000 (50%), 100.000 (90%) e 10.000 (99%).</dd><dt>Passagem</dt><dd><span class='gancho'>"Uma borda sozinha não basta: a CDN se organiza em camadas." Passar para P5.</span></dd></dl>
+</article><article class='sc' id='s6'>
+<header><span class='num'>6</span><h4>Camadas e Origin Shield</h4><span class='pp who p5'>P5</span></header>
+<p class='meta'>1,5 min · de 06:45 a 08:15</p>
+<dl><dt>Na tela</dt><dd>Figura da AWS com o Origin Shield; três itens.</dd><dt>O que falar</dt><dd><ul><li>Sem hierarquia, um conteúdo popular que expira em muitas bordas faz todas buscarem na origem ao mesmo tempo.</li><li>Caches regionais no meio; Origin Shield é uma camada única antes da origem.</li><li>Pedidos iguais viram uma requisição só (request collapsing).</li></ul></dd><dt>Passagem</dt><dd><span class='gancho'>"E onde ficam fisicamente esses servidores?"</span></dd></dl>
+</article><article class='sc' id='s7'>
+<header><span class='num'>7</span><h4>Provedores e posicionamento</h4><span class='pp who p5'>P5</span></header>
+<p class='meta'>1,75 min · de 08:15 a 10:00</p>
+<dl><dt>Na tela</dt><dd>Cards Enter Deep (Akamai) e Bring Home (Limelight); figura com dois mapas: Enter Deep (muitos servidores pequenos) × Bring Home (um cluster grande no IXP).</dd><dt>O que falar</dt><dd><ul><li>A internet é uma hierarquia de provedores: nível 1, regionais e de acesso (última milha).</li><li>A CDN encurta o caminho entrando no provedor de acesso ou ficando nos IXPs.</li><li>Na figura, à esquerda, Enter Deep: servidores espalhados perto dos usuários; à direita, Bring Home: um cluster grande no ponto de troca.</li></ul></dd><dt>Pergunta provável</dt><dd>"Qual filosofia é melhor?" Depende; a Netflix usa as duas.</dd><dt>Passagem</dt><dd><span class='gancho'>"E como o usuário chega ao PoP certo?" Passar para P2.</span></dd></dl>
+</article><article class='sc' id='s8'>
+<header><span class='num'>8</span><h4>Roteamento: DNS × Anycast</h4><span class='pp who p2'>P2</span></header>
+<p class='meta'>1,5 min · de 10:00 a 11:30</p>
+<dl><dt>Na tela</dt><dd>Tabela com como escolhe, ponto forte e ponto fraco de cada um.</dd><dt>O que falar</dt><dd><ul><li>O objetivo é mandar cada usuário ao PoP certo, e não devolver o mesmo IP para o mundo inteiro.</li><li>DNS dá controle fino, mas depende do DNS local do usuário e do TTL.</li><li>Anycast: vários PoPs anunciam o mesmo IP pelo BGP; se um cai, o tráfego vai para o vizinho. Volta no capítulo de segurança, contra DDoS.</li></ul></dd><dt>Pergunta provável</dt><dd>"Dentro do PoP, quem escolhe o servidor?" Um balanceador com hashing consistente e verificações de saúde.</dd><dt>Passagem</dt><dd><span class='gancho'>"Juntando tudo: o caminho de uma requisição."</span></dd></dl>
+</article><article class='sc' id='s9'>
+<header><span class='num'>9</span><h4>O caminho de uma requisição</h4><span class='pp who p2'>P2</span></header>
+<p class='meta'>1,25 min · de 11:30 a 12:45</p>
+<dl><dt>Na tela</dt><dd>Fluxo em cinco passos: DNS local, CNAME, escolha do PoP, conexão, cache.</dd><dt>O que falar</dt><dd><ul><li>Percorrer da esquerda para a direita, uma etapa por frase.</li><li>A etapa 4 é onde entra o HTTP/3 (QUIC): menos idas e voltas para abrir a conexão.</li><li>A etapa 5 é o que vimos na simulação e nas camadas.</li></ul></dd><dt>Passagem</dt><dd><span class='gancho'>"Então, o balanço: o que ganhamos e o que pode dar errado." Passar para P3.</span></dd></dl>
+</article><article class='sc' id='s10'>
+<header><span class='num'>10</span><h4>Benefícios e problemas</h4><span class='pp who p3'>P3</span></header>
+<p class='meta'>1,75 min · de 12:45 a 14:30</p>
+<dl><dt>Na tela</dt><dd>Duas colunas: três benefícios e três problemas.</dd><dt>O que falar</dt><dd><ul><li>Ganhos: latência, custo na origem e capacidade de aguentar picos (Copa, reality, Black Friday).</li><li>Problemas: cópia desatualizada, cache stampede e dependência de poucos provedores.</li><li>Para consistência: TTL curto, validação (ETag, 304) e purge.</li></ul></dd><dt>Pergunta provável</dt><dd>"O que é cache stampede?" Conteúdo popular expira e todos os pedidos vão juntos à origem; Origin Shield e stale-while-revalidate ajudam.</dd><dt>Passagem</dt><dd><span class='gancho'>"Voltando à pergunta do começo."</span></dd></dl>
+</article><article class='sc' id='s11'>
+<header><span class='num'>11</span><h4>Fechamento</h4><span class='pp who p3'>P3</span></header>
+<p class='meta'>0,5 min · de 14:30 a 15:00</p>
+<dl><dt>Na tela</dt><dd>Frase final sobre fundo escuro, com pontos convergindo para os PoPs.</dd><dt>O que falar</dt><dd><ul><li>Deixar os pontos chegarem aos PoPs antes de falar.</li><li>Ler a frase: ela responde à pergunta da capa.</li><li>"Obrigado." Abrir para perguntas.</li></ul></dd><dt>Passagem</dt><dd><span class='gancho'>Perguntas: quem falou do assunto responde; P3 organiza a ordem.</span></dd></dl>
+</article></div>
+<h3>Divisão do grupo nos três temas</h3>
+<div class="scroll"><table class="stack"><thead><tr><th>Quem</th><th>CDN</th><th>Cibersegurança</th><th>Analytics</th><th>Total</th></tr></thead><tbody>
+<tr><td><span class="pp p1">P1</span></td><td>5 (demo do cache) · 2,5 min</td><td>4–6 · 3,5 min</td><td>3–4 · 3 min</td><td class="n">9 min</td></tr>
+<tr><td><span class="pp p2">P2</span></td><td>8–9 · 2,75 min</td><td>9–10 (demo do DDoS) · 3,25 min</td><td>5–6 · 2,75 min</td><td class="n">8,75 min</td></tr>
+<tr><td><span class="pp p3">P3</span></td><td>1–2 e 10–11 · 3,25 min</td><td>7–8 · 2,5 min</td><td>9–10 · 3,5 min</td><td class="n">9,25 min</td></tr>
+<tr><td><span class="pp p4">P4</span></td><td>3–4 · 3,25 min</td><td>1–3 · 2,5 min</td><td>1–2 e 11–12 · 3,25 min</td><td class="n">9 min</td></tr>
+<tr><td><span class="pp p5">P5</span></td><td>6–7 · 3,25 min</td><td>11–13 · 3,25 min</td><td>7–8 · 2,5 min</td><td class="n">9 min</td></tr>
+</tbody></table></div>
+</div></section>
+<section class="band" id="fora"><div class="wrap">
+<div class='chhead'><span class='chnum'>+</span><h2>Fora dos slides: só se perguntarem</h2><span class='src'>prioridade baixa no estudo</span></div>
+<p class="lead">O relatório entregue cobre estes pontos, mas eles não entram na apresentação. Basta saber do que se trata, em uma ou duas frases.</p>
+<div class="aps"><div class='apb'><h4>Hierarquia de armazenamento</h4><p>Flash é rápida e cara; disco é lento e barato. A Netflix tem servidores de armazenamento, com o catálogo inteiro, e servidores de flash, para o que está sendo muito assistido (Open Connect Appliances).</p></div><div class='apb'><h4>Minificação e compressão</h4><p>Minificar tira espaços e comentários de HTML, CSS e JS. O Brotli comprime mais que o gzip: em mediana, 14% menor em JS, 21% em HTML e 17% em CSS (web.dev, citando a CertSimple).</p></div><div class='apb'><h4>Validade em detalhe</h4><p>TTL vem do cabeçalho Cache-Control (max-age). Além de ETag, existe Last-Modified. stale-if-error serve a cópia vencida enquanto a origem está fora do ar (RFC 5861). Preço e estoque costumam ficar sem cache ou com TTL muito curto.</p></div><div class='apb'><h4>Algoritmos de balanceamento</h4><p>Estáticos: round robin e round robin com pesos. Dinâmicos: least connections e por tempo de resposta (Cloudflare).</p></div><div class='apb'><h4>HTTP/3 em detalhe</h4><p>Com TCP e TLS, a conexão pede mais de uma troca antes do primeiro dado. O QUIC também elimina o head-of-line blocking no transporte: a perda de um pacote atrasa só o fluxo dele (RFC 9000).</p></div><div class='apb'><h4>Pull × push</h4><p>Pull: a borda busca na origem no primeiro pedido (MISS) e guarda pelo TTL. Push: o operador envia antes de alguém pedir, útil numa estreia muito aguardada; o custo é ocupar espaço com o que pode não ser acessado (Pathan e Buyya).</p></div><div class='apb'><h4>Renovação probabilística</h4><p>Terceira defesa contra cache stampede no relatório: renovar a cópia um pouco antes de expirar, de forma aleatória (Cloudflare).</p></div></div>
+<h3>Números que só estão no relatório</h3><ul><li><b>14% · 21% · 17%</b>: quanto o Brotli fica menor que o gzip, em mediana, para JavaScript, HTML e CSS (web.dev (Google), citando a CertSimple)</li><li><b>1997</b>: ano do artigo de Karger et al. que propôs o hashing consistente para caches da web (Karger et al., STOC 1997)</li></ul>
+<h3>Perguntas sobre esses pontos</h3>
+<div class='qa'><p class='q'><i>26</i><span>Por que preço e estoque costumam ficar fora do cache?</span></p><div class='short'>Porque cópia desatualizada nesses casos é inaceitável (envolve dinheiro). Ficam sem cache ou com TTL muito curto, o que reduz parte do benefício da CDN.</div></div><div class='qa'><p class='q'><i>27</i><span>Qual é a diferença entre os modelos pull e push?</span></p><div class='short'>No pull, a borda só busca o conteúdo no primeiro pedido (MISS) e guarda pelo TTL. No push, o operador envia o conteúdo antes que alguém peça; serve quando a primeira entrega não pode ser lenta, como a estreia de um episódio. O custo do push é ocupar espaço com o que pode não ser acessado.</div></div><div class='qa'><p class='q'><i>28</i><span>Como o Brotli se compara ao gzip?</span></p><div class='short'>Comprime mais: em mediana, arquivos com Brotli ficam 14% menores em JavaScript, 21% em HTML e 17% em CSS (web.dev, citando a CertSimple).</div></div>
+</div></section>
+</main>
+<footer class="band"><div class="wrap">
+<p>Material de estudo para a apresentação do Capítulo 1 do Trabalho Final de Novas Mídias (UFRJ, 2026.2), baseado no relatório final (novas_midias.tex) e nos cartões de roteiro do deck <code>slides/01-cdn/</code>. Os outros dois guias cobrem os demais capítulos.</p>
+</div></footer>
+<script>
+{
+  for (const c of document.querySelectorAll('.stack td:not([data-l])')) {
+    let i = 0, p = c;
+    while ((p = p.previousElementSibling)) i += p.colSpan;
+    c.dataset.l = c.closest('table').rows[0].cells[i]?.textContent || '';
+  }
+  const btns = [...document.querySelectorAll('nav.chap button[data-m]')];
+  const set = m => {
+    document.body.classList.remove('m-all', 'm-quiz');
+    document.body.classList.add('m-' + m);
+    btns.forEach(b => b.setAttribute('aria-pressed', b.dataset.m === m ? 'true' : 'false'));
+    try { localStorage.setItem('guia-nm-modo', m); } catch (e) {}
+  };
+  btns.forEach(b => b.addEventListener('click', () => set(b.dataset.m)));
+  document.querySelectorAll('.qa').forEach((q, i) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.id = 'rev-' + i; b.textContent = 'Mostrar resposta';
+    b.addEventListener('click', () => { const o = q.classList.toggle('open'); b.textContent = o ? 'Esconder resposta' : 'Mostrar resposta'; });
+    q.querySelector('.q').after(b);
+  });
+  let m = 'all';
+  try { m = localStorage.getItem('guia-nm-modo') || 'all'; } catch (e) {}
+  set(m);
+}
+
+</script>
+</body>
+</html>
