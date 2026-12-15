@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Novas Mídias 2026.2 · Apresentações</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#FAFBFD,#0E1117);--ink:light-dark(#14181F,#EEF1F6);--mut:light-dark(#5A6270,#A7AFBD);--pan:light-dark(#FFFFFF,#171B24);--line:light-dark(#E3E7EE,#2A303C)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:17px/1.55 "Inter",system-ui,sans-serif;display:flex;flex-direction:column}
+main{flex:1;width:100%;max-width:1180px;margin:0 auto;padding:clamp(32px,6vw,72px) max(5vw,18px) 32px}
+.eb{font:700 14px "Space Grotesk",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin:0 0 12px}
+h1{font:700 clamp(34px,5vw,56px)/1.05 "Space Grotesk",sans-serif;letter-spacing:-.02em;margin:0 0 12px;text-wrap:balance}
+.lead{color:var(--mut);max-width:60ch;margin:0 0 36px;font-size:18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px}
+a.deck{--c:#2477B2;--d:#0E2D44;--p:#DAF230;position:relative;display:flex;flex-direction:column;gap:12px;text-decoration:none;color:#fff;background:var(--d);border-radius:22px;padding:26px 26px 22px;min-height:340px;overflow:hidden;transition:transform .2s ease,box-shadow .2s ease;box-shadow:0 1px 0 var(--line)}
+a.deck::before{content:"";position:absolute;right:-60px;top:-60px;width:170px;height:170px;border-radius:50%;background:var(--c);opacity:.6}
+a.deck:hover{transform:translateY(-4px);box-shadow:0 14px 30px -12px var(--d)}
+a.deck:focus-visible{outline:3px solid var(--p);outline-offset:3px}
+a.deck>*{position:relative}
+.num{font:700 64px/1 "Space Grotesk",sans-serif;color:var(--p)}
+.cap{font:700 13px "Space Grotesk",sans-serif;letter-spacing:.08em;text-transform:uppercase;opacity:.8}
+h2{font:700 27px/1.1 "Space Grotesk",sans-serif;margin:0;text-wrap:balance}
+.q{margin:0;opacity:.88;font-size:16px;flex:1}
+.meta{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:14px;border-top:1px solid rgba(255,255,255,.2);padding-top:14px}
+.go{font:700 15px "Space Grotesk",sans-serif;background:var(--p);color:var(--d);border-radius:999px;padding:8px 16px;white-space:nowrap}
+a.deck.ciber{--c:#5F24B2;--d:#240E44;--p:#30F249}
+a.deck.ana{--c:#11736B;--d:#0E4440;--p:#F2AA30}
+.dicas{margin-top:36px;display:flex;flex-wrap:wrap;gap:8px 22px;color:var(--mut);font-size:15px}
+kbd{font:600 13px "Inter",sans-serif;border:1px solid var(--line);background:var(--pan);border-radius:6px;padding:1px 7px;color:var(--ink)}
+footer{max-width:1180px;width:100%;margin:0 auto;padding:18px max(5vw,18px) 28px;color:var(--mut);font-size:14px;border-top:1px solid var(--line)}
+@media(prefers-reduced-motion:reduce){a.deck{transition:none}a.deck:hover{transform:none}}
+</style>
+</head>
+<body>
+<main>
+<p class="eb">UFRJ · Novas Mídias 2026.2 · Trabalho final</p>
+<h1>Escolha a apresentação</h1>
+<p class="lead">Três capítulos do relatório, 15 minutos cada. Clique num tema para abrir os slides.</p>
+<div class="grid">
+<a class="deck" href="01-cdn/">
+<span class="num">1</span><span class="cap">Capítulo 1</span>
+<h2>Redes de Distribuição de Conteúdo (CDN)</h2>
+<p class="q">Como entregar o mesmo vídeo a milhões de pessoas ao mesmo tempo sem derrubar nada?</p>
+<span class="meta"><span>11 slides · 15 min</span><span class="go">Abrir slides →</span></span>
+</a>
+<a class="deck ciber" href="02-ciberseguranca/">
+<span class="num">2</span><span class="cap">Capítulo 2</span>
+<h2>Cibersegurança</h2>
+<p class="q">Se as empresas investem tanto em segurança, por que ataques simples ainda funcionam?</p>
+<span class="meta"><span>13 slides · 15 min</span><span class="go">Abrir slides →</span></span>
+</a>
+<a class="deck ana" href="03-analytics/">
+<span class="num">3</span><span class="cap">Capítulo 3</span>
+<h2>Analytics: Inteligência Empresarial</h2>
+<p class="q">Até onde a audiência de ontem deve decidir a novela de amanhã?</p>
+<span class="meta"><span>12 slides · 15 min</span><span class="go">Abrir slides →</span></span>
+</a>
+</div>
+<p class="dicas"><span>Atalho: <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> abrem o tema</span><span>Nos slides: <kbd>F</kbd> tela cheia · <kbd>T</kbd> cronômetro · <kbd>S</kbd> modo apresentador · <kbd>?</kbd> ajuda</span></p>
+</main>
+<footer>Grupo Novas Mídias · UFRJ · 2026.2</footer>
+<script>
+addEventListener('keydown', e => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  const a = document.querySelectorAll('a.deck')[+e.key - 1];
+  if (a) location.href = a.href;
+});
+</script>
+</body>
+</html>

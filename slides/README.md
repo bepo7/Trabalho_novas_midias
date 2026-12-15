@@ -2,6 +2,8 @@
 
 Três apresentações web interativas, uma por capítulo do relatório (`novas_midias.tex`), com 15 minutos cada. O conteúdo fica só nos tópicos principais. O detalhe está nos cards de roteiro (tecla `N`).
 
+**Online:** https://bepo7.github.io/Trabalho_novas_midias/ abre uma tela para escolher o tema e leva direto ao deck. O site é publicado pelo GitHub Pages (workflow `.github/workflows/pages.yml`) a cada push na `main` que mexa em `slides/`, e a página de escolha é `slides/index.html`.
+
 | Pasta | Capítulo | Slides | Tempo planejado |
 |---|---|---|---|
 | `01-cdn/` | Redes de Distribuição de Conteúdo (CDN) | 11 | 15 min |
