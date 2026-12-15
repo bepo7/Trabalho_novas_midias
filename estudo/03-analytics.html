@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guia de estudo Analytics</title>
+<meta name="claude:search" content="Guia de estudo e roteiro de ensaio sobre Analytics e inteligência empresarial: cultura data-driven, quatro estágios da análise, cinco Vs do Big Data, Data Warehouse, Lake e Lakehouse, LGPD, casos de mercado, arquitetura de dados e IA na Globo, e análise crítica. Traz resumo, analogias, números com fonte, perguntas de fixação com resposta curta e um roteiro slide a slide para cinco apresentadores.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fffaf3,#1a1626);--ink:light-dark(#2a2140,#f3eefc);--mut:light-dark(#6b6280,#b7aecb);--pan:light-dark(#fff,#241f33);--line:light-dark(#eadfd2,#3a3350);
+--blue:light-dark(#3b6cff,#86a2ff);--blues:light-dark(#e6ecff,#262f52);--ora:light-dark(#e85d10,#ff9a5c);--oras:light-dark(#ffeadb,#3e2a1f);--tea:light-dark(#0b8f77,#46d9b8);--teas:light-dark(#d9f6ee,#16382f);--pink:light-dark(#e0306f,#ff7fab);--pinks:light-dark(#ffe3ee,#3d1f2e);--mus:light-dark(#b07800,#ffd666);--muss:light-dark(#fff3cc,#3a321a);--vio:light-dark(#6a3df0,#b29bff);--vios:light-dark(#efe8ff,#2e2550);--yel:light-dark(#ffc93c,#ffd666);
+--ok:light-dark(#0a7f52,#5ee0a0);--oks:light-dark(#d8f5e6,#173a2a);--c:var(--pink);--cs:var(--pinks)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:70px;scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 "Nunito",system-ui,sans-serif;overflow-x:clip}
+#resumo{--c:var(--blue);--cs:var(--blues)}#conceitos{--c:var(--ora);--cs:var(--oras)}#numeros{--c:var(--tea);--cs:var(--teas)}#perguntas{--c:var(--pink);--cs:var(--pinks)}#roteiro{--c:var(--vio);--cs:var(--vios)}#fora{--c:var(--mus);--cs:var(--muss)}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+h1,h2,h3,h4{font-family:"Fredoka","Nunito",sans-serif;line-height:1.1;letter-spacing:-.01em;text-wrap:balance;margin:0;font-weight:600}
+h1{font-size:clamp(34px,5vw,52px);font-weight:700}
+h2{font-size:clamp(28px,3.6vw,40px);margin-bottom:10px}
+h3{font-size:24px;margin:40px 0 12px;color:var(--c)}
+h4{font-size:19px;margin:22px 0 6px}
+p{margin:0 0 12px;max-width:72ch}
+ul,ol{margin:0 0 12px;padding-left:22px;max-width:74ch}
+li{margin-bottom:4px}
+li::marker{color:var(--c);font-weight:800}
+a{color:var(--c)}
+b,strong{font-weight:800}
+code{font-size:.9em;overflow-wrap:anywhere}
+.lead{font-size:19px;color:var(--mut);max-width:62ch;margin-top:14px}
+.src{font-size:15px;color:var(--mut)}
+/* topo */
+.hero{--c:var(--vio);--cs:var(--vios);background:radial-gradient(circle at 8% 12%,var(--blues) 0 16%,transparent 16.2%),radial-gradient(circle at 92% 8%,var(--muss) 0 13%,transparent 13.2%),radial-gradient(circle at 80% 96%,var(--teas) 0 16%,transparent 16.2%),radial-gradient(circle at 26% 104%,var(--pinks) 0 14%,transparent 14.2%),radial-gradient(circle at 55% 26%,var(--oras) 0 6%,transparent 6.2%),var(--bg)}
+.eb{font:600 15px "Fredoka",sans-serif;color:var(--mut);margin-bottom:10px}
+.top{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px 48px;align-items:end}
+.qq{font:600 clamp(20px,2.2vw,25px)/1.3 "Fredoka",sans-serif;margin:18px 0 10px}
+.ans{background:var(--pan);border-radius:18px;padding:12px 16px;box-shadow:0 3px 0 var(--line);max-width:62ch}
+.ans::before{content:"Resposta do grupo";display:table;font:600 13px "Fredoka",sans-serif;color:var(--pan);background:var(--pink);border-radius:999px;padding:2px 10px;margin-bottom:6px}
+.k{color:var(--c);font-weight:800;background:linear-gradient(transparent 55%,var(--cs) 55%);padding:0 2px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.facts div{background:var(--pan);border-radius:18px;padding:12px 14px;box-shadow:0 3px 0 var(--line)}
+.facts div:nth-child(1){--c:var(--blue)}.facts div:nth-child(2){--c:var(--ora)}.facts div:nth-child(3){--c:var(--pink)}
+.facts b{display:block;font:700 34px/1.1 "Fredoka",sans-serif;color:var(--c)}
+.facts span{font-size:14px;color:var(--mut);line-height:1.35;display:block}
+.fig{margin:28px 0 0;overflow-x:auto;background:var(--pan);border-radius:22px;padding:14px 10px;box-shadow:0 4px 0 var(--line)}
+.fig svg{display:block;width:100%;min-width:480px;max-height:380px;height:auto}
+.fig svg text{font-family:"Nunito",system-ui,sans-serif}
+.cap{font-size:14px;color:var(--mut);margin:10px 8px 0;max-width:none}
+/* navegação */
+nav.chap{position:sticky;top:0;z-index:5;background:var(--ink);color:var(--bg)}
+nav.chap .in{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;padding:8px max(5vw,16px);max-width:1280px;margin:0 auto}
+nav.chap a{flex:none;color:var(--bg);text-decoration:none;font-weight:800;white-space:nowrap;padding:5px 12px;font-size:15px;border-radius:999px;border:2px solid transparent}
+nav.chap a:nth-child(1){border-color:var(--blue)}nav.chap a:nth-child(2){border-color:var(--ora)}nav.chap a:nth-child(3){border-color:var(--tea)}nav.chap a:nth-child(4){border-color:var(--pink)}nav.chap a:nth-child(5){border-color:var(--vio);background:var(--vio);color:var(--pan)}nav.chap a:nth-child(6){border-color:var(--mus)}
+nav.chap a:hover{background:color-mix(in srgb,var(--bg) 14%,transparent)}
+nav.chap .modes{margin-left:auto;display:flex;gap:4px;flex:none}
+nav.chap button{font:800 14px "Nunito",sans-serif;background:transparent;color:var(--bg);border:2px solid color-mix(in srgb,var(--bg) 40%,transparent);border-radius:999px;padding:6px 12px;min-height:38px;cursor:pointer}
+nav.chap button[aria-pressed=true]{background:var(--pink);border-color:var(--pink);color:var(--pan)}
+nav.chap button:focus-visible,.qa button:focus-visible,nav.chap a:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+@media(max-width:900px){nav.chap{position:static}}
+/* cabeçalho de capítulo */
+.chhead{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 20px;align-items:center;background:var(--c);color:var(--pan);border-radius:26px;padding:22px 26px;margin-bottom:8px;box-shadow:0 6px 0 color-mix(in srgb,var(--c) 55%,#000)}
+.chhead h2{color:var(--pan);margin:0}
+.chnum{grid-row:span 2;width:84px;height:84px;border-radius:50%;background:var(--pan);color:var(--c);display:grid;place-items:center;font:700 52px/1 "Fredoka",sans-serif}
+.chhead .src{color:var(--pan);opacity:.92;font-weight:700}
+/* em uma página */
+ol.key{counter-reset:k;list-style:none;padding:0;max-width:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:12px;margin-top:20px}
+ol.key li{counter-increment:k;background:var(--pan);border-radius:16px;padding:12px 16px 12px 58px;position:relative;border:2px solid var(--line);margin:0;box-shadow:0 3px 0 var(--line)}
+ol.key li::before{content:counter(k);position:absolute;left:14px;top:11px;width:32px;height:32px;border-radius:50%;background:var(--c);color:var(--pan);display:grid;place-items:center;font:700 17px "Fredoka",sans-serif}
+ol.key li b:first-child{color:var(--c)}
+/* conceitos */
+.cc{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:0 36px;align-items:start}
+.cc h3{grid-column:1/-1}
+.cc .sl{font:600 14px "Fredoka",sans-serif;color:var(--pan);background:var(--c);border-radius:999px;padding:3px 10px;margin-left:8px;vertical-align:4px;white-space:nowrap}
+.ana{background:var(--muss);padding:14px 18px;margin:4px 0 16px;border-radius:18px}
+.ana b:first-child{display:block;font-family:"Fredoka",sans-serif;font-weight:600;font-size:18px;margin-bottom:2px}
+.liga{grid-column:1/-1;background:var(--cs);border-radius:14px;padding:10px 16px;font-size:16px;max-width:none}
+@media(max-width:760px){.cc{grid-template-columns:minmax(0,1fr)}}
+/* tabelas */
+.scroll{overflow-x:auto;margin:12px 0 16px;border-radius:14px}
+table{border-collapse:separate;border-spacing:0;background:var(--pan);font-size:15px;width:100%;border-radius:14px;overflow:hidden;border:2px solid var(--cs)}
+th,td{border-bottom:1px solid var(--line);padding:8px 12px;text-align:left;vertical-align:top}
+thead th{background:var(--cs);font-weight:800;border-bottom:0}
+tbody tr:last-child td{border-bottom:0}
+td.big{font:700 20px "Fredoka",sans-serif;color:var(--c);white-space:nowrap}
+td.n{white-space:nowrap;font-weight:800}
+.glos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:10px;margin-top:14px}
+.glos div{background:var(--pan);border-radius:14px;padding:10px 14px;border:2px solid var(--cs);font-size:15.5px;line-height:1.45}
+.glos b{display:block;font:600 17px "Fredoka",sans-serif;color:var(--c)}
+/* perguntas */
+.howto{background:var(--cs);border-radius:22px;padding:18px 24px;margin:14px 0 6px}
+.howto p{margin:0;color:var(--mut)}
+.qa{background:var(--pan);border:2px solid var(--line);border-radius:20px;margin:16px 0;padding:20px 22px;box-shadow:0 4px 0 var(--line)}
+.qa .q{font-weight:800;font-size:17.5px;margin:0 0 12px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:start}
+.qa .q i{font:600 15px/1 "Fredoka",sans-serif;font-style:normal;color:var(--pan);background:var(--c);white-space:nowrap;border-radius:999px;padding:6px 11px}
+.qa .q small{display:inline-block;font:600 13px "Fredoka",sans-serif;color:var(--c);border:2px solid var(--c);border-radius:999px;padding:0 9px;margin-left:8px;vertical-align:2px}
+.tag{display:inline-block;font:600 13px "Fredoka",sans-serif;color:var(--mus);border:2px dashed var(--mus);border-radius:999px;padding:0 9px;margin-left:8px;vertical-align:2px}
+.short{background:var(--cs);border-radius:14px;padding:12px 16px;margin:0}
+.short::before{content:"Resposta curta";display:table;font:600 13px "Fredoka",sans-serif;color:var(--pan);background:var(--c);border-radius:999px;padding:2px 10px;margin-bottom:6px}
+.full{margin-top:14px}
+.full::before{content:"Se pedirem mais";display:table;font:600 13px "Fredoka",sans-serif;color:var(--c);border:2px solid var(--c);border-radius:999px;padding:1px 10px;margin-bottom:8px}
+.qa button{display:none;font:800 15px "Nunito",sans-serif;background:var(--c);color:var(--pan);border:0;border-radius:999px;padding:10px 18px;min-height:44px;cursor:pointer}
+body.m-quiz .qa .short,body.m-quiz .qa .full{display:none}
+body.m-quiz .qa button{display:inline-block}
+body.m-quiz .qa.open .short,body.m-quiz .qa.open .full{display:block}
+body.m-quiz .qa.open button{margin-bottom:12px}
+/* roteiro */
+.tl{display:flex;height:50px;border-radius:16px;overflow:hidden;margin-top:18px;gap:3px;box-shadow:0 4px 0 var(--line)}
+.seg{display:flex;align-items:center;justify-content:center;color:#fff;text-decoration:none;font:700 15px "Fredoka",sans-serif}
+.tlm{position:relative;height:24px;font-size:13px;color:var(--mut);margin-top:6px}
+.tlm span{position:absolute;transform:translateX(-50%)}
+.tlm span:first-child{transform:none}.tlm span:last-child{transform:translateX(-100%)}
+.p1{background:#3b6cff}.p2{background:#d4550e}.p3{background:#0b8f77}.p4{background:#d32a66}.p5{background:#6a3df0}
+.pp{display:inline-block;color:#fff;border-radius:999px;padding:2px 11px;font:600 14px "Fredoka",sans-serif}
+.legend{display:flex;gap:8px;flex-wrap:wrap}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:0 36px}
+ul.check{list-style:none;padding:0;display:grid;gap:8px;max-width:none}
+ul.check li{background:var(--pan);border-radius:14px;padding:10px 14px 10px 44px;position:relative;border:2px solid var(--oks);margin:0;font-size:15.5px;line-height:1.45}
+ul.check li::before{content:"✓";position:absolute;left:12px;top:9px;width:24px;height:24px;border-radius:50%;background:var(--ok);color:var(--pan);display:grid;place-items:center;font-weight:800;font-size:14px}
+ul.warn li{border-color:var(--muss)}ul.warn li::before{content:"!";background:var(--mus)}
+ol.steps{counter-reset:s;list-style:none;padding:0;max-width:none;display:grid;gap:8px}
+ol.steps li{counter-increment:s;background:var(--pan);border-radius:14px;padding:10px 14px 10px 50px;position:relative;border:2px solid var(--line);margin:0;font-size:15.5px;line-height:1.45}
+ol.steps li::before{content:counter(s);position:absolute;left:12px;top:9px;width:26px;height:26px;border-radius:50%;background:var(--c);color:var(--pan);display:grid;place-items:center;font:700 14px "Fredoka",sans-serif}
+.cards{display:grid;gap:14px}
+.sc{background:var(--pan);border:2px solid var(--line);border-radius:20px;padding:18px 22px;box-shadow:0 4px 0 var(--line)}
+.sc header{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.sc h4{margin:0;font-size:21px}
+.sc .num{flex:none;width:40px;height:40px;border-radius:50%;background:var(--c);color:var(--pan);display:grid;place-items:center;font:700 20px "Fredoka",sans-serif}
+.who{margin-left:auto}
+.sc .meta{color:var(--mut);font-size:14.5px;margin:6px 0 8px}
+.sc dl{display:grid;grid-template-columns:minmax(0,170px) minmax(0,1fr);gap:8px 18px;margin:0}
+.sc dt{font:600 15.5px "Fredoka",sans-serif;color:var(--c)}
+.sc dd{margin:0}
+.sc ul{margin:0;padding-left:18px}
+.sc .gancho{background:var(--cs);border-radius:12px;padding:6px 12px;font-weight:700}
+@media(max-width:640px){.sc dl{grid-template-columns:minmax(0,1fr)}.sc dd{margin-bottom:6px}}
+/* fora dos slides */
+.aps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:12px;margin-top:14px}
+.apb{background:var(--pan);border:2px dashed var(--mus);border-radius:18px;padding:12px 16px;font-size:15.5px;line-height:1.5}
+.apb h4{margin:0 0 4px;color:var(--c)}.apb p{margin:0;color:var(--mut)}
+footer{font-size:14px;color:var(--mut)}
+@media(max-width:760px){.top{grid-template-columns:minmax(0,1fr)}.facts b{font-size:26px}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 6px}.qa{padding:16px}.chhead{padding:18px}.chnum{width:60px;height:60px;font-size:36px}
+.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 10px;padding-inline-start:calc(7.5em + 10px);text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;white-space:normal;color:var(--mut);font-size:13px}.stack td:empty{display:none}}
+@media print{nav.chap{display:none}.qa .short,.qa .full{display:block!important}.qa button{display:none!important}.sc,.qa{break-inside:avoid}}
+
+</style>
+</head>
+<body>
+<header class="hero band">
+<div class="wrap">
+<div class="top">
+<div>
+<p class="eb">Novas Mídias 2026.2 · Capítulo 3 · guia de estudo e roteiro</p>
+<h1>Analytics: Inteligência Empresarial</h1>
+<p class="qq">Até onde a audiência de ontem deve decidir a novela de amanhã?</p>
+<p class="ans">Os dados ajudam a planejar a produção, mas não deveriam escrever a história.</p>
+</div>
+<div class="facts">
+<div><b>15</b><span>minutos de apresentação, com P1 a P5</span></div>
+<div><b>12</b><span>slides, cada um com roteiro de fala</span></div>
+<div><b>28</b><span>perguntas respondidas sobre o que é apresentado</span></div>
+</div>
+</div>
+<figure class="fig" aria-label="Zonas de dados e estágios da análise"><svg viewBox="0 0 520 330" role="img" aria-label="Cinco zonas de dados da Globo, de Landing a Semantic, e os quatro estágios da análise">
+<style>.t{font:700 14px Fredoka,Nunito,sans-serif;fill:var(--ink)}.s{font:12.5px Nunito,sans-serif;fill:var(--mut)}.z{stroke:var(--tea);stroke-width:2.5}</style>
+<g>
+<rect class="z" x="10" y="40" width="92" height="90" rx="8" fill="var(--pan)"/><rect class="z" x="112" y="40" width="92" height="90" rx="8" fill="var(--teas)"/><rect class="z" x="214" y="40" width="92" height="90" rx="8" fill="var(--teas)"/><rect class="z" x="316" y="40" width="92" height="90" rx="8" fill="var(--teas)"/><rect x="418" y="40" width="92" height="90" rx="8" fill="var(--oras)" stroke="var(--ora)" stroke-width="2"/>
+<text class="t" x="56" y="78" text-anchor="middle">Landing</text><text class="s" x="56" y="98" text-anchor="middle">bruto</text>
+<text class="t" x="158" y="78" text-anchor="middle">Raw</text><text class="s" x="158" y="98" text-anchor="middle">estruturado</text>
+<text class="t" x="260" y="78" text-anchor="middle">Curated</text><text class="s" x="260" y="98" text-anchor="middle">limpo</text>
+<text class="t" x="362" y="78" text-anchor="middle">Analytical</text><text class="s" x="362" y="98" text-anchor="middle">agregado</text>
+<text class="t" x="464" y="78" text-anchor="middle">Semantic</text><text class="s" x="464" y="98" text-anchor="middle">uma definição</text>
+<text class="s" x="10" y="26">as cinco zonas de dados da Globo</text>
+</g>
+<g fill="var(--ora)"><circle cx="30" cy="118" r="3"/><circle cx="48" cy="112" r="3"/><circle cx="70" cy="120" r="3"/><circle cx="85" cy="110" r="3"/><circle cx="140" cy="116" r="3"/><circle cx="158" cy="116" r="3"/><circle cx="176" cy="116" r="3"/><circle cx="250" cy="116" r="3"/><circle cx="270" cy="116" r="3"/><circle cx="362" cy="116" r="4"/><circle cx="464" cy="116" r="5"/></g>
+<g>
+<rect x="6" y="252" width="122" height="52" rx="8" fill="var(--teas)" class="z"/><rect x="136" y="222" width="122" height="52" rx="8" fill="var(--teas)" class="z"/>
+<rect x="266" y="192" width="122" height="52" rx="8" fill="var(--oras)" stroke="var(--ora)" stroke-width="1.5"/><rect x="396" y="162" width="122" height="52" rx="8" fill="var(--oras)" stroke="var(--ora)" stroke-width="1.5"/>
+<text class="t" x="67" y="274" text-anchor="middle">Descritiva</text><text class="s" x="67" y="292" text-anchor="middle">o que houve?</text>
+<text class="t" x="197" y="244" text-anchor="middle">Diagnóstica</text><text class="s" x="197" y="262" text-anchor="middle">por quê?</text>
+<text class="t" x="327" y="214" text-anchor="middle">Preditiva</text><text class="s" x="327" y="232" text-anchor="middle">o que virá?</text>
+<text class="t" x="457" y="184" text-anchor="middle">Prescritiva</text><text class="s" x="457" y="202" text-anchor="middle">o que fazer?</text>
+<text class="s" x="67" y="322" text-anchor="middle">BI: olha para trás</text><text class="s" x="390" y="322" text-anchor="middle">BA: olha para frente</text>
+</g>
+</svg><figcaption class="cap">Em cima, as cinco zonas de dados da Globo: os pontos entram bagunçados na Landing e saem como uma métrica só na Semantic. Embaixo, os quatro estágios da análise: BI olha para trás, BA olha para frente.</figcaption></figure>
+</div>
+</header>
+<nav class="chap" aria-label="Partes do guia">
+<div class="in">
+<a href="#resumo">1 · Em uma página</a>
+<a href="#conceitos">2 · Conceitos</a>
+<a href="#numeros">3 · Números</a>
+<a href="#perguntas">4 · Perguntas</a>
+<a href="#roteiro">5 · Roteiro de ensaio</a>
+<a href="#fora">Fora dos slides</a>
+<span class="modes" role="group" aria-label="Modo de leitura">
+<button type="button" id="m-all" data-m="all" aria-pressed="true">Tudo</button>
+<button type="button" id="m-quiz" data-m="quiz" aria-pressed="false">Simulado</button>
+</span>
+</div>
+</nav>
+<main>
+<section class="band" id="resumo"><div class="wrap">
+<div class='chhead'><span class='chnum'>1</span><h2>Em uma página</h2><span class='src'>o fio do capítulo, na ordem dos slides</span></div>
+<p class="lead">Se você só tiver dez minutos, leia esta lista. Ela segue a ordem dos slides.</p>
+<ol class="key"><li><b>Base do capítulo:</b> a palestra de Iuri Maia e Bruna Quaresma (Globo), com o lema <i>Data has a better idea</i>.</li><li><b>Data-driven</b> é decidir com evidência conferível, não pelo cargo (contra o HiPPO). Exige data literacy, origem conhecida dos dados e teste antes de lançar (A/B).</li><li><b>Quatro estágios:</b> descritiva (o que aconteceu?), diagnóstica (por quê?), preditiva (o que vai acontecer?), prescritiva (o que fazer?). BI olha para trás; BA, para frente.</li><li><b>Cinco Vs:</b> volume, velocidade, variedade, veracidade e valor. Sem valor, os outros viram custo.</li><li><b>Onde guardar:</b> Warehouse (estruturado, schema-on-write), Lake (bruto, schema-on-read), Lakehouse (lake + ACID e catálogo). O fluxo mudou de ETL para ELT.</li><li><b>LGPD:</b> base legal, finalidade, anonimização, acesso por perfil, linhagem; art. 20 garante revisão de decisão automatizada.</li><li><b>Mercado:</b> Nubank (fraude em milissegundos), Netflix (~80% das horas vêm da recomendação), Magalu (demanda e estoque), Itaú (migração para a AWS).</li><li><b>Globo:</b> quatro frentes, cinco zonas (Landing → Raw → Curated → Analytical → Semantic) e três casos de IA: Glô, releases com Llama 3.1 70B local e o otimizador prescritivo dos Estúdios.</li><li><b>Crítica:</b> falsa objetividade, homogeneização criativa, viés e pouca explicabilidade, custo e energia.</li></ol>
+</div></section>
+<section class="band" id="conceitos"><div class="wrap">
+<div class='chhead'><span class='chnum'>2</span><h2>Conceitos em palavras simples</h2><span class='src'>só o que aparece nos slides e nas falas</span></div>
+<p class="lead">Cada bloco diz o que é, de qual slide vem e dá uma analogia no post-it amarelo. O que o relatório traz além disso está resumido em <a href="#fora">Fora dos slides</a>.</p>
+
+<div class="cc"><h3>De onde vem o capítulo <span class="sl">slide 1</span></h3>
+<div><p>O capítulo parte da palestra de <b>Iuri Maia e Bruna Quaresma</b>, da área de dados da Globo, na disciplina (19 de novembro de 2026), com o lema <i>Data has a better idea</i>. A palestra mostrou como uma emissora de TV aberta, nascida no modelo linear, passou a operar também como plataforma digital, usando engenharia de dados, aprendizado de máquina e IA generativa para recomendar programas no Globoplay e planejar gravações de novelas nos Estúdios Globo.</p></div>
+<div class="ana"><b>Para lembrar</b>Tudo o que o guia diz sobre a Globo (zonas de dados, Glô, releases, otimizador, perfis) vem dessa palestra. Se perguntarem a fonte, é ela.</div>
+</div>
+
+<div class="cc"><h3>Cultura data-driven e o efeito HiPPO <span class="sl">slide 3</span></h3>
+<div><ul><li><b>Data-driven</b> é decidir com base em evidência e métrica que pode ser conferida; palpite isolado e hierarquia pesam menos (Provost e Fawcett, 2013).</li>
+<li><b>HiPPO</b> (<i>Highest Paid Person's Opinion</i>): a opinião de quem tem o cargo mais alto vence mesmo sem dados (Kohavi et al., 2020).</li>
+<li>Ter muito dado não torna a empresa data-driven. Ela precisa de: <b>data literacy</b> (as equipes de negócio sabem ler dados), <b>origem conhecida</b> de cada informação e <b>testes antes do lançamento</b>, como o teste A/B (Kohavi; Davenport).</li></ul></div>
+<div class="ana"><b>Analogia</b>Numa reunião, o diretor diz "o público gosta de vermelho". Na empresa data-driven, alguém responde "vamos testar": metade vê vermelho, metade vê azul, e o número decide.</div>
+</div>
+
+<div class="cc"><h3>Os quatro estágios e BI × BA <span class="sl">slide 4</span></h3>
+<div><ul><li><b>Descritiva:</b> o que aconteceu? Relatórios, painéis, consultas. Ex. do slide: audiência de ontem num painel.</li>
+<li><b>Diagnóstica:</b> por que aconteceu? Segmentação, correlação, <i>drill-down</i>. Ex.: causa de uma queda de audiência.</li>
+<li><b>Preditiva:</b> o que vai acontecer? Modelos estatísticos, séries temporais, machine learning. Ex.: risco de um assinante cancelar.</li>
+<li><b>Prescritiva:</b> o que devemos fazer? Previsão + otimização e simulação para recomendar ou automatizar a ação. Ex.: onde colocar equipes e equipamentos na próxima semana.</li>
+<li><b>BI</b> (<i>Business Intelligence</i>) fica no descritivo e diagnóstico, olhando para trás. <b>BA</b> (<i>Business Analytics</i>) avança ao preditivo e prescritivo, olhando para frente, e encurta o tempo entre coletar e agir (Davenport e Harris, 2007; Gartner).</li></ul></div>
+<div class="ana"><b>Analogia</b>Um médico: o exame mostra a febre (descritiva), descobre a infecção (diagnóstica), prevê que vai piorar sem remédio (preditiva) e receita o antibiótico (prescritiva).</div>
+<p class="liga">Os exemplos do slide são ilustrativos, montados a partir dos temas do capítulo. O otimizador dos Estúdios Globo (slide 10) é o caso prescritivo real.</p>
+</div>
+
+<div class="cc"><h3>Big Data e os cinco Vs <span class="sl">slide 5</span></h3>
+<div><p>Gartner: ativos de informação de alto volume, alta velocidade e alta variedade que exigem formas inovadoras e economicamente viáveis de processamento. Laney (2001) propôs os três primeiros Vs; a IBM somou a veracidade; o grupo incluiu o valor.</p>
+<ul><li><b>Volume:</b> terabytes e petabytes de transações, sensores, redes sociais e vídeo.</li>
+<li><b>Velocidade:</b> a rapidez para produzir e processar; fraude e recomendação ao vivo pedem milissegundos.</li>
+<li><b>Variedade:</b> estruturado (CSV, SQL), semiestruturado (JSON, logs) e não estruturado (áudio, vídeo, texto de roteiro, imagem).</li>
+<li><b>Veracidade:</b> confiabilidade e limpeza; dado duplicado, incompleto ou enviesado estraga qualquer modelo.</li>
+<li><b>Valor:</b> virar redução de custo, retenção ou receita. Sem valor, os outros quatro viram só custo.</li></ul></div>
+<div class="ana"><b>Analogia</b>Uma mina: volume é a quantidade de terra, velocidade é o ritmo da esteira, variedade são os tipos de pedra, veracidade é saber o que é ouro e o que é latão, e valor é o ouro que de fato chega ao cofre.</div>
+</div>
+
+<div class="cc"><h3>Arquiteturas: Data Warehouse, Data Lake e Lakehouse; ETL × ELT <span class="sl">slide 6</span></h3>
+<div><ul><li><b>Data Warehouse:</b> repositório central de dados estruturados e já modelados, com esquema definido na escrita (<b>schema-on-write</b>). Rápido em SQL; bom para relatório financeiro e BI tradicional. Caro e rígido para vídeo, texto bruto e eventos em tempo real.</li>
+<li><b>Data Lake:</b> guarda dado bruto em qualquer formato, barato, com esquema aplicado só na leitura (<b>schema-on-read</b>). Bom para ciência de dados e treino de modelos. Sem organização vira <b>data swamp</b>.</li>
+<li><b>Data Lakehouse:</b> armazenamento aberto e barato do lake + transações <b>ACID</b>, catálogo e desempenho de warehouse. Une BI e aprendizado de máquina na mesma base (Armbrust et al., 2021).</li>
+<li><b>ETL → ELT:</b> no ETL, transforma em servidor intermediário antes de gravar. No ELT, padrão com a nuvem, extrai e carrega bruto, e transforma lá dentro com motores distribuídos (Spark, SQL) (Kleppmann, 2017).</li></ul></div>
+<div class="ana"><b>Analogia</b>O warehouse é um armário com etiquetas: tudo entra já arrumado. O lake é um depósito onde se joga tudo como chegou, e só se organiza quando alguém precisa. O lakehouse é o depósito com inventário e regras de entrada e saída.</div>
+</div>
+
+<div class="cc"><h3>LGPD em Analytics <span class="sl">slide 7</span></h3>
+<div><ul><li>A <b>Lei nº 13.709/2018</b> exige <b>base legal</b> para tratar dado pessoal (consentimento, execução de contrato, legítimo interesse fundamentado) e segue os princípios de <b>finalidade, adequação e necessidade</b>.</li>
+<li>Para a equipe de dados: <b>anonimização ou pseudonimização</b> em ambientes de modelagem, <b>acesso por perfil</b>, registro de <b>linhagem</b> (<i>data lineage</i>) e transparência sobre decisões automatizadas.</li>
+<li><b>Art. 20:</b> o titular pode pedir revisão de decisão tomada unicamente por tratamento automatizado que afete seus interesses (crédito, perfil de consumo).</li>
+</ul></div>
+<div class="ana"><b>Analogia</b>Dado pessoal é como uma chave emprestada: você precisa de um motivo para pegá-la, só pode usá-la para aquilo que combinou, tem que guardar bem e devolver quando acabar.</div>
+<p class="liga">Ligação com o Capítulo 2: lá aparecem os arts. 46 e 48 (segurança e aviso de incidente). Aqui, base legal e art. 20 (revisão de decisão automatizada).</p>
+</div>
+
+<div class="cc"><h3>Casos de mercado <span class="sl">slide 8</span></h3>
+<div><p>Nativos digitais:</p>
+<ul><li><b>Nubank:</b> sem sistemas bancários legados, processa eventos em fluxo contínuo. Na fraude, modelos de machine learning alimentados por streaming (Apache Kafka e bancos de baixa latência) avaliam em milissegundos se uma compra foge do padrão. Modelos de comportamento também ajudam na liberação gradual de limite e na personalização do atendimento.</li>
+<li><b>Netflix:</b> a recomendação influencia cerca de <b>80% das horas assistidas</b>; os outros 20% vêm da busca (Gomez-Uribe e Hunt, 2015). Registra pausas, avanços, abandonos, horários e dispositivos. Faz <b>personalização de capa</b>: para o mesmo título, imagens diferentes conforme o perfil.</li></ul>
+<p>Tradicionais que migraram:</p>
+<ul><li><b>Magazine Luiza</b> (lojas físicas desde 1957): o LuizaLabs integra estoque físico ao e-commerce; modelos preditivos de demanda distribuem mercadoria entre centros e lojas, permitindo entrega rápida e preço dinâmico.</li>
+<li><b>Itaú Unibanco:</b> migrou boa parte da infraestrutura de transações e análise para a AWS para unir dados separados por área e acelerar modelos de crédito, prevenção à lavagem de dinheiro e atendimento digital.</li></ul></div>
+<div class="ana"><b>Analogia</b>O nativo digital construiu a casa já com encanamento novo; o tradicional teve de trocar o encanamento com a família morando dentro.</div>
+</div>
+
+<div class="cc"><h3>A Globo: quatro frentes e cinco zonas <span class="sl">slide 9</span></h3>
+<div><ul><li>Na mídia o produto é criativo e subjetivo. Os palestrantes disseram que os dados não substituem autores, diretores e jornalistas: orientam a criatividade e diminuem a incerteza da operação.</li>
+<li><b>Quatro frentes:</b> audiência (alcance, engajamento e retenção na TV aberta, canais pagos e Globoplay); conteúdo (formatos, durações, temas e horários que funcionam); experiência do usuário (recomendação no Globoplay contra a fadiga de escolha e o cancelamento, o <i>churn</i>); negócios e publicidade (métricas auditáveis e segmentação para anunciantes).</li>
+<li><b>Cinco zonas</b>, num esquema parecido com a arquitetura medalhão: <b>Landing</b> (bruto, sem validação) → <b>Raw</b> (estrutura e campos de controle, fiel à origem; dá para testar hipóteses sem perder o original) → <b>Curated</b> (limpo e padronizado por área) → <b>Analytical</b> (agregado para painéis e KPIs) → <b>Semantic</b> (cada métrica com uma definição única, como "usuário ativo").</li></ul></div>
+<div class="ana"><b>Analogia</b>Uma cozinha de restaurante: a Landing é a doca onde chegam as caixas; Raw é a despensa etiquetada; Curated é o ingrediente lavado e cortado; Analytical é o prato montado; Semantic é o cardápio, onde "porção individual" quer dizer a mesma coisa para todos os garçons.</div>
+</div>
+
+<div class="cc"><h3>IA na Globo: três casos <span class="sl">slide 10</span></h3>
+<div><ul><li><b>Glô, assistente de aprendizagem:</b> mentora virtual no Microsoft Teams e nos portais internos, que apoia a capacitação em dados, tecnologia e IA e monta Planos de Desenvolvimento Individual (PDIs) por cargo, senioridade e histórico. Para caber em custo e latência: <b>ajuste fino</b> com exemplos pergunta-raciocínio-resposta (<i>chain-of-thought</i>) e <b>quantização</b> (reduzir a precisão dos pesos, por exemplo de 32 bits para inteiros de 8 ou 4 bits, para gastar menos memória de vídeo e responder mais rápido).</li>
+<li><b>Releases de novelas:</b> IA generativa com o modelo aberto <b>Meta Llama 3.1 70B rodando localmente</b>, sobre bases de novelas na nuvem, resume as cenas centrais de cada capítulo. Roda localmente por <b>sigilo</b> das tramas inéditas e para controlar custo. Sempre passa por <b>revisão humana</b> antes de publicar.</li>
+<li><b>Otimizador dos Estúdios Globo (prescritivo):</b> uma novela passa de <b>4.320 horas de gravação</b> e de <b>1.596 usos</b> de carros de iluminação e UPPs (unidades portáteis de produção), compartilhados entre produções. Modelo de <b>agrupamento de séries temporais</b> (<i>time series clustering</i>) no Google Cloud (Vertex AI, BigQuery, Cloud Storage): agrupa novelas com curvas parecidas de uso de recursos. A predição roda toda <b>semana</b> e preenche tabelas de planejamento no BigQuery, que os gestores usam para decidir onde colocar equipes e equipamentos.</li></ul></div>
+<div class="ana"><b>Analogia</b>Quantizar é como salvar uma foto em resolução menor: perde um pouco de detalhe, mas ocupa muito menos espaço e abre mais rápido. Para o uso pretendido, quase ninguém nota a diferença.</div>
+</div>
+
+<div class="cc"><h3>Análise crítica <span class="sl">slide 11</span></h3>
+<div><ul><li><b>Falsa objetividade:</b> métrica de audiência, clique ou tempo de tela mede só o comportamento dentro das opções que existem; não mede o que o público veria se tivesse outras, nem motivações culturais.</li>
+<li><b>Homogeneização criativa:</b> aprovar só roteiros, temas e elencos que já funcionaram repete fórmulas e tira espaço do novo. O grupo concorda com a Globo que dados apoiam a curadoria humana; mas, sob pressão financeira de curto prazo, os números costumam prevalecer.</li>
+<li><b>Viés e explicabilidade:</b> modelos treinados no passado repetem desigualdades (crédito, currículos, visibilidade de criadores) (O'Neil, 2016). Quanto mais complexos, menos explicáveis, o que atrapalha a auditoria exigida pela LGPD.</li>
+<li><b>Custo e energia:</b> nuvem redundante, streaming contínuo e GPUs para grandes modelos consomem muita energia e dinheiro (Strubell et al., 2019). Quantização e modelos abertos enxutos (caso dos releases) são um caminho. Dado guardado sem virar decisão só custa e aumenta o risco de vazamento.</li></ul></div>
+<div class="ana"><b>Analogia</b>Escolher a novela só pela audiência de ontem é como escolher o restaurante só pelo prato que você já pediu: você nunca descobre que gostaria de outro.</div>
+<p class="liga">Conclusão do capítulo: dado sozinho não decide nada. O valor aparece com engenharia confiável, governança séria e alguém que entende do negócio lendo os números. Os dados ajudam a planejar a produção, mas não deveriam escrever a história.</p>
+</div>
+
+</div></section>
+<section class="band" id="numeros"><div class="wrap">
+<div class='chhead'><span class='chnum'>3</span><h2>Números, fontes e glossário</h2><span class='src'>de onde vem cada número dos slides</span></div>
+<p class="lead">Se o professor perguntar de onde veio um número, a resposta está na coluna da fonte.</p>
+<div class="scroll"><table class="stack"><thead><tr><th>Número</th><th>O que significa</th><th>Fonte</th><th>Onde aparece</th></tr></thead><tbody><tr><td class='big'>~80%</td><td>das horas assistidas na Netflix vêm da recomendação; os outros 20%, da busca</td><td>Gomez-Uribe e Hunt (2015), executivos da Netflix, ACM TMIS</td><td>slide 8</td></tr><tr><td class='big'>4.320 h</td><td>mais de 4.320 horas de gravação por novela</td><td>palestra de Iuri Maia e Bruna Quaresma (Globo)</td><td>slide 10</td></tr><tr><td class='big'>1.596</td><td>mais de 1.596 usos de carros de iluminação e UPPs por novela, só na gravação</td><td>palestra (Globo)</td><td>slide 10</td></tr><tr><td class='big'>70B</td><td>Meta Llama 3.1 70B, modelo aberto rodando localmente nos releases de novelas</td><td>palestra (Globo)</td><td>slide 10</td></tr><tr><td class='big'>5 zonas</td><td>Landing, Raw, Curated, Analytical, Semantic</td><td>palestra (Globo)</td><td>slide 9</td></tr><tr><td class='big'>2001</td><td>Laney propõe volume, velocidade e variedade</td><td>Laney, META Group</td><td>slide 5</td></tr><tr><td class='big'>Art. 20</td><td>direito de pedir revisão de decisão automatizada</td><td>LGPD, Lei nº 13.709/2018</td><td>slide 7</td></tr></tbody></table></div>
+<h3>Glossário rápido</h3>
+<div class="glos"><div><b>Data-driven</b>decidir com evidência e métrica conferível.</div><div><b>HiPPO</b>Highest Paid Person's Opinion: o cargo vence sem dados.</div><div><b>Data literacy</b>saber ler e interpretar dados.</div><div><b>Teste A/B</b>comparar duas versões com grupos de usuários para ver qual funciona melhor.</div><div><b>BI / BA</b>Business Intelligence (olha para trás) / Business Analytics (olha para frente).</div><div><b>Drill-down</b>detalhar um número em camadas até achar a causa.</div><div><b>Big Data</b>dados de alto volume, velocidade e variedade que pedem processamento novo.</div><div><b>Data Warehouse</b>repositório estruturado, esquema na escrita, rápido em SQL.</div><div><b>Data Lake</b>repositório de dado bruto, esquema na leitura.</div><div><b>Data swamp</b>lake desorganizado e inutilizável.</div><div><b>Lakehouse</b>lake com transações ACID, catálogo e desempenho de warehouse.</div><div><b>ACID</b>garantias de transação: atomicidade, consistência, isolamento, durabilidade.</div><div><b>ETL / ELT</b>transforma antes de carregar / carrega bruto e transforma no destino.</div><div><b>Pseudonimização</b>trocar identificadores por códigos, para modelar sem expor a pessoa.</div><div><b>Data lineage</b>registro de onde cada dado veio e por onde passou.</div><div><b>Churn</b>cancelamento de assinatura.</div><div><b>First-party / third-party</b>dado próprio / dado de terceiros.</div><div><b>Arquitetura medalhão</b>camadas progressivas de limpeza do dado; a da Globo é parecida, com cinco zonas.</div><div><b>KPI</b>indicador-chave de desempenho.</div><div><b>Ajuste fino (finetuning)</b>treinar mais um modelo pronto com exemplos do seu caso.</div><div><b>Quantização</b>reduzir a precisão dos pesos para gastar menos memória e responder mais rápido.</div><div><b>Time series clustering</b>agrupar séries temporais com formato parecido.</div><div><b>UPP</b>unidade portátil de produção.</div></div>
+</div></section>
+<section class="band" id="perguntas"><div class="wrap">
+<div class='chhead'><span class='chnum'>4</span><h2>Perguntas para a arguição</h2><span class='src'>28 perguntas, cada uma ligada ao slide de onde vem</span></div>
+<div class="howto"><p>Use o botão <b>Simulado</b>, na barra de cima, para esconder as respostas e responder em voz alta antes de conferir. As perguntas marcadas como <span class="tag">além do relatório</span> vão um passo além do texto entregue: na resposta, deixem claro que não é algo que o relatório afirma.</p></div>
+<h3>Fundamentos</h3><div class='qa'><p class='q'><i>1</i><span>O que é ser data-driven e o que é o efeito HiPPO?<small>slide 3</small></span></p><div class='short'>Ser data-driven é decidir com base em evidência e métrica conferível, e não pela hierarquia. O HiPPO é quando a opinião de quem ganha mais vence mesmo sem dados que a sustentem.</div></div><div class='qa'><p class='q'><i>2</i><span>Ter muitos dados basta para ser data-driven?<small>slide 3</small></span></p><div class='short'>Não. É preciso que as equipes de negócio saibam ler dados (data literacy), que a empresa saiba de onde vem cada informação e que as mudanças sejam testadas antes de lançar, como no teste A/B.</div></div><div class='qa'><p class='q'><i>3</i><span>Quais são os quatro estágios da análise? Dê um exemplo de mídia para cada.<small>slide 4</small></span></p><div class='short'>Descritiva (o que aconteceu? audiência de ontem num painel), diagnóstica (por quê? causa de uma queda de audiência), preditiva (o que vai acontecer? risco de um assinante cancelar) e prescritiva (o que fazer? onde alocar equipes e equipamentos).</div></div><div class='qa'><p class='q'><i>4</i><span>Qual é a diferença entre BI e BA?<small>slide 4</small></span></p><div class='short'>BI cobre os estágios descritivo e diagnóstico e dá visibilidade histórica. BA avança ao preditivo e ao prescritivo e encurta o tempo entre coletar o dado e agir sobre ele.</div></div><div class='qa'><p class='q'><i>5</i><span>Quais são os cinco Vs e de onde vêm?<small>slide 5</small></span></p><div class='short'>Volume, velocidade e variedade (Laney, 2001), veracidade (acrescentada pela IBM) e valor (incluído pelo grupo). Sem valor, os outros quatro viram só custo.</div></div><div class='qa'><p class='q'><i>6</i><span>Por que a veracidade importa?<small>slide 5</small></span></p><div class='short'>Porque dado duplicado, incompleto ou enviesado compromete qualquer modelo estatístico construído sobre ele.</div></div><h3>Infraestrutura e LGPD</h3><div class='qa'><p class='q'><i>7</i><span>Compare Data Warehouse, Data Lake e Lakehouse.<small>slide 6</small></span></p><div class='short'>Warehouse: dados estruturados, esquema na escrita, rápido em SQL, bom para relatório, mas caro e rígido. Lake: dado bruto em qualquer formato, barato, esquema na leitura, bom para ciência de dados, mas vira data swamp sem organização. Lakehouse: armazenamento do lake com transações ACID, catálogo e desempenho de warehouse, unindo BI e machine learning.</div></div><div class='qa'><p class='q'><i>8</i><span>O que é schema-on-write e schema-on-read?<small>slide 6</small></span></p><div class='short'>No schema-on-write (warehouse), o dado precisa ter a estrutura definida antes de ser gravado. No schema-on-read (lake), grava-se o dado como chega e a estrutura só é aplicada na hora de ler.</div></div><div class='qa'><p class='q'><i>9</i><span>Por que o mercado passou de ETL para ELT?<small>slide 6</small></span></p><div class='short'>Pela elasticidade da nuvem: fica mais simples carregar tudo bruto e transformar dentro do próprio repositório analítico com motores distribuídos (Spark, SQL), em vez de transformar antes num servidor intermediário.</div></div><div class='qa'><p class='q'><i>10</i><span>O que a LGPD exige de uma equipe de Analytics?<small>slide 7</small></span></p><div class='short'>Base legal para tratar dado pessoal (consentimento, contrato ou legítimo interesse) e respeito a finalidade, adequação e necessidade. Na prática: anonimizar ou pseudonimizar na modelagem, controlar acesso por perfil, registrar a linhagem e ser transparente sobre decisões automatizadas.</div></div><div class='qa'><p class='q'><i>11</i><span>O que diz o art. 20 da LGPD?<small>slide 7</small></span></p><div class='short'>Que o titular pode pedir revisão de decisão tomada unicamente com base em tratamento automatizado que afete seus interesses, como concessão de crédito ou definição de perfil de consumo.</div></div><h3>Casos</h3><div class='qa'><p class='q'><i>12</i><span>Qual é o número da Netflix e de onde vem?<small>slide 8</small></span></p><div class='short'>Cerca de 80% das horas assistidas vêm da recomendação; os outros 20%, da busca. Vem de um artigo de dois executivos da Netflix, Gomez-Uribe e Hunt (2015).</div></div><div class='qa'><p class='q'><i>13</i><span>O que é a personalização de capa da Netflix?<small>slide 8</small></span></p><div class='short'>Para um mesmo título, o algoritmo escolhe imagens de capa diferentes conforme os gêneros e atores que cada perfil costuma ver, para aumentar a chance de clique.</div></div><div class='qa'><p class='q'><i>14</i><span>Por que o Nubank consegue avaliar fraude em milissegundos?<small>slide 8</small></span></p><div class='short'>Porque, sem sistemas legados, montou a plataforma para processar eventos em fluxo contínuo (Apache Kafka e bancos de baixa latência), e modelos de machine learning comparam cada compra com o padrão histórico, geográfico e comportamental do cliente.</div></div><div class='qa'><p class='q'><i>15</i><span>O que separa o Nubank e a Netflix do Magalu e do Itaú no capítulo?<small>slide 8</small></span></p><div class='short'>Os dois primeiros nasceram digitais. Magalu e Itaú são empresas tradicionais que tiveram de migrar: o Magalu com o LuizaLabs integrando estoque físico e e-commerce; o Itaú levando transações e análise para a AWS para unir dados separados por área.</div></div><div class='qa'><p class='q'><i>16</i><span>Quais são as quatro frentes de análise de dados da Globo?<small>slide 9</small></span></p><div class='short'>Audiência (TV aberta, canais pagos e Globoplay), conteúdo (formatos, durações, temas e horários), experiência do usuário (recomendação no Globoplay para reduzir fadiga de escolha e churn) e negócios e publicidade (métricas auditáveis e segmentação).</div></div><div class='qa'><p class='q'><i>17</i><span>Descreva as cinco zonas de dados da Globo.<small>slide 9</small></span></p><div class='short'>Landing recebe o bruto sem validação; Raw dá estrutura e campos de controle sem perder a fidelidade à origem; Curated limpa e padroniza por área; Analytical agrega para painéis e KPIs; Semantic define cada métrica uma vez só, para todas as áreas usarem a mesma definição de, por exemplo, usuário ativo.</div></div><div class='qa'><p class='q'><i>18</i><span>Para que serve a zona Semantic?<small>slide 9</small></span></p><div class='short'>Para que todas as áreas usem a mesma definição de cada métrica (como usuário ativo ou tempo médio de consumo). Sem ela, cada área calcula do seu jeito e os números não batem.</div></div><div class='qa'><p class='q'><i>19</i><span>Por que a Globo roda o Llama 3.1 70B localmente nos releases?<small>slide 10</small></span></p><div class='short'>Por sigilo: as tramas são inéditas e não podem sair da empresa. Também por custo: com quantização e ajuste fino o modelo fica viável. O texto sempre passa por revisão humana antes da publicação.</div></div><div class='qa'><p class='q'><i>20</i><span>O que é quantização e por que a Globo usa?<small>slide 10</small></span></p><div class='short'>Reduzir a precisão numérica dos pesos do modelo, por exemplo de 32 bits para inteiros de 8 ou 4 bits. Gasta menos memória de vídeo e responde mais rápido, o que torna viável o custo e a latência da Glô e dos releases.</div></div><div class='qa'><p class='q'><i>21</i><span>Por que o otimizador dos Estúdios é análise prescritiva?<small>slide 10</small></span></p><div class='short'>Porque não só prevê o uso de recursos: preenche toda semana tabelas de planejamento que os gestores usam para decidir onde colocar equipes e equipamentos (carros de luz e UPPs) sem atrasar as outras novelas.</div></div><div class='qa'><p class='q'><i>22</i><span>Como o otimizador funciona?<small>slide 10</small></span></p><div class='short'>Um modelo de agrupamento de séries temporais junta novelas com curvas parecidas de uso de recursos e, toda semana, preenche tabelas de planejamento no BigQuery que os gestores usam para alocar equipes e equipamentos.</div></div><h3>Crítica</h3><div class='qa'><p class='q'><i>23</i><span>Quais são os quatro limites dos dados na análise crítica?<small>slide 11</small></span></p><div class='short'>Falsa objetividade (métrica mede o clique dentro das opções que existem), homogeneização criativa (aprovar só o que já deu certo repete fórmulas), viés e pouca explicabilidade (modelos repetem desigualdades e são difíceis de auditar, o que conflita com a LGPD) e custo e energia (infraestrutura e GPUs caras; dado guardado sem uso só gera custo e risco).</div></div><div class='qa'><p class='q'><i>24</i><span>O grupo é contra o uso de dados na criação?<small>slide 11</small></span></p><div class='short'>Não. O grupo concorda com a Globo que dados apoiam a curadoria humana e ajudam muito a planejar a produção. A crítica é a deixar os números substituírem o julgamento editorial, o que tende a acontecer sob pressão financeira de curto prazo.</div></div><div class='qa'><p class='q'><i>25</i><span>Qual é a resposta do grupo à pergunta da capa?<small>slide 12</small></span></p><div class='short'>Os dados ajudam a planejar a produção, mas não deveriam escrever a história. O valor aparece com engenharia confiável, governança séria e alguém do negócio lendo os números.</div></div><h3>Se o professor puxar além do relatório</h3><div class='qa'><p class='q'><i>26</i><span>Correlação implica causalidade? Onde isso aparece no capítulo?<small>slide 3</small><span class='tag'>além do relatório</span></span></p><div class='short'>Não: duas coisas podem andar juntas sem uma causar a outra. É por isso que o capítulo fala de testar mudanças com teste A/B, em que só a mudança testada difere entre os grupos. Na análise diagnóstica, a correlação aponta suspeitos, mas não prova a causa.</div></div><div class='qa'><p class='q'><i>27</i><span>O que é a arquitetura medalhão citada como parecida com a da Globo?<span class='tag'>além do relatório</span></span></p><div class='short'>Um padrão de camadas, normalmente chamadas bronze (bruto), prata (limpo) e ouro (pronto para negócio). A da Globo segue a mesma ideia de limpeza progressiva, mas com cinco zonas e uma camada semântica no fim.</div></div><div class='qa'><p class='q'><i>28</i><span>Anonimização e pseudonimização são a mesma coisa?<span class='tag'>além do relatório</span></span></p><div class='short'>Não. Na anonimização não é mais possível voltar à pessoa; na pseudonimização, o identificador é trocado por um código, mas quem tem a tabela de correspondência consegue reidentificar. O relatório cita as duas como medidas da LGPD em ambientes de modelagem.</div></div>
+</div></section>
+<section class="band" id="roteiro"><div class="wrap">
+<div class='chhead'><span class='chnum'>5</span><h2>Roteiro de ensaio</h2><span class='src'>15 minutos cravados, cerca de 3 por pessoa neste tema</span></div>
+<p class="lead">A barra mostra os slides em escala de tempo, com a cor de quem fala. Clique num número para ir ao cartão do slide.</p>
+<div class='tl' aria-label='Linha do tempo dos slides, colorida por apresentador'><a href='#s1' class='seg p4' style='width:3.333%' title='Slide 1 · Capa · 0,5 min · P4'>1</a><a href='#s2' class='seg p4' style='width:3.333%' title='Slide 2 · Agenda · 0,5 min · P4'>2</a><a href='#s3' class='seg p1' style='width:10.000%' title='Slide 3 · Cultura data-driven · 1,5 min · P1'>3</a><a href='#s4' class='seg p1' style='width:10.000%' title='Slide 4 · Os quatro estágios · 1,5 min · P1'>4</a><a href='#s5' class='seg p2' style='width:8.333%' title='Slide 5 · Big Data e os cinco Vs · 1,25 min · P2'>5</a><a href='#s6' class='seg p2' style='width:10.000%' title='Slide 6 · Arquiteturas de dados · 1,5 min · P2'>6</a><a href='#s7' class='seg p5' style='width:8.333%' title='Slide 7 · LGPD em Analytics · 1,25 min · P5'>7</a><a href='#s8' class='seg p5' style='width:8.333%' title='Slide 8 · Casos de mercado · 1,25 min · P5'>8</a><a href='#s9' class='seg p3' style='width:11.667%' title='Slide 9 · Globo: do dado bruto à métrica única · 1,75 min · P3'>9</a><a href='#s10' class='seg p3' style='width:11.667%' title='Slide 10 · IA na Globo: três casos · 1,75 min · P3'>10</a><a href='#s11' class='seg p4' style='width:10.000%' title='Slide 11 · Análise crítica · 1,5 min · P4'>11</a><a href='#s12' class='seg p4' style='width:5.000%' title='Slide 12 · Fechamento · 0,75 min · P4'>12</a></div><div class='tlm'><span style='left:0.000%'>00:00</span><span style='left:33.333%'>05:00</span><span style='left:66.667%'>10:00</span><span style='left:100.000%'>15:00</span></div>
+<p class="legend"><span class="pp p1">P1</span><span class="pp p2">P2</span><span class="pp p3">P3</span><span class="pp p4">P4</span><span class="pp p5">P5</span></p>
+<div class='scroll'><table class='stack'><thead><tr><th>Quem</th><th>Slides</th><th>Conteúdo</th><th>Tempo</th></tr></thead><tbody><tr><td><span class='pp p1'>P1</span></td><td>3–4</td><td>Cultura data-driven; Os quatro estágios</td><td class='n'>3 min</td></tr><tr><td><span class='pp p2'>P2</span></td><td>5–6</td><td>Big Data e os cinco Vs; Arquiteturas de dados</td><td class='n'>2,75 min</td></tr><tr><td><span class='pp p3'>P3</span></td><td>9–10</td><td>Globo: do dado bruto à métrica única; IA na Globo: três casos</td><td class='n'>3,5 min</td></tr><tr><td><span class='pp p4'>P4</span></td><td>1–2 e 11–12</td><td>Capa; Agenda; Análise crítica; Fechamento</td><td class='n'>3,25 min</td></tr><tr><td><span class='pp p5'>P5</span></td><td>7–8</td><td>LGPD em Analytics; Casos de mercado</td><td class='n'>2,5 min</td></tr></tbody></table></div>
+<div class="cols">
+<div><h3>Antes de começar</h3><ul class="check"><li>Abrir <code>slides/03-analytics/index.offline.html</code> no computador da apresentação.</li><li>Projetor em tela cheia (<code>F</code>); no notebook, modo apresentador (<code>S</code>).</li><li>Conferir que a animação do slide 9 roda; voltar ao slide 1.</li><li>Combinar quem passa os slides.</li><li>Dar <code>T</code> na primeira palavra para ligar o cronômetro.</li></ul></div>
+<div><h3>Como ensaiar</h3><ol class="steps"><li>Primeira passada: cada um lê o próprio trecho com o guia aberto, sem cronômetro.</li><li>Segunda passada: com cronômetro (<code>T</code>), sem ler. O HUD mostra se está no ritmo, atrasado ou adiantado.</li><li>Terceira passada: corrida completa dos três temas, com as trocas de quem fala e uma pessoa fazendo perguntas desta página.</li><li>Treinar as passagens: a última frase de cada trecho é a frase de passagem.</li></ol></div>
+</div>
+<h3>Se algo der errado</h3>
+<ul class="check warn"><li>A animação do slide 9 é só ilustrativa: se travar, seguir falando as cinco zonas pelos cards.</li><li>Atrasado mais de 30 s: no slide 8, falar só Netflix e um caso tradicional; no slide 10, resumir a Glô em uma frase. Não cortar a crítica.</li><li>Adiantado: usar a pergunta provável do slide como gancho extra.</li><li>Computador falhou: usar <code>slides/03-analytics/slides.pdf</code>.</li></ul>
+<h3>Slide a slide</h3>
+<div class="cards"><article class='sc' id='s1'>
+<header><span class='num'>1</span><h4>Capa</h4><span class='pp who p4'>P4</span></header>
+<p class='meta'>0,5 min · de 00:00 a 00:30</p>
+<dl><dt>Na tela</dt><dd>Título, a pergunta da capa e os cinco nomes.</dd><dt>O que falar</dt><dd><ul><li>Fazer a pergunta da capa e esperar 2 segundos.</li><li>O capítulo parte da palestra de Iuri Maia e Bruna Quaresma, da área de dados da Globo, com o lema "Data has a better idea".</li></ul></dd><dt>Passagem</dt><dd><span class='gancho'>"Primeiro: o que é ser uma empresa orientada por dados?"</span></dd></dl>
+</article><article class='sc' id='s2'>
+<header><span class='num'>2</span><h4>Agenda</h4><span class='pp who p4'>P4</span></header>
+<p class='meta'>0,5 min · de 00:30 a 01:00</p>
+<dl><dt>Na tela</dt><dd>Quatro blocos: fundamentos, infraestrutura, na prática e análise crítica.</dd><dt>O que falar</dt><dd><ul><li>Não ler a lista: "Conceitos, infraestrutura, casos reais com foco na Globo e a nossa crítica."</li></ul></dd><dt>Passagem</dt><dd><span class='gancho'>"Começando pela cultura." Passar para P1.</span></dd></dl>
+</article><article class='sc' id='s3'>
+<header><span class='num'>3</span><h4>Cultura data-driven</h4><span class='pp who p1'>P1</span></header>
+<p class='meta'>1,5 min · de 01:00 a 02:30</p>
+<dl><dt>Na tela</dt><dd>Card HiPPO e os três requisitos para ser data-driven.</dd><dt>O que falar</dt><dd><ul><li>Data-driven é decidir com evidência conferível, e não pela hierarquia.</li><li>HiPPO: a opinião de quem ganha mais vence mesmo sem dados.</li><li>Três requisitos: saber ler dados, saber a origem de cada dado e testar antes de lançar (A/B).</li></ul></dd><dt>Passagem</dt><dd><span class='gancho'>"E as empresas usam dados em níveis diferentes de sofisticação."</span></dd></dl>
+</article><article class='sc' id='s4'>
+<header><span class='num'>4</span><h4>Os quatro estágios</h4><span class='pp who p1'>P1</span></header>
+<p class='meta'>1,5 min · de 02:30 a 04:00</p>
+<dl><dt>Na tela</dt><dd>Escada descritiva → diagnóstica → preditiva → prescritiva, com BI e BA.</dd><dt>O que falar</dt><dd><ul><li>Cada estágio responde a uma pergunta; ler as quatro.</li><li>BI olha para trás (descritiva e diagnóstica); BA olha para frente (preditiva e prescritiva).</li><li>Os exemplos em cinza são ilustrativos.</li></ul></dd><dt>Passagem</dt><dd><span class='gancho'>"E o que tornou isso possível em escala foi o Big Data." Passar para P2.</span></dd></dl>
+</article><article class='sc' id='s5'>
+<header><span class='num'>5</span><h4>Big Data e os cinco Vs</h4><span class='pp who p2'>P2</span></header>
+<p class='meta'>1,25 min · de 04:00 a 05:15</p>
+<dl><dt>Na tela</dt><dd>Cinco cards V1 a V5.</dd><dt>O que falar</dt><dd><ul><li>Laney (2001) propôs volume, velocidade e variedade; a IBM somou veracidade.</li><li>Nós incluímos o valor como quinto V.</li><li>Fechar com a frase: sem valor, os outros quatro viram só custo.</li></ul></dd><dt>Passagem</dt><dd><span class='gancho'>"Para guardar e processar tudo isso, existem arquiteturas diferentes."</span></dd></dl>
+</article><article class='sc' id='s6'>
+<header><span class='num'>6</span><h4>Arquiteturas de dados</h4><span class='pp who p2'>P2</span></header>
+<p class='meta'>1,5 min · de 05:15 a 06:45</p>
+<dl><dt>Na tela</dt><dd>Tabela Warehouse, Lake e Lakehouse; faixa ETL → ELT.</dd><dt>O que falar</dt><dd><ul><li>Warehouse: estruturado, esquema na escrita, rápido para relatório.</li><li>Lake: bruto e barato, esquema na leitura; sem cuidado vira data swamp.</li><li>Lakehouse junta os dois. E o fluxo mudou de ETL para ELT: carrega bruto na nuvem e transforma lá dentro.</li></ul></dd><dt>Passagem</dt><dd><span class='gancho'>"Mas guardar dado pessoal tem regra." Passar para P5.</span></dd></dl>
+</article><article class='sc' id='s7'>
+<header><span class='num'>7</span><h4>LGPD em Analytics</h4><span class='pp who p5'>P5</span></header>
+<p class='meta'>1,25 min · de 06:45 a 08:00</p>
+<dl><dt>Na tela</dt><dd>Três cards: base legal, proteção técnica e art. 20.</dd><dt>O que falar</dt><dd><ul><li>A LGPD exige base legal: consentimento, contrato ou legítimo interesse.</li><li>No dia a dia: anonimizar, controlar acesso por perfil e registrar a linhagem.</li><li>Art. 20: o titular pode pedir revisão de decisão tomada só por algoritmo.</li></ul></dd><dt>Passagem</dt><dd><span class='gancho'>"Agora, quem faz isso bem no mercado."</span></dd></dl>
+</article><article class='sc' id='s8'>
+<header><span class='num'>8</span><h4>Casos de mercado</h4><span class='pp who p5'>P5</span></header>
+<p class='meta'>1,25 min · de 08:00 a 09:15</p>
+<dl><dt>Na tela</dt><dd>Quatro cards: Nubank, Netflix (~80%), Magazine Luiza, Itaú.</dd><dt>O que falar</dt><dd><ul><li>Dois nativos digitais (Nubank, Netflix) e duas empresas tradicionais que migraram (Magalu, Itaú).</li><li>Netflix: cerca de 80% das horas assistidas vêm da recomendação.</li><li>A Netflix troca a imagem de capa de um título conforme o perfil.</li></ul></dd><dt>Passagem</dt><dd><span class='gancho'>"E na Globo, como isso se organiza?" Passar para P3.</span></dd></dl>
+</article><article class='sc' id='s9'>
+<header><span class='num'>9</span><h4>Globo: do dado bruto à métrica única</h4><span class='pp who p3'>P3</span></header>
+<p class='meta'>1,75 min · de 09:15 a 11:00</p>
+<dl><dt>Na tela</dt><dd>Quatro frentes no topo; animação de pontos passando pelas cinco zonas.</dd><dt>O que falar</dt><dd><ul><li>Quatro frentes: audiência, conteúdo, experiência do usuário e publicidade.</li><li>Deixar os pontos passarem: entram bagunçados e saem alinhados.</li><li>Landing bruto; Raw estrutura sem perder o original; Curated limpa; Analytical agrega; Semantic define cada métrica uma vez só, como "usuário ativo".</li></ul></dd><dt>Passagem</dt><dd><span class='gancho'>"Em cima dessa base, a Globo já roda IA."</span></dd></dl>
+</article><article class='sc' id='s10'>
+<header><span class='num'>10</span><h4>IA na Globo: três casos</h4><span class='pp who p3'>P3</span></header>
+<p class='meta'>1,75 min · de 11:00 a 12:45</p>
+<dl><dt>Na tela</dt><dd>Três cards: Glô, releases de novelas, otimizador dos Estúdios.</dd><dt>O que falar</dt><dd><ul><li>Glô: assistente interna no Teams que monta planos de desenvolvimento; ajuste fino e quantização para caber no custo.</li><li>Releases: Llama 3.1 70B rodando localmente, por sigilo das tramas; sempre com revisão humana.</li><li>Otimizador, o caso prescritivo: mais de 4.320 h de gravação e 1.596 usos de carros de luz e UPPs por novela; planejamento semanal no BigQuery.</li></ul></dd><dt>Pergunta provável</dt><dd>"Por que rodar o modelo localmente?" Sigilo de tramas inéditas e controle de custo.</dd><dt>Passagem</dt><dd><span class='gancho'>"Tudo isso funciona. Mas tem limites." Passar para P4.</span></dd></dl>
+</article><article class='sc' id='s11'>
+<header><span class='num'>11</span><h4>Análise crítica</h4><span class='pp who p4'>P4</span></header>
+<p class='meta'>1,5 min · de 12:45 a 14:15</p>
+<dl><dt>Na tela</dt><dd>Quatro cards: falsa objetividade, homogeneização, viés e explicabilidade, custo e energia.</dd><dt>O que falar</dt><dd><ul><li>Métrica mede o que aconteceu na interface, não o que o público veria com outra opção.</li><li>Aprovar só o que já deu certo repete fórmulas.</li><li>Modelos repetem desigualdades (O'Neil, 2016) e são difíceis de auditar.</li><li>Infraestrutura e GPUs custam dinheiro e energia (Strubell et al., 2019).</li></ul></dd><dt>Passagem</dt><dd><span class='gancho'>"Por isso, a nossa resposta à pergunta do começo."</span></dd></dl>
+</article><article class='sc' id='s12'>
+<header><span class='num'>12</span><h4>Fechamento</h4><span class='pp who p4'>P4</span></header>
+<p class='meta'>0,75 min · de 14:15 a 15:00</p>
+<dl><dt>Na tela</dt><dd>Frase final sobre fundo escuro.</dd><dt>O que falar</dt><dd><ul><li>O valor aparece quando a engenharia é confiável, a governança é séria e alguém que entende do negócio lê os números.</li><li>Ler a frase: ela responde à pergunta da capa.</li><li>"Obrigado." Abrir para perguntas.</li></ul></dd><dt>Passagem</dt><dd><span class='gancho'>Perguntas: quem falou do assunto responde; P4 organiza a ordem.</span></dd></dl>
+</article></div>
+<h3>Divisão do grupo nos três temas</h3>
+<div class="scroll"><table class="stack"><thead><tr><th>Quem</th><th>CDN</th><th>Cibersegurança</th><th>Analytics</th><th>Total</th></tr></thead><tbody>
+<tr><td><span class="pp p1">P1</span></td><td>5 (demo do cache) · 2,5 min</td><td>4–6 · 3,5 min</td><td>3–4 · 3 min</td><td class="n">9 min</td></tr>
+<tr><td><span class="pp p2">P2</span></td><td>8–9 · 2,75 min</td><td>9–10 (demo do DDoS) · 3,25 min</td><td>5–6 · 2,75 min</td><td class="n">8,75 min</td></tr>
+<tr><td><span class="pp p3">P3</span></td><td>1–2 e 10–11 · 3,25 min</td><td>7–8 · 2,5 min</td><td>9–10 · 3,5 min</td><td class="n">9,25 min</td></tr>
+<tr><td><span class="pp p4">P4</span></td><td>3–4 · 3,25 min</td><td>1–3 · 2,5 min</td><td>1–2 e 11–12 · 3,25 min</td><td class="n">9 min</td></tr>
+<tr><td><span class="pp p5">P5</span></td><td>6–7 · 3,25 min</td><td>11–13 · 3,25 min</td><td>7–8 · 2,5 min</td><td class="n">9 min</td></tr>
+</tbody></table></div>
+</div></section>
+<section class="band" id="fora"><div class="wrap">
+<div class='chhead'><span class='chnum'>+</span><h2>Fora dos slides: só se perguntarem</h2><span class='src'>prioridade baixa no estudo</span></div>
+<p class="lead">O relatório entregue cobre estes pontos, mas eles não entram na apresentação. Basta saber do que se trata, em uma ou duas frases.</p>
+<div class="aps"><div class='apb'><h4>Perfis profissionais</h4><p>No Centro de Excelência em Analytics da Globo, sete perfis: arquiteto, engenheiro, analista e cientista de dados, especialista em DataViz, analista de governança e engenheiro de DevOps/MLOps. A ciência de dados fica na interseção entre programação, estatística e conhecimento do negócio (diagrama de Venn).</p></div><div class='apb'><h4>Fontes e camadas da Globo</h4><p>Dados first-party (Conta Globo, telemetria do Globoplay) e third-party (pesquisas, aferição de audiência). Quatro camadas: ingestão, armazenamento, processamento e análise. Ingestão em lote (batch) e em tempo real (streaming).</p></div><div class='apb'><h4>Ciclo de vida do dado pessoal</h4><p>Figura do relatório: coleta (base legal) → tratamento → uso → compartilhamento → exclusão, com governança e LGPD no centro.</p></div><div class='apb'><h4>Glô em detalhe</h4><p>Interface + middleware que orquestra pedidos, aplica segurança, consulta bases vetoriais e aciona ferramentas (LinkedIn Learning, agenda no Outlook). O ajuste fino usou exemplos pergunta-raciocínio-resposta (chain-of-thought).</p></div><div class='apb'><h4>Releases em detalhe</h4><p>Tokens especiais ensinam o modelo a reconhecer rubricas, diálogos e mudanças de cena; quantização e ajuste fino para português; gera versões em tons diferentes (jornalístico neutro ou chamada dramática).</p></div><div class='apb'><h4>Otimizador em detalhe</h4><p>Cerca de cinco novelas por ano. Google Cloud (Vertex AI, BigQuery, Cloud Storage). Dois pipelines: retreino e validação semestral por tipo de equipamento e predição semanal.</p></div></div>
+<h3>Números que só estão no relatório</h3><ul><li><b>~5</b>: novelas gravadas por ano, em média, nos Estúdios Globo (palestra (Globo))</li><li><b>32 → 8 ou 4 bits</b>: exemplo de quantização dos pesos do modelo (relatório, Cap. 3 (caso Glô))</li><li><b>1957</b>: fundação do Magazine Luiza como rede de lojas físicas (relatório, Cap. 3 (Ilumeo))</li><li><b>7 perfis</b>: arquiteto, engenheiro, analista, cientista, DataViz, governança, DevOps/MLOps (palestra; Provost e Fawcett)</li></ul>
+<h3>Perguntas sobre esses pontos</h3>
+<div class='qa'><p class='q'><i>29</i><span>Quais são os perfis profissionais de Analytics na Globo?</span></p><div class='short'>Sete: arquiteto, engenheiro, analista e cientista de dados, especialista em DataViz, analista de governança e engenheiro de DevOps/MLOps.</div></div><div class='qa'><p class='q'><i>30</i><span>Como os dados chegam à Globo?</span></p><div class='short'>De fontes internas (first-party: Conta Globo, telemetria do Globoplay) e externas (third-party: pesquisas e aferição de audiência), em lote ou em tempo real.</div></div>
+</div></section>
+</main>
+<footer class="band"><div class="wrap">
+<p>Material de estudo para a apresentação do Capítulo 3 do Trabalho Final de Novas Mídias (UFRJ, 2026.2), baseado no relatório final (novas_midias.tex) e nos cartões de roteiro do deck <code>slides/03-analytics/</code>. Os outros dois guias cobrem os demais capítulos.</p>
+</div></footer>
+<script>
+{
+  for (const c of document.querySelectorAll('.stack td:not([data-l])')) {
+    let i = 0, p = c;
+    while ((p = p.previousElementSibling)) i += p.colSpan;
+    c.dataset.l = c.closest('table').rows[0].cells[i]?.textContent || '';
+  }
+  const btns = [...document.querySelectorAll('nav.chap button[data-m]')];
+  const set = m => {
+    document.body.classList.remove('m-all', 'm-quiz');
+    document.body.classList.add('m-' + m);
+    btns.forEach(b => b.setAttribute('aria-pressed', b.dataset.m === m ? 'true' : 'false'));
+    try { localStorage.setItem('guia-nm-modo', m); } catch (e) {}
+  };
+  btns.forEach(b => b.addEventListener('click', () => set(b.dataset.m)));
+  document.querySelectorAll('.qa').forEach((q, i) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.id = 'rev-' + i; b.textContent = 'Mostrar resposta';
+    b.addEventListener('click', () => { const o = q.classList.toggle('open'); b.textContent = o ? 'Esconder resposta' : 'Mostrar resposta'; });
+    q.querySelector('.q').after(b);
+  });
+  let m = 'all';
+  try { m = localStorage.getItem('guia-nm-modo') || 'all'; } catch (e) {}
+  set(m);
+}
+
+</script>
+</body>
+</html>
